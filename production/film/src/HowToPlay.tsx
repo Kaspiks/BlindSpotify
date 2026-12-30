@@ -84,9 +84,9 @@ function Round() {
       <Tv file="round-tv.mp4" camera={camera} />
       {leo < 1090 && <Phone file="round-leo.mp4" name="Leo" ground={colour.bass} x={RIGHT.x} y={RIGHT.y + leo} />}
       {maya < 1090 && <Phone file="round-maya.mp4" name="Maya" ground={colour.melody} x={RIGHT.x} y={RIGHT.y + maya} />}
-      <Slam at={1.5} until={4.3} ground={colour.melody} size={92} tilt={-4} style={{ left: 420, top: 840 }}>Title 2</Slam>
-      <Slam at={2.3} until={4.3} ground={colour.vocals} size={92} tilt={3} style={{ left: 960, top: 840 }}>Artist 2</Slam>
-      <Slam at={4.7} until={6.5} size={190} style={{ left: 680, top: 560 }}>Both 5</Slam>
+      <Slam at={1.6} until={5.2} ground={colour.melody} size={92} tilt={-4} style={{ left: 420, top: 840 }}>Title 2</Slam>
+      <Slam at={2.4} until={5.2} ground={colour.vocals} size={92} tilt={3} style={{ left: 960, top: 840 }}>Artist 2</Slam>
+      <Slam at={5.3} until={6.9} size={190} style={{ left: 680, top: 560 }}>Both 5</Slam>
     </>
   )
 }
