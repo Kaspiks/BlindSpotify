@@ -1,0 +1,35 @@
+{
+  "seconds": 66.5,
+  "scenes": {
+    "idea": { "at": 0, "to": 11.2, "from": 0.8 },
+    "open-room": { "at": 11.2, "to": 17.2, "from": 0 },
+    "join": { "at": 17.2, "to": 23.7, "from": 0 },
+    "round": { "at": 23.7, "to": 41.5, "from": 0 },
+    "play-a-card": { "at": 41.5, "to": 52.9, "from": 0 },
+    "timeline": { "at": 52.9, "to": 55.1, "from": 0.7 },
+    "name-the-year": { "at": 55.1, "to": 57.2, "from": 0.3 },
+    "win": { "at": 57.2, "to": 59.2, "from": 20.4 },
+    "last": { "at": 59.2, "to": 63.7, "from": 0.9 }
+  },
+  "shut": 63.2, "address": 64.4,
+  "voice": [
+    { "id": "n01-c", "at": 0.5, "lines": [[0, "This is a song. I know which one."], [2.6, "And I'm not allowed to say."]] },
+    { "id": "n01-l", "at": 5.35, "lines": [[0, "He's been like this all day."]] },
+    { "id": "n02-c", "at": 7.7, "lines": [[0, "So listen, and name it before the blind opens!"]] },
+    { "id": "n03-l", "at": 11.3, "lines": [[0, "One of you is the host. Pick a playlist, open the room."]] },
+    { "id": "n03-c", "at": 15.2, "lines": [[0, "And be very smug about it."]] },
+    { "id": "n04-l", "at": 17.8, "lines": [[0, "Everyone else, scan the code. No account."]] },
+    { "id": "n04-c", "at": 21.1, "lines": [[0, "No excuses."]] },
+    { "id": "n05-c", "at": 23.8, "lines": [[0, "Your turn? Type the title or the artist."], [2.7, "Two points each."], [4.3, "Both? FIVE."]] },
+    { "id": "n06-c", "at": 29.75, "lines": [[0, "But get it wrong..."]] },
+    { "id": "n06-l", "at": 31.85, "lines": [[0, "and your friends stop being your friends."], [2.75, "First to hit Steal gets a guess!"]] },
+    { "id": "n08-c", "at": 42.2, "lines": [[0, "Ooh, hear those drums?"]] },
+    { "id": "n08-l", "at": 44.4, "lines": [[0, "Play a trick. Take them away."]] },
+    { "id": "n08b-c", "at": 47.4, "lines": [[0, "Hey! I liked those."]] },
+    { "id": "n08b-l", "at": 49.6, "lines": [[0, "Fifteen seconds. You'll live."]] },
+    { "id": "n09-c", "at": 53.0, "lines": [[0, "Better with years? There are two more games for you."]] },
+    { "id": "n10-c", "at": 57.3, "lines": [[0, "Most points wins."], [1.5, "And now, finally, I can tell you!"], [4.2, "The song is called..."]] },
+    { "id": "n10-l", "at": 63.2, "lines": [[0, "Nope."], [1.1, "Press start!"]] }
+  ],
+  "lengths": { "n01-c": 4.8, "n01-l": 2.16, "n02-c": 3.28, "n03-l": 4, "n03-c": 2.56, "n04-l": 3.28, "n04-c": 1.68, "n05-c": 6, "n06-c": 2.08, "n06-l": 5.04, "n08-c": 2.16, "n08-l": 2.88, "n08b-c": 2.16, "n08b-l": 3.12, "n09-c": 3.92, "n10-c": 5.92, "n10-l": 2.4 }
+}

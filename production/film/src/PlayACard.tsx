@@ -5,12 +5,12 @@ import { body, colour, Label, useCamera, useStep, type Shot } from "./look"
 /** Where the slats stand in the recording, as corners in 1920 x 1080. Traced from the pictures. */
 type Corners = [number, number][]
 type Line = { from: number; to: number; text: string }
-export type PlayACardProps = { grab: number; out: number; seconds: number; drums: Corners; blind: Corners; sound?: string; captions?: Line[] }
+export type PlayACardProps = { grab: number; out: number; seconds: number; drums: Corners; blind: Corners; sound?: string; captions?: Line[]; fade?: boolean }
 
 const points = (c: Corners) => c.map((p) => p.join(",")).join(" ")
 const PHONE = { width: 390, height: 844, shown: 1.1 }
 
-export function PlayACard({ grab, out, seconds, drums, blind, sound, captions }: PlayACardProps) {
+export function PlayACard({ grab, out, seconds, drums, blind, sound, captions, fade = true }: PlayACardProps) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const f = (s: number) => Math.round(s * fps)
@@ -57,7 +57,7 @@ export function PlayACard({ grab, out, seconds, drums, blind, sound, captions }:
       <Phone x={interpolate(phoneIn, [0, 1], [620, 0]) + phoneOut * 620} name="Maya" />
       {lines.map((l) => <Caption key={l.from} from={l.from} to={l.to}>{l.text}</Caption>)}
       {sound && <Audio src={staticFile(sound)} />}
-      <AbsoluteFill style={{ background: colour.ink, opacity: interpolate(frame, [f(seconds) - 10, f(seconds) - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
+      {fade && <AbsoluteFill style={{ background: colour.ink, opacity: interpolate(frame, [f(seconds) - 10, f(seconds) - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />}
     </AbsoluteFill>
   )
 }
