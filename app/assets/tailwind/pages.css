@@ -1943,6 +1943,10 @@
   .years-notice {
     margin-bottom: 2.5rem;
   }
+  .years-ai {
+    max-width: 44rem;
+    margin-bottom: 1rem;
+  }
   .years-part {
     display: grid;
     gap: 1rem;

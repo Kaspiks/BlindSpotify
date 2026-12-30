@@ -263,7 +263,7 @@ en:
           labels:
             release_years: Paste corrections
           hints:
-            release_years: Accepts the JSON list of songs and years you get back when you use "Copy" on the playlist page.
+            release_years: Press "Copy year data" on the playlist page, paste it into ChatGPT or another AI, and paste its answer here.
           tracks: Songs
           no_tracks: This playlist has no songs.
           missing: None

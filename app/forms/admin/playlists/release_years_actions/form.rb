@@ -20,6 +20,7 @@ module Admin
           assign_form_attributes(attributes)
 
           result = with_safe_transaction do
+            save_pasted_years
             save_release_years
             true
           end
@@ -36,22 +37,19 @@ module Admin
         def assign_form_attributes(attributes)
           attrs = attributes.to_h.with_indifferent_access
           self.tracks = attrs[:tracks] || {}
-          save_release_years_for_tracks(attrs[:release_years])
+          self.release_years = attrs[:release_years]
         end
 
-        def save_release_years_for_tracks(years_json)
-          if years_json.blank?
-            return
+        # The answer of an AI to the copied list.
+        def save_pasted_years
+          return if release_years.blank?
+
+          answer = ::Playlists::YearList.new(playlist.tracks).read(release_years)
+          if answer.problem
+            errors.add(:base, I18n.t("playlists.years.#{answer.problem}"))
+            raise ActiveRecord::Rollback
           end
-
-          years_hash = JSON.parse(years_json)
-
-          years_hash.each do |y_hash|
-            track = playlist.tracks.find_by(title: y_hash["song"])
-            next unless track
-
-            track.update(release_year: y_hash["year"])
-          end
+          answer.years.each { |id, year| playlist.tracks.find(id).update!(release_year: year) }
         end
 
         def save_release_years

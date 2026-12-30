@@ -19,9 +19,9 @@ div data-controller="qr-modal"
     = link_to edit_admin_playlist_release_years_path(playlist), class: "btn btn-quiet" do
       = icon(:edit, width: 20, height: 20, "aria-hidden": true)
       = t(".buttons.edit_release_years")
-    - if presenter.playlist_qr_code_text.present?
+    - if presenter.year_list.present?
       span data-controller="clipboard" data-clipboard-success-message-value=presenter.copied_label data-clipboard-label-value=presenter.copy_button_label data-action="click->clipboard#copy"
-        span.hidden data-clipboard-target="source" = presenter.playlist_qr_code_text
+        span.hidden data-clipboard-target="source" = presenter.year_list
         button.btn.btn-quiet type="button"
           = icon(:copy, width: 20, height: 20, "aria-hidden": true)
           span data-clipboard-target="label" aria-live="polite" = presenter.copy_button_label

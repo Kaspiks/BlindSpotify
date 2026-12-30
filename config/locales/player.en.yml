@@ -226,6 +226,21 @@ en:
       year_of: "Year of %{title}"
       wrong: "Nothing is saved yet. Write each marked year with four digits, from %{first} to %{last}."
       save: "Save years"
+      ai:
+        title: "Let an AI check them"
+        text: "Copy the list, paste it into ChatGPT or another AI, and paste its answer here. You see every change before you save."
+        copy: "Copy the list"
+        copied: "Copied!"
+        answer: "The answer"
+        fill: "Fill in the years"
+      filled:
+        zero: "The answer has the same years as the playlist. Nothing to change."
+        one: "1 year is filled in below. Look at it, then save."
+        other: "%{count} years are filled in below. Look at them, then save."
+      was: "Was %{year}"
+      new: "New"
+      unreadable: "That isn't the list. Copy the whole answer, from the first [ to the last ]."
+      nothing_found: "No years for the songs of this playlist were found in it."
       saved:
         zero: "Nothing changed."
         one: "1 year saved."

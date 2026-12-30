@@ -3,8 +3,6 @@
 module Playlists
   # Years that are missing or wrong, set by the owner of the playlist. Timeline and Name the year need them.
   class YearsController < ApplicationController
-    FIRST = 1900
-
     before_action :set_playlist
 
     def edit
@@ -13,7 +11,9 @@ module Playlists
 
     def update
       @typed = typed_years
-      @wrong = @typed.reject { |_, year| year.blank? || (year.match?(/\A\d{4}\z/) && year.to_i.between?(FIRST, Date.current.year)) }
+      return fill_in if params[:fill]
+
+      @wrong = @typed.reject { |_, year| year.blank? || YearList.year?(year) }
       if @wrong.any?
         list_tracks
         return render :edit, status: :unprocessable_entity
@@ -30,11 +30,23 @@ module Playlists
       authorize @playlist, :edit_years?
     end
 
+    # Puts the pasted answer of an AI into the fields. Nothing is saved until the owner has looked at it.
+    def fill_in
+      list_tracks
+      answer = YearList.new(@missing + @dated).read(params[:answer])
+      @problem = answer.problem
+      now = @playlist.tracks.pluck(:id, :release_year).to_h
+      @filled = answer.years.reject { |id, year| now[id] == year }
+      @filled.each { |id, year| @typed[id.to_s] = year.to_s }
+      render :edit, status: :unprocessable_entity
+    end
+
     # What needs filling in comes first.
     def list_tracks
       @missing, @dated = @playlist.tracks.ordered.partition { |track| track.release_year.nil? }
       @typed ||= {}
       @wrong ||= {}
+      @filled ||= {}
     end
 
     def typed_years

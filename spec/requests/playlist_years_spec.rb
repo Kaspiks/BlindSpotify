@@ -85,5 +85,63 @@ RSpec.describe "The years of a playlist", type: :request do
     expect(undated.reload.release_year).to eq(2004)
   end
 
+  describe "with an AI" do
+    let(:list) { Playlists::YearList.new(playlist.tracks.ordered) }
+    let(:copied) { JSON.parse(list.to_prompt[/\[.*\]/m]) }
+
+    def fill(answer, years = {}) = patch(playlist_years_path(playlist), params: { fill: "1", answer: answer, years: years })
+
+    it "copies every song, the ones without a year with an empty one" do
+      expect(copied).to eq([{ "id" => dated.id, "song" => "Dated", "artist" => dated.artist_name, "year" => 1999 },
+                            { "id" => undated.id, "song" => "Undated", "artist" => undated.artist_name, "year" => "" }])
+      sign_in owner
+      get edit_playlist_years_path(playlist)
+      # On the page the ones without a year come first.
+      on_page = JSON.parse(page.at_css("[data-clipboard-target=source]").text[/\[.*\]/m])
+      expect(on_page).to eq(copied.reverse)
+    end
+
+    it "fills the fields from the answer, and saves only after a look" do
+      sign_in owner
+      answer = "Sure! ```json\n#{JSON.generate(copied.map { |row| row.merge("year" => row["year"] == "" ? "2004" : 2001) })}\n``` Anything else?"
+      fill(answer)
+      expect(page.at_css("#year-#{undated.id}")["value"]).to eq("2004")
+      expect(page.at_css("#year-#{dated.id}")["value"]).to eq("2001")
+      expect(page.css(".tag").map(&:text)).to eq(["New", "Was 1999"])
+      expect(dated.reload.release_year).to eq(1999)
+    end
+
+    it "takes the short form too, and keeps out what is empty, impossible or not in the playlist" do
+      years = ->(rows) { list.read(JSON.generate(rows)).years }
+      expect(years.call([{ song: " undated", year: 2004 }])).to eq(undated.id => 2004)
+      expect(years.call([{ song: "Undated", year: "" }, { song: "Dated", year: 3000 }, { song: "Other", id: dated.id, year: 2001 }, 5])).to eq({})
+      create(:track, playlist: playlist, title: "Undated", artist_name: "Somebody else", position: 3)
+      expect(Playlists::YearList.new(playlist.tracks.reload).read(JSON.generate([{ song: "Undated", year: 2004 }])).years).to eq({})
+    end
+
+    it "says so when the answer can't be used, and keeps it" do
+      sign_in owner
+      ["no list", "[{]", "[]"].each do |answer|
+        fill(answer, undated.id => "2010")
+        shown = page_of(response)
+        expect(shown.at_css("#answer-error")).to be_present
+        expect(shown.at_css("#answer").text).to include(answer)
+        expect(shown.at_css("#year-#{undated.id}")["value"]).to eq("2010")
+      end
+    end
+
+    it "works the same in the admin area" do
+      sign_in create(:user, :admin)
+      get admin_playlist_path(playlist)
+      expect(page.at_css("[data-clipboard-target=source]").text).to include('"year": ""')
+
+      send_answer = ->(answer) { patch(admin_playlist_release_years_path(playlist), params: { admin_playlists_release_years_actions_form: { release_years: answer } }) }
+      send_answer.call("not a list")
+      expect(flash[:alert]).to be_present
+      send_answer.call(JSON.generate(copied.map { |row| row.merge("year" => 2004) }))
+      expect(undated.reload.release_year).to eq(2004)
+    end
+  end
+
   def page_of(response) = Nokogiri::HTML(response.body)
 end

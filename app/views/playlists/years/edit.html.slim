@@ -7,8 +7,30 @@
   - if @wrong.any?
     .notice.on-drums role="alert"
       = icon("alert-triangle", "aria-hidden": true)
-      p.flex-1 = t("playlists.years.wrong", first: Playlists::YearsController::FIRST, last: Date.current.year)
+      p.flex-1 = t("playlists.years.wrong", first: Playlists::YearList::FIRST, last: Date.current.year)
   = form_with url: playlist_years_path(@playlist), method: :patch, class: "years-form" do |f|
+    / Pressing Enter in a year uses the first button of a form. It has to save, not fill in.
+    button.sr-only type="submit" tabindex="-1" aria-hidden="true" = t("playlists.years.save")
+    section.work.years-ai
+      .work-text
+        h2.title-md = t("playlists.years.ai.title")
+        p.text-fg-soft = t("playlists.years.ai.text")
+      div data-controller="clipboard" data-clipboard-success-message-value=t("playlists.years.ai.copied") data-clipboard-label-value=t("playlists.years.ai.copy") data-action="click->clipboard#copy"
+        span.hidden data-clipboard-target="source" = Playlists::YearList.new(@missing + @dated).to_prompt
+        button.btn type="button"
+          = icon("copy", "aria-hidden": true)
+          span data-clipboard-target="label" aria-live="polite" = t("playlists.years.ai.copy")
+      .field
+        label.field-label for="answer" = t("playlists.years.ai.answer")
+        textarea#answer.field-input name="answer" rows="3" autocomplete="off" spellcheck="false" placeholder='[{"song": "…", "year": 1999}]' aria-invalid=("true" if @problem) aria-describedby=("answer-error" if @problem) = params[:answer] if @problem
+        - if @problem
+          p#answer-error.field-error role="alert" = t("playlists.years.#{@problem}")
+      div
+        button.btn type="submit" name="fill" value="1" = t("playlists.years.ai.fill")
+    - if params[:fill] && !@problem
+      .notice.on-bass role="status"
+        = icon("check", "aria-hidden": true)
+        p.flex-1 = t("playlists.years.filled", count: @filled.size)
     - { missing: @missing, dated: @dated }.each do |part, tracks|
       - next if tracks.empty?
       section.years-part
@@ -21,6 +43,8 @@
               label.song-text for="year-#{id}"
                 span.song-title.block = track.title
                 span.small.text-fg-soft.block = track.artist_name
+                - if @filled.key?(track.id)
+                  span.tag.tag-busy = track.release_year ? t("playlists.years.was", year: track.release_year) : t("playlists.years.new")
               input.field-input.year-input id="year-#{id}" name="years[#{id}]" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder=t("playlists.years.placeholder") value=(@typed.key?(id) ? @typed[id] : track.release_year) aria-label=t("playlists.years.year_of", title: track.title) aria-invalid=("true" if @wrong.key?(id))
     .form-bar
       = f.button t("playlists.years.save"), type: "submit", class: "btn btn-primary btn-lg"
