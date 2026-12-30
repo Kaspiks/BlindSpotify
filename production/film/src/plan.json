@@ -13,6 +13,7 @@
     "last": { "at": 59.2, "to": 63.7, "from": 0.9 }
   },
   "shut": 63.2, "address": 64.5,
+  "phoneShown": [[17.2, 23.7], [24, 30.6], [33.7, 36.7], [43.7, 46.7], [52.9, 57.2]],
   "voice": [
     { "id": "n01-c", "at": 0.5, "lines": [[0, "This is a song. I know which one."], [2.93, "And I'm not allowed to say."]] },
     { "id": "n01-l", "at": 5.35, "lines": [[0, "He's been like this all day."]] },

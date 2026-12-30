@@ -40,7 +40,7 @@ export function HowToPlay({ sound }: { sound?: string }) {
       {scene("win", <Win />)}
       {scene("last", <Last />)}
       <ShutBlind at={plan.shut} address={plan.address} />
-      <Captions lines={lines} />
+      <Captions lines={lines} beside={plan.phoneShown} />
       {sound && <Audio src={staticFile(sound)} />}
     </AbsoluteFill>
   )
@@ -83,8 +83,8 @@ function Round() {
     <>
       <Tv file="round-tv.mp4" camera={camera} />
       {leo < 1090 && <Phone file="round-leo.mp4" name="Leo" ground={colour.bass} x={RIGHT.x} y={RIGHT.y + leo} />}
-      <Slam at={1.6} until={5.2} ground={colour.melody} size={92} tilt={-4} style={{ left: 420, top: 840 }}>Title 2</Slam>
-      <Slam at={2.4} until={5.2} ground={colour.vocals} size={92} tilt={3} style={{ left: 960, top: 840 }}>Artist 2</Slam>
+      <Slam at={1.6} until={5.2} ground={colour.melody} size={92} tilt={-4} style={{ left: 370, top: 840 }}>Title 2</Slam>
+      <Slam at={2.4} until={5.2} ground={colour.vocals} size={92} tilt={3} style={{ left: 1000, top: 840 }}>Artist 2</Slam>
       <Slam at={5.3} until={6.9} size={190} style={{ left: 680, top: 560 }}>Both 5</Slam>
     </>
   )

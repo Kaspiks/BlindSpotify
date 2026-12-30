@@ -53,13 +53,16 @@ export function Slam({ at, until, children, size = 130, ground = colour.bass, ti
 export type Line = { from: number; to: number; text: string; who?: "callum" | "laura" }
 
 /** What is said, above the bottom edge. Laura's lines are on another ground, so two voices can be told apart without sound. */
-export function Captions({ lines, bottom = 40, size = 50 }: { lines: Line[]; bottom?: number; size?: number }) {
+export function Captions({ lines, beside = [], bottom = 40, size = 50 }: { lines: Line[]; beside?: number[][]; bottom?: number; size?: number }) {
   const second = useCurrentFrame() / useVideoConfig().fps
   const line = lines.find((l) => second >= l.from && second < l.to)
   if (!line) return null
+  // A line keeps its place while it is up, even when a phone comes or goes.
+  const middle = (line.from + line.to) / 2
+  const phone = beside.some(([from, to]) => middle >= from! && middle < to!)
   const laura = line.who === "laura"
   return (
-    <div style={{ position: "absolute", left: 40, right: 40, bottom, display: "flex", justifyContent: "center" }}>
+    <div style={{ position: "absolute", left: 40, right: phone ? 600 : 40, bottom, display: "flex", justifyContent: "center" }}>
       <div style={{ ...body, fontSize: size, textAlign: "center", textWrap: "balance", color: laura ? colour.ink : colour.daylight, background: laura ? colour.vocals : colour.ink, padding: "14px 28px 16px" }}>{line.text}</div>
     </div>
   )
