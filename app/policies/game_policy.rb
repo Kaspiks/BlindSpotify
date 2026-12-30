@@ -14,19 +14,24 @@ class GamePolicy < ApplicationPolicy
   end
 
   def create?
-    user.present?
+    can?("games.play")
   end
 
   def next_track?
-    owner? && record.active?
+    playable? && record.active?
   end
 
   def reveal?
-    owner? && record.active?
+    playable? && record.active?
   end
 
   def abandon?
     owner? && record.active?
+  end
+
+  # A game stops when its playlist is taken away from the player.
+  def playable?
+    owner? && create? && Access.for(user).playlist?(record.playlist, :play)
   end
 
   class Scope < ApplicationPolicy::Scope

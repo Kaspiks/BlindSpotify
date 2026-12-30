@@ -1,39 +1,16 @@
+/ One song from a scanned card. Nothing but the song and a way out.
+- mode = content_for(:mode).presence || "night"
 doctype html
-html
+html lang="en" data-controller="page-turn slat-press"
   head
-    title BlindJam
-    meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
-    meta name="apple-mobile-web-app-capable" content="yes"
-    meta name="mobile-web-app-capable" content="yes"
-    = csrf_meta_tags
-    = csp_meta_tag
-
-    = stylesheet_link_tag "tailwind"
+    = render "shared/head", mode: mode, title: "BlindJam"
+    - if content_for?(:stage3d)
+      meta name="stage3d" content=asset_path("stage3d.js")
+    = yield :head
     = javascript_importmap_tags
-
-    css:
-      /* SVG Icon styles */
-      .iconset { display: none; }
-      .icon {
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        fill: none;
-      }
-
-      /* Pulse animation for play button */
-      @keyframes pulse-ring {
-        0% { transform: scale(0.95); opacity: 1; }
-        50% { transform: scale(1.1); opacity: 0.5; }
-        100% { transform: scale(0.95); opacity: 1; }
-      }
-      .animate-pulse-ring {
-        animation: pulse-ring 2s ease-in-out infinite;
-      }
-
-  body.min-h-screen.flex.flex-col.bg-slate-900
+  body.frame class=mode
     = render_svg_icons
-
-    main.flex-1.flex.items-center.justify-center.p-4
-      = yield
+    a.skip-link href="#main" = t("shared.navigation.skip")
+    = render "shared/exit_bar"
+    = render "shared/flash"
+    main#main.frame-main tabindex="-1" = yield

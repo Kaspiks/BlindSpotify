@@ -1,0 +1,7 @@
+/ Locals: title, text (optional), action: [label, path] (optional)
+.empty
+  p.title-sm = title
+  - if local_assigns[:text].present?
+    p.body = text
+  - if local_assigns[:action]
+    = link_to action.first, action.last, class: "btn btn-primary"

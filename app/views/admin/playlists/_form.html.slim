@@ -1,0 +1,18 @@
+= form_with model: [:admin, @playlist], scope: :playlist, class: "admin-form" do |f|
+  = render "admin/shared/errors", record: @playlist
+  .field
+    = f.label :name, t(".name"), class: "field-label"
+    = f.text_field :name, class: "field-input", required: true, autocomplete: "off"
+  .field
+    = f.label :description, t(".description"), class: "field-label"
+    = f.text_area :description, rows: 2, class: "field-input"
+  .field
+    = f.label :genre_id, t(".genre"), class: "field-label"
+    = f.collection_select :genre_id, ClassificationValue.for_classification("genres").ordered, :id, :value, { include_blank: t(".no_genre") }, class: "field-input"
+  label.check
+    = f.check_box :shared
+    span
+      span.block = t("admin.access.who.everybody_playlist")
+      span.field-hint = t(".shared_hint")
+  .admin-actions
+    = f.button (@playlist.persisted? ? t(".save") : t(".create")), type: :submit, name: nil, class: "btn btn-primary"

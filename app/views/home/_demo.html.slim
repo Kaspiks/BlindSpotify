@@ -1,0 +1,31 @@
+/ The front door for people without an account: join a room, or try the band.
+/ Each Jammer plays one part of a short tune that jam_demo_controller.js makes itself.
+- content_for :stage3d, "yes"
+.hall.home-hall.is-guest data-controller="jam-demo" data-jam-demo-hint-value=t("home.index.demo.hint") data-jam-demo-full-value=t("home.index.demo.full") data-jam-demo-no-sound-value=t("home.index.demo.no_sound") data-jam-demo-open-label-value=t("home.index.demo.open_all") data-jam-demo-shut-label-value=t("home.index.demo.shut")
+  = render "shared/scene", still: "home", lit: true, live: DesignHelper::SLATS.map { |part| "title-#{part}" }
+  .cast aria-hidden="true" data-controller="jammer-picture"
+    - DesignHelper::SLATS.each_with_index do |part, index|
+      = peeker("title-#{part}", mood: "listening", class: "cast-part cast-part-#{index}")
+  .page.hall-grid
+    .hall-main
+      h1.title-lg = t("home.index.headline")
+      = render "home/join"
+      p.hall-note
+        = "#{t("home.index.demo.host")} "
+        - if Setting.invite_only?
+          = link_to t("home.index.host.sign_in_link"), new_user_session_path, class: "link"
+        - else
+          = link_to t("home.index.host.sign_up"), new_user_registration_path, class: "link"
+      p.hall-note = link_to t("home.film.see"), "#how", class: "link link-tap"
+    .hall-bar
+      .hud-panel.hud-dark.mixer
+        .mixer-parts role="group" aria-label=t("home.index.demo.label")
+          - DesignHelper::SLATS.each_with_index do |part, index|
+            button.mixer-part type="button" style="--tone:var(--color-#{part})" data-jam-demo-target="slat" data-part=part data-action="jam-demo#toggle" aria-pressed="false"
+              span.mixer-level aria-hidden="true"
+                - 5.times do |bar|
+                  i.fx-sound style="--i:#{bar + index}"
+              span.mixer-name = t("home.index.demo.parts.#{part}")
+        .mixer-foot
+          p.small aria-live="polite" data-jam-demo-target="message" = t("home.index.demo.hint")
+          button.btn.btn-sm type="button" data-jam-demo-target="all" data-action="jam-demo#toggleAll" = t("home.index.demo.open_all")

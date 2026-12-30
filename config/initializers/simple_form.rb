@@ -17,7 +17,7 @@ SimpleForm.setup do |config|
   end
 
   # Vertical form wrapper
-  config.wrappers :vertical, tag: :div, class: 'mb-4' do |b|
+  config.wrappers :vertical, tag: :div, class: 'field' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength
@@ -25,10 +25,10 @@ SimpleForm.setup do |config|
     b.optional :pattern
     b.optional :min_max
     b.optional :readonly
-    b.use :label, class: 'block text-sm font-medium mb-1'
+    b.use :label, class: 'field-label'
     b.use :input
-    b.use :hint, wrap_with: { tag: :span, class: 'text-xs text-gray-500 mt-1 block' }
-    b.use :error, wrap_with: { tag: :span, class: 'text-xs text-red-500 mt-1 block' }
+    b.use :hint, wrap_with: { tag: :span, class: 'field-hint' }
+    b.use :error, wrap_with: { tag: :span, class: 'field-error' }
   end
 
   config.wrappers(
@@ -42,10 +42,10 @@ SimpleForm.setup do |config|
     b.optional :pattern
     b.optional :min_max
     b.optional :readonly
-    b.use :label, class: 'block text-sm font-medium mb-1'
+    b.use :label, class: 'field-label'
     b.use :input
-    b.use :hint, wrap_with: { tag: :span, class: 'text-xs text-slate-500 mt-1 block' }
-    b.use :error, wrap_with: { tag: :span, class: 'text-xs text-red-500 mt-1 block' }
+    b.use :hint, wrap_with: { tag: :span, class: 'field-hint' }
+    b.use :error, wrap_with: { tag: :span, class: 'field-error' }
   end
 
   # Inline checkbox

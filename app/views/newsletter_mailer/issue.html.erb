@@ -1,0 +1,12 @@
+<%# @blocks comes validated and sanitised from Ruby. @editing (optional) shows hints in empty blocks. %>
+<% content_for(:preheader, @preheader) if @preheader.present? %>
+<% content_for(:footer) do %>
+  <p style="margin:0 0 6px"><%= t("emails.newsletter_issue.reason") %> <a href="<%= @unsubscribe_url %>" data-untracked="1" class="em-text" style="color:#0E2226;font-weight:700;text-decoration:underline"><%= t("emails.newsletter_issue.unsubscribe") %></a></p>
+<% end %>
+<% blocks = Array(@blocks).select { |block| EmailHelper::EMAIL_BLOCKS.include?(block["type"]) } %>
+<% blocks.each do |block| %>
+<%= render "newsletter_mailer/blocks/#{block["type"]}", block: block, editing: @editing || false %>
+<% end %>
+<% unless %w[banner characters spacer].include?(blocks.last&.fetch("type")) %>
+<tr><td height="20" style="height:20px;font-size:0;line-height:20px">&nbsp;</td></tr>
+<% end %>

@@ -1,0 +1,12 @@
+/ The cards so far with a place to choose between them. The hidden card lies in the place that is chosen.
+- cards = game.card_tracks
+fieldset.place data-controller="card-place"
+  legend.field-label = t(".label")
+  .place-row data-card-place-target="row"
+    - (0..cards.size).each do |slot|
+      label.place-gap
+        = radio_button_tag :slot, slot, false, id: "slot-#{slot}", class: "sr-only", required: true, "aria-label": place_name(cards, slot), data: { action: "card-place#show" }
+        span.place-plus aria-hidden="true" = icon("plus")
+        span.place-card aria-hidden="true" = render "shared/song_card"
+      - if cards[slot]
+        = render "shared/song_card", track: cards[slot]

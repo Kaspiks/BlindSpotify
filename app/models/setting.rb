@@ -38,6 +38,12 @@ class Setting < ApplicationRecord
       setting&.typed_value || default
     end
 
+    # Only people with an invitation can make an account. On unless an admin turned it off.
+    def invite_only?
+      setting = find_by(key: "invite_only")
+      setting.nil? || setting.typed_value != false
+    end
+
     def set(key, value)
       setting = find_or_initialize_by(key: key)
       setting.typed_value = value

@@ -1,0 +1,114 @@
+/ Writes one email. The middle is the real email, drawn by the server; the server also cleans everything that is saved.
+/ Every drag has a tap and a keyboard way. The script is controllers/email_editor_controller.js.
+- editor = @editor
+- record = editor.record
+- content_for :title, record.name
+.composer data-controller="email-editor" data-email-editor-data-value=editor.data.to_json data-action="keydown@window->email-editor#shortcut beforeunload@window->email-editor#leave turbo:before-visit@document->email-editor#leaveByLink"
+  header.composer-bar
+    = link_to editor.back.last, class: "btn btn-quiet btn-icon", "aria-label": editor.back.first do
+      = icon("arrow-left", "aria-hidden": true)
+    label.composer-name
+      span.sr-only = t(".name")
+      input type="text" value=record.name maxlength="120" required="required" data-email-editor-target="meta" data-meta="name" data-action="input->email-editor#metaChanged"
+    p.composer-status role="status" data-email-editor-target="status" = t("admin.email_editor.words.saved")
+    .composer-tools
+      button.btn.btn-quiet.btn-icon type="button" disabled="disabled" aria-label=t(".undo") data-email-editor-target="undo" data-action="email-editor#undo"
+        = icon("arrow-back-up", "aria-hidden": true)
+      button.btn.btn-quiet.btn-icon type="button" disabled="disabled" aria-label=t(".redo") data-email-editor-target="redo" data-action="email-editor#redo"
+        = icon("arrow-forward-up", "aria-hidden": true)
+      .composer-sizes role="group" aria-label=t(".size")
+        button.btn.btn-quiet.btn-icon type="button" aria-pressed="true" aria-label=t(".desktop") data-size="desktop" data-email-editor-target="size" data-action="email-editor#resize"
+          = icon("device-desktop", "aria-hidden": true)
+        button.btn.btn-quiet.btn-icon type="button" aria-pressed="false" aria-label=t(".mobile") data-size="mobile" data-email-editor-target="size" data-action="email-editor#resize"
+          = icon("device-mobile", "aria-hidden": true)
+      = link_to editor.preview_path, class: "btn btn-quiet", target: "_blank", rel: "noopener", data: { action: "email-editor#openPreview" } do
+        = icon(:eye, "aria-hidden": true)
+        span = t(".preview")
+      - if editor.newsletter?
+        = link_to t(".send"), admin_newsletter_path(record), class: "btn btn-primary", data: { action: "email-editor#finish" }
+      - else
+        = button_to t(".use"), admin_newsletters_path, params: { from: "template-#{record.id}" }, class: "btn btn-primary", form: { data: { action: "submit->email-editor#finish" } }
+
+  .composer-body
+    section.composer-palette aria-labelledby="palette-title"
+      h2#palette-title.title-sm = t(".add")
+      p.field-hint.composer-tip = t(".add_hint")
+      ul.palette
+        - editor.block_types.each do |type, name, icon_name|
+          li
+            button.palette-key type="button" draggable="true" data-block-type=type data-action="email-editor#add dragstart->email-editor#dragNew dragend->email-editor#dragEnd"
+              = icon(icon_name, width: 22, height: 22, "aria-hidden": true)
+              = name
+      .palette-saved hidden="hidden" data-email-editor-target="savedArea"
+        h3.palette-title = t(".saved")
+        ul.palette data-email-editor-target="saved"
+
+    .composer-canvas data-email-editor-target="canvas"
+      p.composer-empty hidden="hidden" data-email-editor-target="empty"
+        strong.title-sm = t(".empty_title")
+        span = t(".empty_text")
+      iframe.composer-email title=t(".email") sandbox="allow-same-origin" data-email-editor-target="email"
+      .composer-loading data-email-editor-target="loading" = slat_loader(label: t(".loading"))
+
+    aside.composer-side aria-label=t(".settings") data-email-editor-target="side"
+      / About the whole email
+      section data-email-editor-target="details"
+        h2.title-sm = t(".details")
+        .composer-fields
+          .field
+            label.field-label for="email-subject" = t(".subject")
+            input#email-subject.field-input type="text" value=record.subject maxlength="200" data-email-editor-target="meta" data-meta="subject" data-action="input->email-editor#metaChanged"
+          .field
+            label.field-label for="email-preheader" = t(".preheader")
+            textarea#email-preheader.field-input.is-short rows="2" maxlength="200" aria-describedby="preheader-hint" data-email-editor-target="meta" data-meta="preheader" data-action="input->email-editor#metaChanged" = record.preheader
+            p#preheader-hint.field-hint = t(".preheader_hint")
+          - if editor.newsletter?
+            .field
+              label.field-label for="email-sender" = t(".sender_name")
+              input#email-sender.field-input type="text" value=record.sender_name maxlength="60" data-email-editor-target="meta" data-meta="sender_name" data-action="input->email-editor#metaChanged"
+            .field
+              label.field-label for="email-from" = t(".sender_email")
+              input#email-from.field-input type="email" value=record.sender_email aria-describedby="from-hint" data-email-editor-target="meta" data-meta="sender_email" data-action="input->email-editor#metaChanged"
+              p#from-hint.field-hint = t(".sender_hint", domain: NewsletterCampaign.sender_domain)
+            label.check
+              input type="checkbox" checked=record.tracking data-email-editor-target="meta" data-meta="tracking" data-action="change->email-editor#metaChanged"
+              span = t(".tracking")
+      / About the chosen block
+      section hidden="hidden" data-email-editor-target="block"
+        .composer-side-head
+          h2.title-sm tabindex="-1" data-email-editor-target="blockName"
+          button.btn.btn-quiet.btn-sm type="button" data-action="email-editor#deselect" = t(".done")
+        .composer-moves role="group" aria-label=t(".block_tools")
+          - [["moveUp", "arrow-up", t(".up")], ["moveDown", "arrow-down", t(".down")], ["copyBlock", "copy", t(".copy")], ["keepBlock", "bookmark", t(".keep")], ["removeBlock", "trash", t(".remove")]].each do |action, icon_name, label|
+            button.btn.btn-quiet.btn-icon.btn-sm type="button" aria-label=label title=label data-tool=action data-action="email-editor##{action}" class=("is-danger" if action == "removeBlock")
+              = icon(icon_name, "aria-hidden": true)
+        form.composer-keep hidden="hidden" data-email-editor-target="keep" data-action="submit->email-editor#saveBlock"
+          .field
+            label.field-label for="keep-name" = t(".keep_name")
+            input#keep-name.field-input type="text" maxlength="60" required="required"
+          button.btn.btn-sm type="submit" = t(".keep_submit")
+        .composer-fields data-email-editor-target="fields"
+
+  p.sr-only aria-live="polite" data-email-editor-target="live"
+
+  - EmailHelper::EMAIL_BLOCKS.each do |type|
+    template data-email-editor-target="panel" data-type=type
+      = render "admin/email_editor/panels/#{type}", editor: editor
+
+  dialog.dialog.pictures data-email-editor-target="pictures" data-action="click->email-editor#picturesBackdrop" aria-labelledby="pictures-title"
+    .dialog-head
+      h2#pictures-title.title-sm = t(".pictures")
+      button.btn.btn-quiet.btn-icon type="button" aria-label=t(".close") data-action="email-editor#closePictures"
+        = icon(:x, "aria-hidden": true)
+    .drop data-email-editor-target="drop" data-action="dragover->email-editor#overPicture dragleave->email-editor#leavePicture drop->email-editor#dropPicture"
+      input.drop-input type="file" accept="image/*" aria-label=t(".upload") data-action="change->email-editor#pickPicture"
+      .drop-face
+        = icon(:photo, "aria-hidden": true)
+        strong = t(".upload")
+        span.field-hint = t(".upload_hint")
+    p.field-error role="alert" hidden="hidden" data-email-editor-target="pictureError"
+    ul.picture-grid data-email-editor-target="pictureGrid"
+      - editor.pictures.each do |path|
+        li
+          button type="button" data-path=path data-action="email-editor#usePicture" aria-label=t(".use_picture", name: File.basename(path, ".*").tr("-", " ").first(24))
+            img src=path alt="" loading="lazy"

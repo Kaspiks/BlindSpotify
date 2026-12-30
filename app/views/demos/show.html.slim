@@ -1,0 +1,12 @@
+- content_for :title, t(".title")
+- parts = @demo.parts.map { |part| part.slice(:name, :part).merge(url: demo_audio_path(@demo, part[:file])) }
+#live-room-root(
+  data-role="demo"
+  data-parts=(parts.to_json)
+  data-seconds=@demo.seconds
+  data-note=@demo.note
+  data-reveal-url=demo_reveal_path(@demo, version: @demo.version)
+  data-csrf-token=form_authenticity_token
+  data-back-url=root_path
+  data-more-url=(demos_path if @more)
+)

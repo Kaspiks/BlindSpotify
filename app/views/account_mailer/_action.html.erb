@@ -1,0 +1,15 @@
+<%# The text, the one button and its link in full. Locals: text, label, url, notes (small lines under the link), extra (optional, HTML-safe) %>
+<% font = EmailHelper::EMAIL_FONTS["Plain"] %>
+<tr>
+  <td class="em-pad em-plain" style="padding:24px 28px 28px;font-family:<%= font %>">
+    <p class="em-text" style="margin:0 0 20px;font-size:18px;line-height:1.5;color:#0E2226;word-break:break-word"><%= text %></p>
+    <%= email_button(label, url) %>
+    <% if local_assigns[:extra] %>
+      <p class="em-text" style="margin:20px 0 0;font-size:16px;line-height:1.5;color:#0E2226"><%= extra %></p>
+    <% end %>
+    <% notes.each_with_index do |note, index| %>
+      <p class="em-text" style="margin:<%= index.zero? ? 20 : 8 %>px 0 0;font-size:16px;line-height:1.5;color:#0E2226"><%= note %></p>
+    <% end %>
+    <p class="em-soft" style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#46595C"><%= t("emails.layout.fallback") %><br><a href="<%= url %>" class="em-soft" style="word-break:break-all;color:#46595C;text-decoration:underline"><%= url %></a></p>
+  </td>
+</tr>

@@ -1,0 +1,185 @@
+/* Jammers: how the characters move. The drawing is app/javascript/controllers/fx/jammer.js. Only transforms move.
+   Below 4rem the inner parts stay still, so a long list stays cheap. */
+@layer components {
+  .jammer {
+    container-type: inline-size;
+    position: relative;
+    display: block;
+    flex: none;
+    width: 4rem;
+    aspect-ratio: 1;
+  }
+  .jammer > :is(svg, img) {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 50% 96%;
+    animation: jm-breathe 2.4s ease-in-out calc(var(--phase, 0) * -2.4s) infinite;
+  }
+  .jammer[data-mood="listening"] > :is(svg, img) {
+    animation: jm-nod 1s ease-in-out calc(var(--phase, 0) * -0.12s) infinite;
+  }
+  .jammer[data-mood="guessing"] > :is(svg, img) {
+    animation: jm-ponder 2.6s ease-in-out infinite;
+  }
+  .jammer[data-mood="happy"] > :is(svg, img) {
+    animation: jm-hop 0.62s ease-in-out calc(var(--phase, 0) * -0.62s) infinite;
+  }
+  .jammer[data-mood="winner"] > :is(svg, img) {
+    animation: jm-hop 0.8s ease-in-out infinite;
+  }
+  .jammer[data-mood="sad"] > :is(svg, img) {
+    animation: jm-slump 3s ease-in-out infinite;
+  }
+  .jammer[data-mood="stealing"] > :is(svg, img) {
+    animation: jm-sneak 0.9s ease-in-out infinite;
+  }
+  .jammer.is-still > img,
+  .jammer.is-still > svg,
+  .jammer.is-still > svg * {
+    animation: none;
+  }
+
+  .jm-blink,
+  .jm-tail,
+  .jm-hand,
+  .jm-arm-l,
+  .jm-arm-r,
+  .jm-tear {
+    transform-box: fill-box;
+  }
+  .jm-blink {
+    transform-origin: 50% 50%;
+  }
+  .jm-tail {
+    transform-origin: 0 40%;
+  }
+  .jm-arm-l,
+  .jm-arm-r {
+    transform-origin: 10% 90%;
+  }
+  @container (min-width: 4rem) {
+    .jm-blink {
+      animation: jm-blink 3.4s linear calc(var(--phase, 0) * -3.4s) infinite;
+    }
+    .jm-tail {
+      animation: jm-flutter 1.3s ease-in-out calc(var(--phase, 0) * -1.3s) infinite alternate;
+    }
+    :is([data-mood="listening"], [data-mood="guessing"], [data-mood="stealing"]) .jm-hand {
+      animation: jm-tap 0.5s ease-in-out infinite alternate;
+    }
+    :is([data-mood="happy"], [data-mood="winner"]) :is(.jm-arm-l, .jm-arm-r) {
+      animation: jm-wave 0.31s ease-in-out infinite alternate;
+    }
+    .jm-tear {
+      animation: jm-tear 2.2s ease-in infinite;
+    }
+  }
+  [data-page-hidden] :is(.jammer > img, .jammer > svg, .jammer > svg *) {
+    animation-play-state: paused;
+  }
+
+  @keyframes jm-breathe {
+    50% {
+      transform: scale(1.025, 0.965);
+    }
+  }
+  @keyframes jm-nod {
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+    45% {
+      transform: rotate(3deg) scaleY(0.96);
+    }
+  }
+  @keyframes jm-ponder {
+    0%,
+    100% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes jm-hop {
+    0%,
+    100% {
+      transform: scale(1.06, 0.92);
+    }
+    50% {
+      transform: translateY(-9%) scale(0.97, 1.05);
+    }
+  }
+  @keyframes jm-slump {
+    0%,
+    100% {
+      transform: scale(1.03, 0.93);
+    }
+    50% {
+      transform: scale(1.05, 0.9) rotate(-1.5deg);
+    }
+  }
+  @keyframes jm-sneak {
+    0%,
+    100% {
+      transform: translateX(-3%) rotate(-4deg);
+    }
+    50% {
+      transform: translateX(3%) rotate(4deg) scaleY(0.96);
+    }
+  }
+  @keyframes jm-blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    97% {
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes jm-flutter {
+    from {
+      transform: rotate(-9deg);
+    }
+    to {
+      transform: rotate(10deg);
+    }
+  }
+  @keyframes jm-tap {
+    to {
+      transform: translateY(-7%) rotate(-7deg);
+    }
+  }
+  @keyframes jm-wave {
+    from {
+      transform: rotate(-9deg);
+    }
+    to {
+      transform: rotate(9deg);
+    }
+  }
+  @keyframes jm-tear {
+    0%,
+    30% {
+      transform: scale(0.2);
+    }
+    55% {
+      transform: none;
+    }
+    100% {
+      transform: translateY(190%);
+    }
+  }
+}
+/* Outside the layers so nothing brings the movement back. */
+@media (prefers-reduced-motion: reduce) {
+  .jammer > img,
+  .jammer > svg,
+  .jammer > svg * {
+    animation: none !important;
+  }
+}

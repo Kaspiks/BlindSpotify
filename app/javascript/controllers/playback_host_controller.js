@@ -180,6 +180,11 @@ export default class extends Controller {
     if (btn) btn.disabled = true
 
     try {
+      if (this.hasPreviewAudioTarget && this.previewAudioTarget.dataset.timed) {
+        this.previewAudioTarget.currentTime = 0
+        await this.previewAudioTarget.play()
+        return
+      }
       this.showTransition("loading")
       const mode = this.coordinator.getCurrentMode()
       if (mode === "preview") this.showTransition("preview")

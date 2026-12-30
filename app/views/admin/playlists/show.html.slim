@@ -1,215 +1,93 @@
 - presenter = @presenter
 - playlist = presenter.playlist
-
 = turbo_stream_from "admin_playlist_#{playlist.id}"
 
 div data-controller="qr-modal"
-  .mb-6
-    = link_to admin_playlists_path, class: "flex items-center gap-2 text-slate-400 hover:text-white transition-colors" do
-      = icon("arrow-left", class: "w-5 h-5")
-      span = t('.buttons.back_to_playlists')
+  - content_for :head do
+    = turbo_refreshes_with method: :morph, scroll: :preserve
+  - content_for :head_actions do
+    = link_to edit_admin_playlist_path(playlist), class: "btn btn-quiet" do
+      = icon(:edit, width: 20, height: 20, "aria-hidden": true)
+      = t(".buttons.edit")
+    = button_to duplicate_admin_playlist_path(playlist), class: "btn btn-quiet" do
+      = icon(:copy, width: 20, height: 20, "aria-hidden": true)
+      = t(".buttons.duplicate")
+    - if presenter.qr_completed? && playlist.qr_cards_pdf.attached?
+      = link_to download_cards_admin_playlist_path(playlist), class: "btn btn-primary" do
+        = icon(:download, width: 20, height: 20, "aria-hidden": true)
+        = t(".buttons.download_pdf_cards")
+    = link_to edit_admin_playlist_release_years_path(playlist), class: "btn btn-quiet" do
+      = icon(:edit, width: 20, height: 20, "aria-hidden": true)
+      = t(".buttons.edit_release_years")
+    - if presenter.playlist_qr_code_text.present?
+      span data-controller="clipboard" data-clipboard-success-message-value=presenter.copied_label data-clipboard-label-value=presenter.copy_button_label data-action="click->clipboard#copy"
+        span.hidden data-clipboard-target="source" = presenter.playlist_qr_code_text
+        button.btn.btn-quiet type="button"
+          = icon(:copy, width: 20, height: 20, "aria-hidden": true)
+          span data-clipboard-target="label" aria-live="polite" = presenter.copy_button_label
 
-  / Mobile header layout
-  .lg:hidden.mb-8
-    .flex.items-center.gap-4.mb-4
-      - if presenter.has_image?
-        img.w-20.h-20.rounded-xl.object-cover.flex-shrink-0 src=playlist.image_url alt=playlist.name
-      - else
-        .w-20.h-20.rounded-xl.flex.items-center.justify-center.bg-slate-700.flex-shrink-0
-          = icon(:music, width: 32, height: 32, class: "text-slate-500")
-      div.min-w-0
-        h1.text-xl.font-bold.text-white.mb-1.truncate = playlist.name
-        .flex.flex-wrap.items-center.gap-x-3.gap-y-1.text-sm.text-slate-400
-          .flex.items-center.gap-1
-            = icon(:music, class: "w-4 h-4")
-            span = presenter.tracks_count_text
-          - if presenter.has_genre?
-            .flex.items-center.gap-1
-              = icon(:category, class: "w-4 h-4")
-              span = presenter.genre_name
-          .flex.items-center.gap-1
-            = icon(:user, class: "w-4 h-4")
-            span = presenter.owner_name
+  = render "admin/shared/page_head", title: playlist.name,
+    lead: [presenter.tracks_count_text, (presenter.genre_name if presenter.has_genre?), t(".by", name: presenter.owner_name)].compact.join(", "),
+    back: [t(".buttons.back_to_playlists"), admin_playlists_path],
+    media: cover(playlist.image_url, seed: playlist.id, class: "admin-cover-lg", alt: "")
 
-    .flex.flex-wrap.gap-2
-      - if presenter.can_generate_qr_codes?
-        = button_to generate_qr_codes_admin_playlist_path(playlist), method: :post, class: "inline-flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors", data: { turbo_confirm: presenter.qr_completed? ? t('.confirms.regenerate') : nil } do
-          = icon(:qrcode, class: "w-4 h-4")
-          span = presenter.qr_completed? ? t('.buttons.regenerate_qr_codes') : t('.buttons.generate_qr_codes')
+  = render "admin/playlists/qr_progress", playlist: playlist
+  - if presenter.can_generate_qr_codes? && !playlist.qr_generating?
+    = render "admin/shared/card_front", record: playlist, path: generate_qr_codes_admin_playlist_path(playlist), songs: presenter.tracks.size, intro: t(".cards_intro")
 
-      - if presenter.qr_completed? && playlist.qr_cards_pdf.attached?
-        = link_to download_cards_admin_playlist_path(playlist), class: "inline-flex items-center gap-2 px-3 py-2 bg-slate-600 hover:bg-slate-500 text-white text-sm font-medium rounded-lg transition-colors" do
-          = icon(:download, class: "w-4 h-4")
-          span = t('.buttons.download_pdf_cards')
+  = render "admin/access/who_can_use", item: playlist, scope: "playlist"
 
-      = link_to edit_admin_playlist_release_years_path(playlist), class: "inline-flex items-center gap-2 px-3 py-2 bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors" do
-        = icon(:edit, class: "w-4 h-4")
-        span = t('.buttons.edit_release_years')
-
-      - if @presenter.playlist_qr_code_text.present?
-        span.inline-flex data-controller="clipboard" data-clipboard-success-message-value=@presenter.copied_label data-clipboard-label-value=@presenter.copy_button_label data-action="click->clipboard#copy"
-          span.hidden data-clipboard-target="source"= @presenter.playlist_qr_code_text
-          button type="button" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded-lg transition-colors"
-            = icon("link", class: "w-5 h-5")
-            span data-clipboard-target="label"= @presenter.copy_button_label
-
-  / Desktop header layout
-  .hidden.lg:flex.items-start.gap-6.mb-8
-    - if presenter.has_image?
-      img.w-32.h-32.rounded-xl.object-cover src=playlist.image_url alt=playlist.name
+  section.admin-section
+    h2.title-sm = t(".tracks")
+    p.admin-actions
+      = link_to admin_playlist_songs_path(playlist), class: "btn" do
+        = icon("playlist-add", width: 20, height: 20, "aria-hidden": true)
+        = t(".buttons.add_songs")
+    - if presenter.tracks.empty?
+      = render "admin/shared/empty", title: t(".no_tracks")
     - else
-      .w-32.h-32.rounded-xl.flex.items-center.justify-center class="bg-slate-700"
-        = icon(:music, width: 48, height: 48, class: "text-slate-500")
-
-    .flex-1
-      h1.text-2xl.font-bold.text-white.mb-2 = playlist.name
-
-      .flex.items-center.gap-4.text-slate-400.mb-4
-        .flex.items-center.gap-2
-          = icon(:music, class: "w-5 h-5")
-          span = presenter.tracks_count_text
-
-        - if presenter.has_genre?
-          .flex.items-center.gap-2
-            = icon(:category, class: "w-5 h-5")
-            span = presenter.genre_name
-
-        .flex.items-center.gap-2
-          = icon(:user, class: "w-5 h-5")
-          span = presenter.owner_name
-
-      .flex.items-center.gap-3
-        - if presenter.can_generate_qr_codes?
-          = button_to generate_qr_codes_admin_playlist_path(playlist), method: :post, class: "inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors", data: { turbo_confirm: presenter.qr_completed? ? t('.confirms.regenerate') : nil } do
-            = icon(:qrcode, class: "w-5 h-5")
-            span = presenter.qr_completed? ? t('.buttons.regenerate_qr_codes') : t('.buttons.generate_qr_codes')
-
-        - if presenter.qr_completed? && playlist.qr_cards_pdf.attached?
-          = link_to download_cards_admin_playlist_path(playlist), class: "inline-flex items-center gap-2 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white font-medium rounded-lg transition-colors" do
-            = icon(:download, class: "w-5 h-5")
-            span = t('.buttons.download_pdf_cards')
-
-        = link_to edit_admin_playlist_release_years_path(playlist), class: "inline-flex items-center gap-2 px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors" do
-          = icon(:edit, class: "w-5 h-5")
-          span = t('.buttons.edit_release_years')
-
-        - if @presenter.playlist_qr_code_text.present?
-          span.inline-flex data-controller="clipboard" data-clipboard-success-message-value=@presenter.copied_label data-clipboard-label-value=@presenter.copy_button_label data-action="click->clipboard#copy"
-            span.hidden data-clipboard-target="source"= @presenter.playlist_qr_code_text
-            button type="button" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded-lg transition-colors"
-              = icon("link", class: "w-5 h-5")
-              span data-clipboard-target="label"= @presenter.copy_button_label
-
-  div id="playlist_#{playlist.id}_qr_progress"
-    = render "admin/playlists/qr_progress", playlist: playlist
-
-  / Mobile tracks list
-  .lg:hidden
-    .flex.items-center.justify-between.mb-4
-      h2.text-lg.font-semibold.text-white = t('.tracks')
-
-    .space-y-3
-      - presenter.tracks.each do |track|
-        .rounded-xl.border.p-3.bg-slate-800.border-slate-700
-          .flex.items-start.gap-3
-            .flex-shrink-0.text-sm.text-slate-500.w-6.text-right.pt-1 = track.position
-            - if track.album_cover_url.present?
-              img.w-12.h-12.rounded.object-cover.flex-shrink-0 src=track.album_cover_url alt=track.album_name
-            - else
-              .w-12.h-12.rounded.flex.items-center.justify-center.bg-slate-700.flex-shrink-0
-                = icon(:music, width: 20, height: 20, class: "text-slate-500")
-            .flex-1.min-w-0
-              .flex.items-start.justify-between.gap-2
-                div.min-w-0
-                  .text-white.font-medium.truncate = track.title
-                  .text-sm.text-slate-400.truncate = track.artist_name
-                .flex.items-center.gap-1.flex-shrink-0
-                  - if track.qr_generated?
-                    span.px-2.py-1.text-xs.rounded-full.bg-green-900.text-green-400
-                      = icon(:check, width: 12, height: 12)
-                  - else
-                    span.px-2.py-1.text-xs.rounded-full.bg-slate-700.text-slate-500
-                      = icon(:minus, width: 12, height: 12)
-                  - if track.qr_code_image.attached?
-                    button.p-1.5.rounded-lg.hover:bg-slate-700.text-slate-400.hover:text-white.transition-colors type="button" title="View QR Code" data-action="click->qr-modal#open" data-qr-modal-url-param=rails_blob_path(track.qr_code_image, disposition: "inline") data-qr-modal-title-param="#{track.artist_name} - #{track.title}"
-                      = icon(:eye, width: 16, height: 16)
-              .flex.items-center.gap-3.mt-2.text-xs.text-slate-500
-                - if track.release_year.present?
-                  .flex.items-center.gap-1
-                    = icon(:calendar, width: 12, height: 12)
-                    span = track.release_year
-                - if track.duration_formatted.present?
-                  .flex.items-center.gap-1
-                    = icon(:clock, width: 12, height: 12)
-                    span = track.duration_formatted
-
-      - if presenter.tracks.empty?
-        .rounded-xl.border.p-8.text-center.bg-slate-800.border-slate-700
-          p.text-slate-500 = t('.no_tracks')
-
-  / Desktop tracks table
-  .hidden.lg:block.rounded-2xl.border.overflow-hidden.bg-slate-800.border-slate-700
-    .px-6.py-4.border-b.border-slate-700
-      h2.text-lg.font-semibold.text-white = t('.tracks')
-
-    table.w-full
-      thead
-        tr.border-b.border-slate-700
-          th.px-6.py-3.text-left.text-xs.font-medium.text-slate-400.uppercase.tracking-wider #
-          th.px-6.py-3.text-left.text-xs.font-medium.text-slate-400.uppercase.tracking-wider = t('.columns.title')
-          th.px-6.py-3.text-left.text-xs.font-medium.text-slate-400.uppercase.tracking-wider = t('.columns.year')
-          th.px-6.py-3.text-left.text-xs.font-medium.text-slate-400.uppercase.tracking-wider = t('.columns.duration')
-          th.px-6.py-3.text-left.text-xs.font-medium.text-slate-400.uppercase.tracking-wider = t('.columns.qr_code')
-
-      tbody
-        - presenter.tracks.each do |track|
-          tr.border-b.border-slate-700.last:border-0.hover:bg-slate-750
-            td.px-6.py-4.text-slate-500 = track.position
-            td.px-6.py-4
-              .flex.items-center.gap-3
-                - if track.album_cover_url.present?
-                  img.w-10.h-10.rounded.object-cover src=track.album_cover_url alt=track.album_name
-                - else
-                  .w-10.h-10.rounded.flex.items-center.justify-center.bg-slate-700
-                    = icon(:music, width: 16, height: 16, class: "text-slate-500")
-                div
-                  .text-white = track.title
-                  .text-sm.text-slate-400 = track.artist_name
-            td.px-6.py-4.text-slate-400
-              - if track.release_year.present?
-                = track.release_year
-              - else
-                span.text-slate-600 -
-            td.px-6.py-4.text-slate-400
-              = track.duration_formatted || "-"
-            td.px-6.py-4
-              .flex.items-center.gap-2
-                - if track.qr_generated?
-                  span.px-2.py-1.text-xs.rounded-full.bg-green-900.text-green-400
-                    = icon(:check, width: 12, height: 12)
-                - else
-                  span.px-2.py-1.text-xs.rounded-full.bg-slate-700.text-slate-500
-                    = icon(:minus, width: 12, height: 12)
-                - if track.qr_code_image.attached?
-                  button.p-1.5.rounded-lg.hover:bg-slate-700.text-slate-400.hover:text-white.transition-colors type="button" title="View QR Code" data-action="click->qr-modal#open" data-qr-modal-url-param=rails_blob_path(track.qr_code_image, disposition: "inline") data-qr-modal-title-param="#{track.artist_name} - #{track.title}"
-                    = icon(:eye, width: 16, height: 16)
-
-        - if presenter.tracks.empty?
+      table.table.table-stack.is-tight
+        thead
           tr
-            td.px-6.py-8.text-center.text-slate-500 colspan="5"
-            = t('.no_tracks')
+            th.num scope="col" = t(".columns.position")
+            th scope="col" = t(".columns.title")
+            th.num scope="col" = t(".columns.year")
+            th.num scope="col" = t(".columns.duration")
+            th scope="col" = t(".columns.qr_code")
+            th scope="col"
+              span.sr-only = t(".columns.actions")
+        tbody
+          - presenter.tracks.each do |track|
+            tr
+              td.num.is-order = track.position
+              td.is-main
+                .cell-link
+                  = cover(track.album_cover_url, seed: track.id, class: "admin-cover", alt: "")
+                  span.min-w-0
+                    strong.cell-title = track.title
+                    span.small = track.artist_name
+              td.num data-label=t(".columns.year") = track.release_year || t(".missing")
+              td.num data-label=t(".columns.duration") = track.duration_formatted || t(".missing")
+              td data-label=t(".columns.qr_code")
+                - if track.qr_code_image.attached?
+                  button.btn.btn-quiet.btn-sm type="button" data-action="click->qr-modal#open" data-qr-modal-url-param=rails_blob_path(track.qr_code_image, disposition: "inline") data-qr-modal-title-param="#{track.title}, #{track.artist_name}"
+                    = icon(:qrcode, width: 18, height: 18, "aria-hidden": true)
+                    = t(".view_qr")
+                - elsif track.qr_generated?
+                  span.tag.tag-good = t("admin.shared.qr.ready")
+                - else
+                  span.tag = t("admin.shared.qr.none")
+              td.is-actions
+                .row-actions
+                  = button_to admin_playlist_song_path(playlist, track), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".remove_song", title: track.title), form: { data: { turbo_confirm: t(".confirm_remove_song", title: track.title) } } do
+                    = icon(:x, "aria-hidden": true)
 
-  div.hidden.fixed.inset-0.z-50.items-center.justify-center.bg-black.bg-opacity-75 data-qr-modal-target="dialog" data-action="click->qr-modal#closeOnBackdrop keydown.esc@window->qr-modal#close"
-    .bg-slate-800.rounded-2xl.p-6.max-w-md.w-full.mx-4.relative
-      button.absolute.top-4.right-4.text-slate-400.hover:text-white.transition-colors type="button" data-action="click->qr-modal#close"
-        = icon(:x, width: 24, height: 24)
-
-      h3.text-lg.font-semibold.text-white.mb-4.pr-8 data-qr-modal-target="title"
-
-      .flex.items-center.justify-center.bg-white.rounded-xl.p-4
-        img.w-64.h-64.object-contain data-qr-modal-target="image" alt="QR Code"
-
-      .mt-4.text-center
-        a.inline-flex.items-center.gap-2.text-sm.text-purple-400.hover:text-purple-300.transition-colors data-qr-modal-target="downloadLink" href="#" download="qr-code.png"
-          = icon(:download, width: 16, height: 16)
-          span = t('.buttons.download_qr_code')
+  dialog.dialog data-qr-modal-target="dialog" data-action="click->qr-modal#closeOnBackdrop close->qr-modal#closed" aria-labelledby="qr-title"
+    .dialog-head
+      h2#qr-title.title-sm data-qr-modal-target="title"
+      button.btn.btn-quiet.btn-icon type="button" aria-label=t(".close") data-action="click->qr-modal#close"
+        = icon(:x, "aria-hidden": true)
+    img.qr-image data-qr-modal-target="image" alt=t(".qr_alt")
+    a.btn.btn-primary.btn-block data-qr-modal-target="downloadLink" href="#" download="qr-code.png"
+      = icon(:download, width: 20, height: 20, "aria-hidden": true)
+      = t(".buttons.download_qr_code")

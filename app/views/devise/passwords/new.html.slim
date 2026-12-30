@@ -1,0 +1,9 @@
+- content_for :title, t("accounts.forgot_password.page_title")
+- invalid = resource.errors[:email].any?
+= render layout: "devise/door", locals: { door: "in", title: t("accounts.forgot_password.title"), text: t("accounts.forgot_password.text"), other: t("accounts.forgot_password.other"), other_link: t("accounts.forgot_password.other_link"), other_path: new_user_session_path } do
+  = form_for(resource, as: resource_name, url: user_password_path, html: { method: :post, class: "form", data: { turbo: false } }) do |f|
+    .field
+      = f.label :email, t("accounts.email"), class: "field-label"
+      = f.email_field :email, autofocus: true, required: true, autocomplete: "email", class: "field-input", "aria-invalid": (true if invalid), "aria-describedby": ("email-error" if invalid)
+      = field_error resource, :email, id: "email-error"
+    = f.button t("accounts.forgot_password.submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg btn-block"

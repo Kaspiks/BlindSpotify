@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 class ArucoDeck < ApplicationRecord
+  include ChangesAccess
+
   belongs_to :playlist, optional: true
   has_many :aruco_deck_slots, -> { order(:position) }, dependent: :destroy
   has_many :tracks, through: :aruco_deck_slots
+
+  has_many :content_shares, as: :item, dependent: :destroy, inverse_of: :item
 
   has_one_attached :qr_cards_pdf
 
@@ -78,15 +82,16 @@ end
 #
 # Table name: aruco_decks
 #
-#  id                 :bigint           not null, primary key
-#  name               :string           not null
-#  qr_error           :text
-#  qr_generated_count :integer          default(0), not null
-#  qr_status          :string           default("pending"), not null
-#  slots_count        :integer          default(0), not null
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  playlist_id        :bigint
+#  id                                                                         :bigint           not null, primary key
+#  name                                                                       :string           not null
+#  qr_error                                                                   :text
+#  qr_generated_count                                                         :integer          default(0), not null
+#  qr_status                                                                  :string           default("pending"), not null
+#  shared(Anybody with a card can play it, not only those it was shared with) :boolean          default(TRUE), not null
+#  slots_count                                                                :integer          default(0), not null
+#  created_at                                                                 :datetime         not null
+#  updated_at                                                                 :datetime         not null
+#  playlist_id                                                                :bigint
 #
 # Indexes
 #

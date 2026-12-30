@@ -1,0 +1,299 @@
+/* Groups, invitations, roles, tiers and what somebody may do.
+   Markup: app/views/admin/{access,groups,invitations,tiers,users} and app/views/{groups,decks,invitations}. */
+
+@layer components {
+  /* ---------- Player pages ---------- */
+  .page-part {
+    margin-top: 3rem;
+  }
+  .page-part > .title-md {
+    margin-bottom: 1rem;
+  }
+  .page-part > .form {
+    max-width: 38rem;
+    margin-block: 1.25rem 1.5rem;
+  }
+  .page-part .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-part .song-cover {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+  }
+  .page-part .row .btn {
+    white-space: nowrap;
+  }
+  .page-part .row > .btn {
+    margin-left: auto;
+  }
+  .page-part .row-actions {
+    flex: none;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  @media (max-width: 39.99rem) {
+    .page-part .row:has(.row-actions) {
+      flex-wrap: wrap;
+    }
+    .page-part .song-text {
+      flex: 1 1 50%;
+    }
+  }
+
+  /* ---------- Admin: a list whose rows have controls ---------- */
+  .share {
+    flex-wrap: wrap;
+  }
+  .share .row-main {
+    flex: 1 1 12rem;
+  }
+  .share-rights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  .share-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 38rem;
+    margin-top: 1.5rem;
+  }
+  .who-open {
+    margin-bottom: 1rem;
+  }
+  .member-role {
+    flex: 0 1 13rem;
+    min-width: 9rem;
+  }
+  .member-role .field-input {
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+  }
+
+  /* ---------- Admin: forms ---------- */
+  .field-pair {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (min-width: 40rem) {
+    .field-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .admin-form.is-wide {
+    max-width: 52rem;
+  }
+  .admin-form.is-wide > .field,
+  .admin-form.is-wide > .field-pair {
+    max-width: 38rem;
+  }
+  .access-more > summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .access-more > summary::before {
+    content: "";
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-right: 0.875rem;
+    border: solid var(--fg);
+    border-width: 0 3px 3px 0;
+    transform: rotate(-45deg);
+  }
+  .access-more[open] > summary::before {
+    transform: translateY(-0.1875rem) rotate(45deg);
+  }
+  .access-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .access-more > .body {
+    margin: 0.25rem 0 1.25rem;
+    color: var(--fg-soft);
+  }
+  .access-more > .admin-form {
+    margin-top: 1rem;
+  }
+  .access-rules {
+    display: grid;
+    gap: 2rem;
+  }
+  .access-area > legend {
+    margin-bottom: 0.75rem;
+  }
+  .access-rule {
+    flex-wrap: wrap;
+  }
+  .access-rule .row-main {
+    flex: 1 1 18rem;
+  }
+  .access-rule .field-input {
+    flex: 0 1 17rem;
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+  }
+  .access-name {
+    font-weight: 700;
+  }
+  .access-heading {
+    margin: 1.5rem 0 0.75rem;
+    font-weight: 700;
+  }
+  .decision .tag {
+    flex: none;
+  }
+
+  .user-filters {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 48rem) {
+    .user-filters {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    }
+    .user-query {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .admin-form fieldset + fieldset,
+  .admin-form .body + fieldset {
+    margin-top: 1.5rem;
+  }
+  .song-choice .cell-title,
+  .song-choice .small {
+    display: block;
+  }
+  .cell-link .tag {
+    width: fit-content;
+    margin-top: 0.25rem;
+  }
+
+  /* ---------- Admin: links and history ---------- */
+  .invitation-list .is-main .cell-title,
+  .invitation-list .is-main .small {
+    display: block;
+  }
+  .invitation-list .row-actions .btn {
+    white-space: nowrap;
+  }
+  .invite-only-line {
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 47.99rem) {
+    .invitation-list td.is-actions {
+      position: static;
+      flex-basis: 100%;
+      width: 100%;
+    }
+    .invitation-list .row-actions {
+      justify-content: flex-start;
+    }
+  }
+  .joined summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .history .row {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    min-height: 0;
+  }
+  .history .row-main {
+    flex: 1 1 18rem;
+  }
+
+  /* ---------- Admin: the front of a printed card ---------- */
+  .front-choices {
+    display: grid;
+    gap: 3px;
+    margin-block: 0.5rem 0.75rem;
+  }
+  .front-choice {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.875rem 1rem;
+    border: 3px solid transparent;
+    background: var(--raised);
+    cursor: pointer;
+  }
+  .front-choice:has(:checked) {
+    border-color: var(--fg);
+  }
+  .front-choice:has(:focus-visible) {
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+  }
+  .front-choice-text strong {
+    display: block;
+  }
+  .front-choice-paper {
+    display: grid;
+    flex: none;
+    place-content: center;
+    justify-items: center;
+    gap: 0.25rem;
+    width: 3.75rem;
+    height: 5.25rem;
+    border: 2px solid var(--color-ink);
+    background: var(--color-daylight-raised);
+  }
+  .front-choice-marker {
+    width: 1.875rem;
+    height: 1.875rem;
+    fill: var(--color-ink);
+  }
+  .front-choice-paper.is-marker .front-choice-marker {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .front-choice-paper i {
+    width: 1.75rem;
+    height: 3px;
+    background: var(--fg-soft);
+  }
+  .front-choice-paper b {
+    width: 2.25rem;
+    height: 5px;
+    background: var(--color-ink);
+  }
+  .demo-status {
+    margin-bottom: 1rem;
+  }
+  .demo-list .row-actions .btn {
+    white-space: nowrap;
+  }
+  /* The buttons get their own line below the song, from the picture's edge on. */
+  @media (max-width: 47.99rem) {
+    .demo-list.is-tight tr:has(.is-actions) .is-main {
+      padding-right: 0;
+    }
+    .demo-list td.is-actions {
+      position: static;
+      flex-basis: calc(100% + 3.875rem);
+      margin: 0.5rem 0 0 -3.875rem;
+    }
+    .demo-list .row-actions {
+      justify-content: flex-start;
+    }
+  }
+  .demo-picks {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .demo-picks p {
+    margin-top: 0.875rem;
+  }
+  #readers .admin-form {
+    margin-block: 0.75rem;
+  }
+}

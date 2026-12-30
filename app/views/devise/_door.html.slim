@@ -1,0 +1,16 @@
+/ Signing in and signing up, in front of the stage.
+/ own and typing: the character of the nickname somebody types (name_jammer_controller.js).
+- content_for :mode, "night"
+= render layout: "shared/hall", locals: { own: (local_assigns[:typing] ? local_assigns[:own].to_s.downcase.presence || "player" : "title-#{door}"), typing: local_assigns[:typing], mates: %w[title-bass title-guitar], live: false, class: "door-hall" } do
+  .hall-main
+    h1.title-lg = title
+    - if local_assigns[:text]
+      p.body.text-fg-soft = text
+    = yield
+    .door-foot
+      p
+        = "#{other} "
+        = link_to other_link, other_path, class: "link"
+      p
+        = "#{t("accounts.joining")} "
+        = link_to t("accounts.joining_link"), root_path(anchor: "join"), class: "link"

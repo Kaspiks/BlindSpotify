@@ -29,6 +29,9 @@ export default class extends Controller {
   }
 
   setupAudio() {
+    this.showProgress(0)
+    this.updateButtonState()
+
     if (!this.hasAudioTarget) {
       return
     }
@@ -121,7 +124,24 @@ export default class extends Controller {
     }
   }
 
+  // The bar moves by transform: no layout work on every tick.
+  showProgress(fraction) {
+    if (!this.hasProgressTarget) return
+    const style = this.progressTarget.style
+    style.width = "100%"
+    style.transformOrigin = "0 50%"
+    style.transform = `scaleX(${fraction})`
+  }
+
+  // The round's Listen button can also start the same audio element.
+  syncPlayback() {
+    this.isPlaying = !this.audioTarget.paused
+    this.updateButtonState()
+  }
+
   updateButtonState() {
+    this.element.classList.toggle("is-playing", this.isPlaying)
+    this.element.classList.toggle("is-paused", !this.isPlaying)
     if (this.hasPlayIconTarget && this.hasPauseIconTarget) {
       if (this.isPlaying) {
         this.playIconTarget.classList.add("hidden")
@@ -139,8 +159,7 @@ export default class extends Controller {
     const { currentTime, duration } = this.audioTarget
     
     if (duration && isFinite(duration) && this.hasProgressTarget) {
-      const percent = (currentTime / duration) * 100
-      this.progressTarget.style.width = `${percent}%`
+      this.showProgress(currentTime / duration)
     }
 
     if (this.hasCurrentTimeTarget) {
@@ -161,9 +180,7 @@ export default class extends Controller {
     this.isPlaying = false
     this.updateButtonState()
     
-    if (this.hasProgressTarget) {
-      this.progressTarget.style.width = "0%"
-    }
+    this.showProgress(0)
     
     if (this.hasCurrentTimeTarget) {
       this.currentTimeTarget.textContent = "0:00"

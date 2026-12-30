@@ -1,0 +1,7 @@
+/ Used when signing up and on the profile page. name_jammer_controller.js draws the character while somebody types.
+- hint = local_assigns[:hint]
+.field
+  = f.label :name, t("profiles.fields.nickname"), class: "field-label"
+  = f.text_field :name, required: true, maxlength: HasProfile::NICKNAME_LENGTH, autocomplete: "nickname", autofocus: local_assigns[:autofocus], class: "field-input", data: { name_jammer_target: "name", action: "input->name-jammer#draw" }, **field_aria(f.object, :name, id: "nickname", hint: "nickname-hint")
+  = field_error f.object, :name, id: "nickname-error"
+  p#nickname-hint.field-hint = hint

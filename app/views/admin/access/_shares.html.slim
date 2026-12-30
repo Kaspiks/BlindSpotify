@@ -1,0 +1,30 @@
+/ What is shared with a group or person, or who a playlist or deck is shared with.
+/ Locals: shares, show (:item or :grantee), movable (optional)
+ul.rows.shares
+  - shares.each_with_index do |share, index|
+    - other = share.public_send(show)
+    - name = other.is_a?(User) ? other.display_name : other.name
+    li.row.share
+      - if show == :item
+        = cover((other.image_url if other.is_a?(Playlist)), seed: (other.is_a?(Playlist) ? other.id : "deck#{other.id}"), class: "admin-cover")
+      .row-main
+        = link_to name, [:admin, other], class: "link cell-title"
+        p.small.text-fg-soft
+          - if show == :item
+            = other.is_a?(Playlist) ? song_count(other.tracks_count) : t("admin.access.shares.deck", count: other.slots_count)
+          - else
+            = t("admin.access.shares.#{other.is_a?(User) ? "person" : "group"}")
+      = form_with url: admin_content_share_path(share), method: :patch, class: "share-rights", data: { controller: "send-on-change", action: "change->send-on-change#send" } do |f|
+        - ContentShare::RIGHTS.each do |right|
+          label.check
+            = f.check_box right, { checked: share.allows?(right), id: "share-#{share.id}-#{right}", include_hidden: false }, "1"
+            span = t("admin.access.rights.#{right}")
+        noscript
+          = f.button t("admin.access.shares.save"), type: :submit, name: nil, class: "btn btn-sm"
+      .row-actions
+        - if local_assigns[:movable] && shares.size > 1
+          - [[-1, "arrow-up", index.zero?], [1, "arrow-down", index == shares.size - 1]].each do |step, symbol, at_end|
+            = button_to move_admin_content_share_path(share, step: step), class: "btn btn-quiet btn-icon btn-sm", disabled: at_end, "aria-label": t("admin.access.shares.#{symbol.tr("-", "_")}", name: name) do
+              = icon(symbol, "aria-hidden": true)
+        = button_to admin_content_share_path(share), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t("admin.access.shares.remove", name: name), form: { data: { turbo_confirm: t("admin.access.shares.confirm_remove", name: name) } } do
+          = icon(:x, "aria-hidden": true)

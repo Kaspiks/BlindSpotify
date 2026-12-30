@@ -1,0 +1,17 @@
+/ Ticks for a role or tier. Locals: name (of the field), chosen (permissions), only (optional: a filter)
+- records = Permission.all.index_by(&:code)
+= hidden_field_tag name, "", id: nil
+- Access::Registry.by_area.each do |area, permissions|
+  - shown = local_assigns[:only] ? permissions.select(&only) : permissions
+  - if shown.any?
+    fieldset
+      legend.field-label = t("admin.access.areas.#{area}")
+      .check-list
+        - shown.each do |permission|
+          - record = records[permission.code]
+          - next unless record
+          label.check
+            = check_box_tag name, record.id, chosen.include?(record), id: "permission_#{record.id}"
+            span
+              span.block = permission.name
+              span.field-hint = permission.hint

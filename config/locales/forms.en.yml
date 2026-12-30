@@ -15,13 +15,21 @@ en:
               blank: "Please select a playlist"
               not_found: "Playlist not found"
               no_tracks: "This playlist has no tracks to play"
+              no_years: "This game needs songs with a year, and that playlist has too few. Pick another one, or play Name it."
 
         playlists/form:
           attributes:
             genre_id:
               blank: "Please select a genre"
-            deezer_url:
-              invalid: "Invalid Deezer URL or playlist ID"
+            source_files:
+              unavailable: "require an administrator and a configured song server"
+              unsupported: "must be MP3, FLAC, WAV, M4A, MP4 or WebM files"
+              too_large: "must fit within 50 files and 500 MB per import"
+            playlist_url:
+              invalid: "is not a Deezer or Spotify playlist link"
+              deezer_invalid: "must be a Deezer playlist link or number"
+              spotify_invalid: "must be a public Spotify playlist or album link"
+              spotify_unavailable: "is a Spotify link, and Spotify import is not available on this account"
 
   simple_form:
     labels:
@@ -32,15 +40,15 @@ en:
         name: "Playlist name"
         genre_id: "Genre"
         description: "Description (optional)"
-        deezer_url: "Deezer playlist URL or ID"
+        playlist_url: "Playlist link"
 
     hints:
       playlist:
-        deezer_url: "Paste a Deezer playlist URL or just the playlist ID"
+        playlist_url: "Paste a Deezer playlist link"
         genre_id: "Categorize this playlist by genre"
 
     placeholders:
       playlist:
         name: "My awesome playlist"
-        deezer_url: "https://www.deezer.com/playlist/4676818664"
+        playlist_url: "https://www.deezer.com/playlist/4676818664"
         description: "A brief description of this playlist"

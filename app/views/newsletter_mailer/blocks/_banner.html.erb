@@ -1,0 +1,34 @@
+<%# A coloured area with an optional picture on top, a title and a button. %>
+<% editing = local_assigns.fetch(:editing, false) %>
+<% tone = email_tone_name(block["tone"], fallback: "bass") %>
+<% colours = email_tone(tone) %>
+<% paper = tone == "paper" %>
+<% picture = email_image(block["src"], width: EmailHelper::CARD_WIDTH, alt: block["alt"], style: "color:#{colours[:text]}") %>
+<% button = email_button(block["label"], block["url"], tone: email_button_tone_on(tone)) %>
+<tr data-block-id="<%= block["id"] %>">
+  <td class="<%= paper ? "em-card" : "em-tone" %>" bgcolor="<%= colours[:background] %>" style="background-color:<%= colours[:background] %>;color:<%= colours[:text] %>">
+    <%= picture %>
+    <% if [block["eyebrow"], block["title"], block["text"], button].any?(&:present?) || editing %>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td class="em-pad em-plain" align="left" style="padding:<%= picture ? 8 : 28 %>px 28px 28px;font-family:<%= EmailHelper::EMAIL_FONTS["Plain"] %>;color:<%= colours[:text] %>;word-break:break-word">
+            <% if block["eyebrow"].present? %>
+              <p style="margin:0 0 12px;font-size:15px;line-height:1.3;font-weight:800"><span style="display:inline-block;padding:4px 12px;background-color:<%= tone == "ink" ? "#FFFFFF" : "#0E2226" %>;color:<%= tone == "ink" ? "#0E2226" : "#F3F7F4" %>;transform:skewX(-7deg)"><%= block["eyebrow"] %></span></p>
+            <% end %>
+            <% if block["title"].present? %>
+              <h1 class="em-title em-heavy<%= " em-text" if paper %>" style="margin:0;font-family:<%= EmailHelper::EMAIL_FONTS["Heavy"] %>;font-size:34px;line-height:1.12;font-weight:900;letter-spacing:-0.02em;color:<%= colours[:text] %>"><%= block["title"] %></h1>
+            <% elsif editing %>
+              <%= email_placeholder(:empty_banner, color: (colours[:text] unless paper)) %>
+            <% end %>
+            <% if block["text"].present? %>
+              <p class="<%= "em-text" if paper %>" style="margin:12px 0 0;font-size:18px;line-height:1.5;color:<%= colours[:text] %>"><%= block["text"] %></p>
+            <% end %>
+            <% if button %>
+              <div style="padding:20px 0 0"><%= button %></div>
+            <% end %>
+          </td>
+        </tr>
+      </table>
+    <% end %>
+  </td>
+</tr>

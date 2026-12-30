@@ -1,0 +1,269 @@
+--- a/server.py
++++ b/server.py
+@@ -61,6 +61,7 @@
+ JOBS: dict[str, dict] = {}
+ JOBS_LOCK = threading.Lock()
+ WORK: queue.Queue = queue.Queue()
++SAVES: queue.Queue = queue.Queue(maxsize=1)  # bound disk use when Drive falls behind
+ IMPORTS: queue.Queue = queue.Queue()  # own queue: downloads are network-bound and must not wait behind the GPU
+ STEM_NAMES = ("vocals", "backing_vocals", "kick", "snare", "hats", "drums", "bass", "guitar", "piano", "other")
+ 
+@@ -203,16 +204,16 @@
+         instrumental = next((step1[k] for k in ("instrumental", "other", "no_vocals") if k in step1), None)
+         if vocals is None or instrumental is None:
+             raise RuntimeError(f"vocal model gave {sorted(step1)}; expected vocals and instrumental")
+-        shutil.copy(vocals, out / "vocals.flac")
++        vocals.replace(out / "vocals.flac")
+         # A plain name for the next model's input, so its outputs carry only their own labels.
+         plain = out / "instrumental.flac"
+-        shutil.copy(instrumental, plain)
++        instrumental.replace(plain)
+ 
+         step2 = self._run(self.multistem, plain, out / "step2")
+         written = ["vocals"]
+         for stem, p in step2.items():
+             if stem in STEM_NAMES and stem != "vocals":
+-                shutil.copy(p, out / f"{stem}.flac")
++                p.replace(out / f"{stem}.flac")
+                 written.append(stem)
+         missing = {"drums", "bass"} - set(written)
+         if missing:
+@@ -279,7 +280,7 @@
+             parts[part] = parts[part] + audio if part in parts else audio
+         if "kick" not in parts:
+             raise RuntimeError(f"no kick among {sorted(found)}")
+-        rest = drums.copy()
++        rest = drums  # private buffer, subtract in place
+         for name, audio in parts.items():
+             self._write(audio, out / f"{name}.flac")
+             rest -= audio
+@@ -311,10 +312,16 @@
+ 
+ def cleanup() -> None:
+     for d in ROOT.glob("*"):
+-        if d.is_dir() and time.time() - d.stat().st_mtime > 3600:
+-            shutil.rmtree(d, ignore_errors=True)
+-            with JOBS_LOCK:
+-                JOBS.pop(d.name, None)
++        try:
++            if not d.is_dir() or time.time() - d.stat().st_mtime <= 3600:
++                continue
++        except FileNotFoundError:
++            continue
++        with JOBS_LOCK:
++            if d.name in JOBS and JOBS[d.name].get("status") not in ("done", "error"):
++                continue
++            JOBS.pop(d.name, None)
++        shutil.rmtree(d, ignore_errors=True)
+ 
+ 
+ def folder_name(title: str, job: str) -> str:
+@@ -370,40 +377,66 @@
+     return ids
+ 
+ 
+-def set_job(job: str, **fields) -> None:
++def set_job(job: str, **fields) -> bool:
+     with JOBS_LOCK:
+-        JOBS.setdefault(job, {}).update(fields)
++        # A late upload or worker must not recreate a deleted job.
++        if job not in JOBS and fields.get("status") != "queued":
++            return False
++        state = JOBS.setdefault(job, {})
++        state.update(fields)
++        if fields.get("status") in ("done", "error") and state.get("event"):
++            state["event"].set()
++        return True
++
++
++def finish_upload(job: str, result: dict) -> None:
++    with JOBS_LOCK:
++        if job not in JOBS:
++            return
++        title = JOBS[job].get("title", "")
++    try:
++        result["drive_files"] = save_to_drive(job, ROOT / job, result["stems"], title)
++    except Exception as e:
++        # The client can still retrieve the original FLACs from this runtime.
++        print(f"job {job[:8]}: Drive copy failed: {e}", flush=True)
++        result["warnings"].append(f"not saved to Google Drive: {e}")
++    set_job(job, status="done", detail="", **result)
++
++
++def drive_worker() -> None:
++    while True:
++        job, result = SAVES.get()
++        try:
++            finish_upload(job, result)
++        finally:
++            SAVES.task_done()
+ 
+ 
+ def run_job(job: str) -> None:
+     out = ROOT / job
+     src = out / "input"
+-    set_job(job, status="running")
++    if not set_job(job, status="running"):
++        return
+     try:
+         t0 = time.time()
+-        stems = STATE["backend"].separate(src, out)
++        backend = STATE["backend"]
++        stems = backend.separate(src, out)
+         src.unlink(missing_ok=True)
+         print(f"job {job[:8]}: separated in {time.time() - t0:.1f} s → {', '.join(stems)}", flush=True)
+-        warnings = list(getattr(STATE["backend"], "warnings", []))
+-        extra = {}
++        # Snapshot mutable model state before the next song starts. Only the
++        # GPU worker touches the models. The Drive worker only reads FLACs.
++        result = dict(stems=list(stems), model=backend.name, sample_rate=backend.sample_rate,
++                      warnings=list(getattr(backend, "warnings", [])))
+         if STATE.get("drive"):
+-            set_job(job, detail="saving to Google Drive")
+-            try:
+-                extra["drive_files"] = save_to_drive(job, out, stems, JOBS[job].get("title", ""))
+-            except Exception as e:   # the app then downloads from this server, as before
+-                print(f"job {job[:8]}: Drive copy failed: {e}", flush=True)
+-                warnings.append(f"not saved to Google Drive: {e}")
+-        set_job(job, status="done", stems=stems, model=STATE["backend"].name, sample_rate=STATE["backend"].sample_rate,
+-                warnings=warnings, detail="", **extra)
+-    except Exception as e:  # reported to the client
++            if set_job(job, detail="saving to Google Drive"):
++                SAVES.put((job, result))
++        else:
++            set_job(job, status="done", detail="", **result)
++    except Exception as e:
+         print(f"job {job[:8]}: failed: {e}", flush=True)
+         for f in out.glob("*.flac"):
+             f.unlink(missing_ok=True)
+         set_job(job, status="error", error=str(e))
+-    finally:
+-        done = JOBS[job].get("event")
+-        if done:
+-            done.set()
+ 
+ 
+ def run_import_job(job: str, url: str, limit: int | None) -> None:
+@@ -503,7 +536,9 @@
+         if p is not None and p[1] is None:
+             shutil.rmtree(ROOT / p[0], ignore_errors=True)
+             with JOBS_LOCK:
+-                JOBS.pop(p[0], None)
++                info = JOBS.pop(p[0], {})
++                if info.get("event"):
++                    info["event"].set()
+         self.reply(200, {"deleted": True})
+ 
+     def do_POST(self) -> None:
+@@ -545,7 +580,7 @@
+             return self.reply(202, {"job": job, "status": "queued"})
+         event.wait()
+         with JOBS_LOCK:
+-            info = self.public(JOBS[job])
++            info = self.public(JOBS.get(job, {"status": "error", "error": "job deleted"}))
+         if info["status"] == "done":
+             return self.reply(200, {"job": job, **info})
+         shutil.rmtree(out, ignore_errors=True)
+@@ -637,6 +672,7 @@
+     if not STATE["token"]:
+         print("WARNING: AUDPHYO_TOKEN is not set; anyone who can reach this port can use the server.")
+     ROOT.mkdir(exist_ok=True)
++    threading.Thread(target=drive_worker, daemon=True).start()
+     threading.Thread(target=worker, daemon=True).start()
+     threading.Thread(target=import_worker, daemon=True).start()
+     print(f"audphyo separation server: {backend.name} on {device}, http://{a.host}:{a.port}", flush=True)
+--- a/relay/relay.py
++++ b/relay/relay.py
+@@ -39,6 +39,7 @@
+ import urllib.parse
+ import urllib.request
+ import uuid
++from concurrent.futures import ThreadPoolExecutor
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ 
+@@ -243,6 +244,7 @@
+         self._token: tuple[str, float] | None = None
+         self._folder: str | None = None
+         self.lock = threading.Lock()
++        self.token_lock = threading.Lock()
+ 
+     @staticmethod
+     def sign_in() -> dict:
+@@ -253,6 +255,10 @@
+         return json.loads(raw)
+ 
+     def token(self) -> tuple[str, float]:
++        with self.token_lock:
++            return self._current_token()
++
++    def _current_token(self) -> tuple[str, float]:
+         """An access token with only the drive.file scope, and when it expires."""
+         if self._token and self._token[1] - time.time() > 600:
+             return self._token
+@@ -408,6 +414,10 @@
+     return bool(stems) and all(files.get(s) for s in stems)
+ 
+ 
++class CacheUnavailable(Exception):
++    """A temporary Drive failure is not proof that we need a new GPU run."""
++
++
+ class DoneSongs:
+     """Songs separated before, by the hash of the uploaded audio and the models used. Their stems stay in Drive, so the
+     same recording never needs the GPU twice: after a lost connection, a restart, or in another playlist."""
+@@ -484,7 +494,11 @@
+     # ---- jobs
+ 
+     def submit(self, body_path: Path, title: str = "", digest: str = "") -> str:
+-        result = self.separated_before(digest)
++        try:
++            result = self.separated_before(digest)
++        except CacheUnavailable:
++            body_path.unlink(missing_ok=True)
++            raise
+         with self.jobs_lock:
+             # A client that lost the answer to its upload sends the song again: give it the job it already has.
+             for known, job in self.jobs.items():
+@@ -511,14 +525,22 @@
+         result = self.done_songs.get(digest) if digest and self.drive else None
+         if not result:
+             return None
+-        try:
+-            for file_id in result["drive_files"].values():
+-                if self.drive.call("GET", f"/files/{file_id}?fields=trashed").get("trashed"):
+-                    raise RuntimeError("Drive 404 (in the bin)")
++        def present(file_id):
++            try:
++                return not self.drive.call("GET", f"/files/{file_id}?fields=trashed").get("trashed")
++            except RuntimeError as e:
++                if " 404 " in str(e):
++                    return False
++                raise
++
++        try:
++            with ThreadPoolExecutor(max_workers=3) as pool:
++                available = all(pool.map(present, result["drive_files"].values()))
+         except Exception as e:
+-            log("cannot reuse stems from Drive:", e)
+-            if " 404 " in str(e):
+-                self.done_songs.forget(digest)
++            log("cannot verify saved stems, deferring separation:", type(e).__name__)
++            raise CacheUnavailable from e
++        if not available:
++            self.done_songs.forget(digest)
+             return None
+         return result
+ 
+@@ -804,7 +826,10 @@
+             dest.unlink(missing_ok=True)
+             return self.reply(400, {"error": "upload was cut short"})
+         title = re.sub(r"[^A-Za-z0-9%._~-]", "", self.headers.get("X-Audphyo-Title", ""))[:600]  # stays percent-encoded
+-        job = self.relay.submit(dest, title, digest.hexdigest())
++        try:
++            job = self.relay.submit(dest, title, digest.hexdigest())
++        except CacheUnavailable:
++            return self.reply(503, {"error": "Cannot verify saved stems in Drive. Try again shortly."})
+         # Always answered at once: starting the GPU can take minutes, and the app polls /jobs/<id> meanwhile.
+         self.reply(202, {"job": job, "status": "queued"})
+ 

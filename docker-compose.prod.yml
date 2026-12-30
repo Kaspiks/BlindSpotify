@@ -50,9 +50,10 @@ services:
       RAILS_LOG_TO_STDOUT: "true"
       RAILS_SERVE_STATIC_FILES: "true"
       ACTIVE_STORAGE_SERVICE: ${ACTIVE_STORAGE_SERVICE:-local}
+      SONG_SERVER_URL: ${SONG_SERVER_URL:-}
+      SONG_SERVER_TOKEN: ${SONG_SERVER_TOKEN:-}
+      AUDPHYO_LIBRARY: /app/storage/audphyo
       APP_HOST: ${APP_HOST:-blindjam.com}
-      # Google Stitch / anonymous crawl: set STITCH_PUBLIC_PREVIEW=true in .env, then set false or remove after.
-      STITCH_PUBLIC_PREVIEW: ${STITCH_PUBLIC_PREVIEW:-false}
       FORCE_SSL: ${FORCE_SSL:-true}
       PORT: "3000"
       WEB_CONCURRENCY: "2"

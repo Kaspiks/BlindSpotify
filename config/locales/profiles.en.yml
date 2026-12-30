@@ -1,0 +1,44 @@
+en:
+  profiles:
+    show:
+      title: "Your profile"
+      lead: "You sign in with %{email}."
+      nickname_hint: "Other players see this. It also decides what your character looks like. Rooms you are already in keep the old one."
+      submit: "Save"
+    fields:
+      nickname: "Nickname"
+      gender: "Gender"
+      birth_year: "Year of birth"
+      country: "Country"
+    genders:
+      woman: "Woman"
+      man: "Man"
+      nonbinary: "Non-binary"
+      undisclosed: "Rather not say"
+    optional: "(optional)"
+    no_country: "Not chosen"
+    private_hint: "Only you and the BlindJam admins can see your gender, year of birth and country."
+  controllers:
+    profiles:
+      update:
+        success: "Your profile is saved."
+  activerecord:
+    attributes:
+      user:
+        name: "Nickname"
+        gender: "Gender"
+        birth_year: "Year of birth"
+        country: "Country"
+    errors:
+      models:
+        user:
+          attributes:
+            name:
+              blank: "is missing"
+              an_address: "can't be an email address, because other players see it"
+            gender:
+              not_chosen: "is missing. You can also pick \"Rather not say\""
+            birth_year:
+              not_a_year: "must be a year like 1990"
+            country:
+              unknown: "is not in the list"

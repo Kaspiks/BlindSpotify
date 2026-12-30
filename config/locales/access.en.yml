@@ -1,0 +1,771 @@
+# Groups, invitations, roles, tiers and what somebody may do. The names of the permissions are in config/access.yml.
+en:
+  access:
+    nothing_to_play: Your account can't start a game right now.
+    decks_title: ArUco decks
+    cards:
+      one: 1 card
+      other: "%{count} cards"
+    from: "from %{name}"
+    copied: Copied
+    download_cards: Download cards
+    download_cards_of: "Download cards of %{name}"
+    uses:
+      one: 1 person joined
+      other: "%{count} people joined"
+
+  shared:
+    navigation:
+      groups: Groups
+      invites: Invite people
+
+  invites:
+    index:
+      title: Invite people
+      lead: Whoever opens your link can make an account on BlindJam. A link works for 7 days.
+
+  invitations:
+    links:
+      name: Name of the link
+      name_hint: Only you and the admins see it.
+      once: Works for one person only
+      make: Make a link
+      unnamed: Unnamed link
+      until: "works until %{date}"
+      copy: Copy link
+      stop: Stop
+      confirm_stop: Stop this link? Nobody can use it any more. People who joined stay.
+    show:
+      title: "Join %{group}"
+      general_title: You are invited to BlindJam
+      general_text: Make an account to host games and bring your own playlists.
+      stopped_title: This link doesn't work
+      signed_in: "You are signed in as %{name}."
+      signed_out: Make an account or sign in first. You are in the group as soon as you do.
+      join: Join the group
+      sign_up: Create an account
+      sign_in: Sign in
+      home: To the start page
+    results:
+      joined: "You are in %{group}."
+      member: "You are already in %{group}."
+      has_account: You already have an account, so you don't need the invitation.
+      unknown: It is not complete, or it was replaced. Ask for a new one.
+      revoked: It was stopped. Ask for a new one.
+      expired: It has ended. Ask for a new one.
+      used_up: It has been used as often as it could be. Ask for a new one.
+      closed: The group takes nobody in at the moment.
+      other_person: The invitation is for a different email address. Sign in with the one it was sent to.
+      used: You have used this invitation before. Ask for a new one.
+
+  groups:
+    index:
+      title: Groups
+      lead: A group shares playlists and cards with its members.
+      open: Groups you can join
+      empty_title: You are not in a group
+      empty_text: Open an invitation link and the group shows up here.
+    show:
+      back: Groups
+      join: Join
+      leave: Leave group
+      confirm_leave: "Leave %{group}? You lose what it shares with you."
+      playlists: Playlists
+      nothing_shared: Nothing is shared here that you can use.
+      open: Open
+      open_playlist: "Open %{name}"
+      play: Play
+      play_playlist: "Play %{name}"
+      invite_title: Invite people
+      invite_text: Everybody who opens your link and signs in joins the group. A link works for 7 days.
+
+  rooms:
+    new:
+      offline_name: One phone
+      offline_text: Everybody shares this phone. No other screens needed.
+
+  controllers:
+    invites:
+      not_allowed: Your account can't invite people.
+      create:
+        success: The link is ready. Copy it and send it.
+        too_many: You have too many links. Stop one first.
+      destroy:
+        success: The link is stopped.
+    tracks:
+      deck_not_shared: This card belongs to a deck that is not shared with you.
+      deck_sign_in: Sign in to play this card.
+      aruco_off: Your account can't use ArUco cards.
+      scan_failed: "The picture could not be read. Try another one."
+    games:
+      show:
+        taken_away: You can't use the playlist of that game any more.
+    playlists:
+      cards:
+        not_ready: The cards of this playlist are not ready yet.
+    decks:
+      cards:
+        not_ready: The cards of this deck are not ready yet.
+    rooms:
+      join_actions:
+        create:
+          full: This room is full.
+    groups:
+      leave:
+        success: "You left %{group}."
+      invitations:
+        create:
+          success: The link is ready. Copy it and send it.
+          too_many: You have too many links. Stop one first.
+        destroy:
+          success: The link is stopped.
+    admin:
+      groups:
+        create:
+          success: Group made. Now share something and invite people.
+        update:
+          success: Group saved.
+        duplicate:
+          success: This is the copy. It has the same settings and content, without members or links.
+        archive:
+          success: Group archived. It gives nobody anything until you bring it back.
+        restore:
+          success: Group is active again.
+        destroy:
+          success: Group deleted.
+      group_members:
+        create:
+          success:
+            zero: Nobody new. They are in the group already.
+            one: 1 person added.
+            other: "%{count} people added."
+          unknown:
+            one: "%{list} has no account. Send an invitation link instead."
+            other: "%{count} addresses have no account: %{list}. Send an invitation link instead."
+        update:
+          success: "Role of %{name} changed."
+        destroy:
+          success: "%{name} is not in the group any more."
+      invitations:
+        create:
+          success: The link is ready. Copy it and send it.
+        revoke:
+          success: The link is stopped.
+        renew:
+          success: This is a new link. The old one stopped working.
+          ended: This link has ended. Make a new one.
+      content_shares:
+        create:
+          success: Shared.
+          nothing: Choose what to share first.
+          failure: That is shared already, or nothing was ticked.
+        update:
+          success: Saved.
+        destroy:
+          success: Not shared any more.
+      tiers:
+        create:
+          success: Tier made.
+        update:
+          success: Tier saved. It counts for everybody who has it from now on.
+        duplicate:
+          success: This is the copy.
+        destroy:
+          success: Tier deleted.
+      users:
+        destroy:
+          yourself: You can't delete your own account here.
+      playlists:
+        create:
+          success: Playlist made. Now add songs.
+        update:
+          success: Playlist saved.
+        duplicate:
+          success: This is the copy. Nobody but you can use it yet.
+        destroy:
+          success: Playlist deleted.
+          in_use: This playlist has been used in a game, a room or a deck, so it can't be deleted.
+      playlist_songs:
+        create:
+          success:
+            zero: No song added. They are in the playlist already, or have no whole song.
+            one: 1 song added.
+            other: "%{count} songs added."
+        destroy:
+          success: Song removed.
+          in_use: This song has been played in a game or belongs to a deck, so it can't be removed.
+      aruco_decks:
+        update:
+          success: Deck saved.
+
+  presenters:
+    admin:
+      navigation:
+        sections:
+          access:
+            title: People and access
+        items:
+          groups: Groups
+          invitations: Invitations
+          tiers: Subscription tiers
+          access_events: History
+      groups:
+        index:
+          page_title: Groups
+          active: Active
+          archived: Archived
+      invitations:
+        index:
+          page_title: Invitations
+          usable: Working
+          stopped: Stopped or used up
+      access_events:
+        index:
+          page_title: History
+      users:
+        index:
+          states:
+            admin: Admins
+            suspended: Suspended
+        show:
+          by_default: "%{name}, like everybody without another one"
+          tier_until: "%{name} until %{date}"
+          tier_ended: "%{name} ended on %{date}, now %{now}"
+          own: Their own
+          given: Given directly
+          sources:
+            role: "the role %{name}"
+            default_role: "the default role %{name}"
+            group_role: "the group role %{name}"
+            group: "the group %{name}"
+            person: a setting on this account
+          reasons:
+            unknown: The app does not know this permission.
+            signed_out: Needs an account.
+            suspended: The account is suspended.
+            unavailable: This part is not set up on the server.
+            admin: Admins can do everything.
+            not_member: Only counts inside a group that gives it.
+            blocked: "Blocked by %{sources}."
+            not_given: No role, group or setting allows it.
+            given: "Allowed by %{sources}."
+            outside_tier: "Allowed by %{sources}, even though the tier %{tier} leaves it out."
+            not_in_tier: "Allowed by %{sources}, but the tier %{tier} does not include it."
+
+  admin:
+    shared:
+      search: Search
+      show: Show
+      pages:
+        label: Pages
+        back: Previous
+        next: Next
+      cards:
+        title: Printed cards
+        front: What is on the front
+        confirm_again: Make all cards again? The current file is replaced.
+        make: Make cards
+        make_again: Make cards again
+        few_markers: "There are %{count} different markers. Songs after that get a card with the song's info."
+        fronts:
+          info:
+            name: Song info
+            text: Artist, title and year. The QR code is on the back.
+          marker:
+            name: Only the ArUco marker
+            text: No artist, title or year. Players scan the marker to see the song. The QR code is on the back.
+    access:
+      allowed: Allowed
+      refused: Not allowed
+      playlists: Playlists
+      decks: ArUco decks
+      app_itself: BlindJam
+      until: " until %{date}"
+      areas:
+        playlists: Playlists
+        playing: Playing
+        cards: Cards
+        people: People
+        groups: Groups
+      effects:
+        none:
+          group: Changes nothing
+          person: Like their role and groups
+        allow: Allow
+        override: Allow, even outside the tier
+        deny: Block
+        cleared: no rule
+      rights:
+        view: See
+        play: Play
+        print: Print
+      shares:
+        rights: What they may do with it
+        add: Share
+        save: Save
+        deck:
+          one: ArUco deck, 1 card
+          other: "ArUco deck, %{count} cards"
+        group: Group
+        person: Person
+        arrow_up: "Move %{name} up"
+        arrow_down: "Move %{name} down"
+        remove: "Stop sharing %{name}"
+        confirm_remove: "Stop sharing %{name}?"
+      who:
+        title: Who can use it
+        playlist: The owner always can. Share it with groups, or let everybody play it.
+        aruco_deck: Share it with groups, or let everybody play it.
+        everybody_playlist: Everybody can play it in rooms
+        everybody_aruco_deck: Everybody can play its cards
+        add_group: Share with a group
+        pick_group: Choose a group
+        make_group: Make a group to share it with
+      events:
+        group_made: "%{by} made the group %{group}."
+        group_changed: "%{by} changed the group %{group}."
+        group_rules: "%{by} changed what %{group} allows. %{rules}"
+        group_archived: "%{by} archived the group %{group}."
+        group_restored: "%{by} brought back the group %{group}."
+        group_deleted: "%{by} deleted the group %{group}, which had %{members} members."
+        member_added: "%{by} added %{user} to %{group}."
+        member_invited: "%{user} joined %{group} with the link %{link}."
+        member_joined: "%{user} joined %{group}."
+        member_left: "%{user} left %{group}."
+        member_removed: "%{by} removed %{user} from %{group}."
+        member_role: "%{by} changed the role of %{user} in %{group} from %{from} to %{to}."
+        app_link_made: "%{by} made the link %{link} to invite people to BlindJam."
+        app_link_stopped: "%{by} stopped the link %{link} to BlindJam."
+        app_link_renewed: "%{by} replaced the link %{link} to BlindJam."
+        signed_up: "%{user} made an account with the link %{link} from %{maker}."
+        invite_only_on: "%{by} made BlindJam invite only."
+        invite_only_off: "%{by} let everybody make an account."
+        demo_changed: "%{by} set the tester demo %{state}. Song: %{item}. Groups: %{groups}."
+        demo_added: "%{by} added the tester demo %{item} (%{state})."
+        demo_edited: "%{by} changed the tester demo %{item} (%{state})."
+        demo_deleted: "%{by} deleted the tester demo %{item}."
+        demo_groups: "%{by} changed who can open the tester demos: %{groups}."
+        link_made: "%{by} made the link %{link} for %{group}."
+        link_stopped: "%{by} stopped the link %{link} for %{group}."
+        link_renewed: "%{by} replaced the link %{link} for %{group}."
+        shared: "%{by} shared %{item} with %{to_whom} (%{rights})."
+        share_changed: "%{by} changed what %{to_whom} may do with %{item} (%{rights})."
+        share_ended: "%{by} stopped sharing %{item} with %{to_whom}."
+        opened_to_all: "%{by} opened %{item} to everybody."
+        closed_to_all: "%{by} closed %{item} to everybody else."
+        role_made: "%{by} made the role %{name}."
+        role_changed: "%{by} changed the role %{name}."
+        role_deleted: "%{by} deleted the role %{name}."
+        tier_made: "%{by} made the tier %{name}."
+        tier_changed: "%{by} changed the tier %{name}."
+        tier_deleted: "%{by} deleted the tier %{name}."
+        account_role: "%{by} gave %{user} the role %{to}."
+        account_tier: "%{by} gave %{user} the tier %{to}%{until}."
+        account_admin: "%{by} made %{user} an admin."
+        account_no_admin: "%{by} took admin access away from %{user}."
+        account_suspended: "%{by} suspended %{user}."
+        account_resumed: "%{by} ended the suspension of %{user}."
+        account_rules: "%{by} changed what is allowed to %{user} directly. %{rules}"
+        account_deleted: "%{by} deleted the account of %{name}."
+    access_events:
+      index:
+        lead: Changes to members, permissions, links and what is shared.
+        lead_group: "Changes to %{group}."
+        search: Search by person, group or playlist
+        empty: Nothing has changed yet
+        nothing_found: Nothing matches
+    invitations:
+      unnamed: Unnamed link
+      general: BlindJam, no group
+      gone: a deleted account
+      made_by: "made by %{name}, %{date}"
+      gives_role: "Gives the role %{role}"
+      only_for:
+        one: "Only for %{list}"
+        other: "Only for %{count} addresses, such as %{list}"
+      used_of: "%{count} of %{most}"
+      who: Who joined
+      never: No end
+      copy: Copy link
+      copy_name: "Copy the link %{name}"
+      renew: Replace the link
+      renew_name: "Replace the link %{name}"
+      confirm_renew: Replace this link with a new one? The old one stops working.
+      stop: Stop the link
+      stop_name: "Stop the link %{name}"
+      confirm_stop: Stop this link? Nobody can join with it any more. People who joined stay.
+      states:
+        usable: Working
+        revoked: Stopped
+        expired: Ended
+        used_up: Used up
+        closed: Group is closed
+      columns:
+        name: Link
+        state: Status
+        used: Used
+        ends: Ends
+        actions: Actions
+      new:
+        title: New invitation
+        lead: Whoever opens the link can make an account. To put them in a group too, make the link on the page of that group.
+        back: Invitations
+      form:
+        name: Name of the link
+        name_hint: To tell your links apart. People who open it don't see it.
+        max_uses: How many people can use it
+        no_limit: No limit
+        expires_on: Works until
+        emails: Only for these email addresses
+        emails_hint: One per line. Leave it empty to let in anybody who has the link.
+        role: Role in the group
+        usual_role: "%{role}, like every new member"
+        submit: Make a link
+      index:
+        lead: Links that let people make an account. Links made on the page of a group also put them in the group.
+        new: New invitation
+        invite_only_on: "BlindJam is invite only: new people need one of these links."
+        invite_only_off: Everybody can make an account at the moment, with or without a link.
+        change: Change this
+        empty_title: No links yet
+        empty_text: Make one and send it to somebody.
+        all_groups: All groups
+        group: Group
+        nothing_here: Nothing here
+    groups:
+      back: Groups
+      copy_name: "Copy of %{name}"
+      no_role: No role
+      joining:
+        closed:
+          name: Closed
+          text: Only admins add people. Links don't work.
+        invited:
+          name: With an invitation
+          text: People join with an invitation link, or an admin adds them.
+        open:
+          name: Open
+          text: Everybody with an account can find the group and join.
+      index:
+        new: New group
+        lead: A group gives its members playlists, decks and permissions.
+        search: Search groups
+        empty_title: No groups yet
+        empty_text: Make one, share playlists with it and invite people.
+        nothing_found: No group matches
+        edit: "Edit %{name}"
+        duplicate: "Copy %{name}"
+        columns:
+          name: Group
+          joining: Who can join
+          members: Members
+          playlists: Playlists
+          decks: Decks
+          actions: Actions
+      new:
+        title: New group
+      edit:
+        title: "Edit %{name}"
+      form:
+        name: Name
+        description: Description
+        description_hint: Members see it on the page of the group.
+        image: Picture
+        image_hint: PNG, JPEG or WebP, up to 5 MB. Without one, the group gets coloured stripes.
+        remove_image: Remove this picture
+        joining: Who can join
+        role: Role of new members
+        role_hint: Only roles made for groups are listed. A role in a group never makes anybody an admin.
+        rules: What the group allows or blocks
+        rules_text: This adds to the role of each member. Block wins over everything else. Allow still needs a tier that includes it.
+        create: Make group
+        save: Save group
+      show:
+        edit: Edit
+        duplicate: Copy
+        archive: Archive
+        restore: Bring back
+        delete: Delete
+        confirm_archive: "Archive %{name}? Members lose what it gives them until you bring it back."
+        confirm_delete: "Delete %{name}? Its members, links and shares are removed for good. Accounts and playlists stay."
+        archived: This group is archived. It gives its members nothing, and nobody can join.
+        content: Playlists and decks
+        content_text: Members see them in this order.
+        add_content: Share a playlist or deck
+        pick_content: Choose one
+        members:
+          one: 1 member
+          other: "%{count} members"
+        joined: "since %{date}"
+        joined_with: "since %{date}, with the link %{link}"
+        role_of: "Role of %{name} in this group"
+        remove: "Remove %{name}"
+        confirm_remove: "Remove %{name} from the group?"
+        add_members: Add people
+        add_members_hint: Email addresses of people with an account. Put a comma between several.
+        add: Add
+        links: Invitation links
+        links_text: Whoever opens a link signs in or makes an account, and is in the group.
+        links_closed: The group is closed, so links don't work. Change who can join to use them.
+        links_archived: The group is archived, so links don't work.
+        new_link: New link
+        rules: What the group allows or blocks
+        no_rules: Nothing extra. Members can do what their role allows.
+        history: History
+        all_history: Whole history of this group
+    tiers:
+      copy_name: "Copy of %{name}"
+      index:
+        title: Subscription tiers
+        lead: A tier is what somebody's subscription includes. The role still decides what they may do.
+        new: New tier
+        default: For everybody without a tier
+        nothing: Nothing
+        none: None
+        note: Nothing is charged here. You give a person their tier on their page, with an end date if you like.
+        edit: "Edit %{name}"
+        duplicate: "Copy %{name}"
+        delete: "Delete %{name}"
+        confirm_delete: "Delete the tier %{name}?"
+        columns:
+          name: Tier
+          leaves_out: Leaves out
+          limits: Limits
+          people: People
+          actions: Actions
+      new:
+        title: New tier
+      edit:
+        title: "Edit %{name}"
+      form:
+        name: Name
+        description: Description
+        default: For everybody without a tier
+        default_hint: Also for people whose tier ended. Only one tier can be this.
+        includes: What it includes
+        includes_text: Something that is not ticked is refused, even if a role allows it.
+        limits: Limits
+        limits_hint: Empty means no limit.
+        create: Make tier
+        save: Save tier
+    roles:
+      index:
+        default: For everybody without a role
+        for_groups: For groups
+        delete_role: "Delete %{role}"
+        confirm_delete: "Delete the role %{role}?"
+      show:
+        everybody_else:
+          one: 1 person, and everybody without a role
+          other: "%{count} people, and everybody without a role"
+      form:
+        default: For everybody without a role
+        default_hint: Only one role can be this.
+        for_groups: Can be given inside a group
+        for_groups_hint: Then it counts for members of a group who have it there.
+        permissions_text: What this role allows. A subscription tier can still leave something out.
+    users:
+      suspended: Suspended
+      index:
+        search: Search by name or email
+        clear: Show everybody
+        nothing_found: Nobody matches
+        no_groups: None
+        filters:
+          group: All groups
+          role: All roles
+          tier: All tiers
+          state: All accounts
+        columns:
+          tier: Tier
+          groups: Groups
+      show:
+        suspended: "This account is suspended since %{date}. They can't sign in."
+        admin_role: Admin
+        no_groups: None
+        archived_group: archived
+        access_text: Right now, with the reason for each.
+        access_admin: This is an admin account, so nothing is refused.
+        no_limit: No limit
+        at_most: "At most %{limit}"
+        used_of: "%{used} of %{limit} used"
+        no_content: Nothing yet.
+        may_nothing: Nothing
+        given: Given directly
+        give: Share a playlist or deck directly
+        no_history: Nothing has changed yet.
+        columns:
+          item: Playlist or deck
+          from: From
+          may: They may
+        sections:
+          access: What they can do
+          limits: Limits
+          content: Playlists and decks they can use
+          history: History
+        fields:
+          tier: Subscription tier
+          groups: Groups
+      edit:
+        default_role: "Default (%{name})"
+        default_tier: "Default (%{name})"
+        tier_label: Subscription tier
+        tier_ends: Tier ends on
+        tier_ends_hint: Empty means it does not end. After that day they have the default tier.
+        admin_hint: Opens this admin panel and allows everything, whatever the role says.
+        suspended_label: Suspended
+        suspended_hint: They are signed out and can't sign in until you take this away.
+        rules: Only for this person
+        rules_text: This adds to their role and groups. Block wins over everything else. Allow still needs a tier that includes it.
+    playlists:
+      copy_name: "Copy of %{name}"
+      index:
+        new: New playlist
+        search: Search playlists
+        nothing_found: No playlist matches
+        everybody: Everybody
+        chosen:
+          zero: Only the owner
+          one: Owner and 1 more
+          other: "Owner and %{count} more"
+        columns:
+          who: Who can use it
+      show:
+        cards_intro: Each song gets a card with a QR code on the back.
+        remove_song: "Remove %{title}"
+        confirm_remove_song: "Remove %{title} from this playlist?"
+        columns:
+          actions: Actions
+        buttons:
+          edit: Edit
+          duplicate: Copy
+          add_songs: Add songs
+      new:
+        title: New playlist
+        lead: It starts empty. You fill it with songs from other playlists.
+      edit:
+        title: "Edit %{name}"
+        delete: Delete
+        confirm_delete: "Delete %{name} and its songs for good?"
+      form:
+        name: Name
+        description: Description
+        genre: Genre
+        no_genre: No genre
+        shared_hint: When this is off, only the owner and the groups and people you share it with can use it.
+        create: Make playlist
+        save: Save playlist
+    playlist_songs:
+      index:
+        title: Add songs
+        lead: "To %{name}. Songs are copied from other playlists."
+        search: Title or artist
+        from: Playlist to copy from
+        any_playlist: All playlists
+        find: Find
+        add: Add ticked songs
+        nothing_found: No song matches
+
+  devise:
+    failure:
+      suspended: Your account is suspended.
+
+  pundit:
+    group_policy:
+      default: You can't open that group.
+      show?: You can't open that group.
+      join?: You can't join that group. Ask for an invitation.
+      invite?: You can't invite people to this group.
+
+  activemodel:
+    errors:
+      models:
+        playlists/form:
+          attributes:
+            base:
+              own_playlists:
+                zero: Your account can't have playlists of its own.
+                one: Your account can have 1 playlist of its own. Delete it to import another.
+                other: "Your account can have %{count} playlists of its own. Delete one to import another."
+            playlist_url:
+              deezer_unavailable: "is a Deezer link, and Deezer import is not available on this account"
+        rooms/form:
+          attributes:
+            base:
+              rooms_per_day:
+                zero: Your account can't open rooms.
+                one: Your account can open 1 room a day. Try again tomorrow.
+                other: "Your account can open %{count} rooms a day. Try again tomorrow."
+            playlist_id:
+              invalid: is not one you can play
+        games/form:
+          attributes:
+            base:
+              games_per_day:
+                zero: Your account can't start solo games.
+                one: Your account can start 1 solo game a day. Try again tomorrow.
+                other: "Your account can start %{count} solo games a day. Try again tomorrow."
+
+  activerecord:
+    attributes:
+      group:
+        name: Name
+        image: Picture
+        joining_role: Role of new members
+      group_invitation:
+        name: Name
+        max_uses: Number of people
+        expires_at: End date
+        emails: Email addresses
+        role: Role
+      tier:
+        name: Name
+      role:
+        for_groups: This role
+    errors:
+      models:
+        role:
+          attributes:
+            base:
+              default_stays: Everybody without a role has this one. Choose another default first.
+              restrict_dependent_destroy:
+                has_many: "Somebody still has this role. Give them another one first."
+            for_groups:
+              in_use: is used in a group. Take it away there first.
+        tier:
+          attributes:
+            base:
+              default_stays: Everybody without a tier has this one. Choose another default first.
+              limit: "%{name} must be a whole number, or empty."
+              restrict_dependent_destroy:
+                has_many: "Somebody still has this tier. Give them another one first."
+        group:
+          attributes:
+            joining_role:
+              not_for_groups: can't be given inside groups
+            image:
+              unsupported: must be a PNG, JPEG or WebP file
+              too_large: can't be larger than 5 MB
+        group_membership:
+          attributes:
+            role:
+              not_for_groups: can't be given inside groups
+        group_invitation:
+          attributes:
+            base:
+              closed_group: This group takes nobody in at the moment.
+            role:
+              not_for_groups: can't be given inside groups
+            expires_at:
+              in_the_past: must be in the future
+            emails:
+              wrong: "are not all right: %{list}"
+              too_many: can't be more than 500
+        content_share:
+          attributes:
+            base:
+              nothing_allowed: Tick at least one, or stop sharing it.
+        user:
+          attributes:
+            base:
+              yourself: You can't suspend yourself or take your own admin access away.

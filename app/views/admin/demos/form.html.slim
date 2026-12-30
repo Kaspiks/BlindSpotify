@@ -1,0 +1,26 @@
+- presenter = @presenter
+- demo = presenter.demo
+= render "admin/shared/page_head", title: presenter.page_title, back: [t(".back"), admin_demos_path]
+
+= form_with model: demo, scope: :demo, url: (demo.persisted? ? admin_demo_path(demo) : admin_demos_path), method: (demo.persisted? ? :patch : :post), class: "admin-form is-wide" do |f|
+  = render "admin/shared/errors", record: demo
+  .field
+    = f.label :track_id, t(".song"), class: "field-label"
+    - if presenter.songs?
+      = f.select :track_id, grouped_options_for_select(presenter.songs, demo.track_id), { include_blank: t(".pick_song") }, class: "field-input", "aria-describedby": "demo-song-hint", data: { controller: "tom-select", tom_select_placeholder_value: t(".search_song") }
+      p#demo-song-hint.field-hint = t(".song_hint")
+    - else
+      p.body = t(".no_songs")
+  - if demo.track && demo.playable?
+    p.body = t(".parts", parts: presenter.part_names)
+  .field
+    = f.label :note, t(".note"), class: "field-label"
+    = f.text_area :note, rows: 2, class: "field-input", maxlength: 300, "aria-describedby": "demo-note-hint"
+    p#demo-note-hint.field-hint = t(".note_hint")
+  label.check
+    = f.check_box :enabled
+    span
+      span.block = t(".enabled")
+      span.field-hint = t(".enabled_hint")
+  div
+    = f.button t(".save"), type: :submit, name: nil, class: "btn btn-primary"

@@ -1,0 +1,6 @@
+<% content_for(:preheader, t("emails.confirmation_instructions.preheader")) %>
+<% content_for(:footer) do %><p style="margin:0 0 6px"><%= t("emails.confirmation_instructions.reason") %></p><% end %>
+<% url = confirmation_url(@resource, confirmation_token: @token) %>
+<%= render "account_mailer/opening", art: "verify", tone: "bass", alt: t("emails.confirmation_instructions.art"), title: t("emails.confirmation_instructions.title") %>
+<%= render "account_mailer/action", text: t("emails.confirmation_instructions.text", email: @email.presence || @resource.email), label: t("emails.confirmation_instructions.button"), url: url,
+      notes: [t("emails.confirmation_instructions.expiry"), t("emails.confirmation_instructions.ignore")] %>

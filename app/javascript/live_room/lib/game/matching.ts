@@ -52,3 +52,32 @@ export function checkGuess(input: string, correct: string): boolean {
 
   return false
 }
+
+/** Same as `normalize`, but keeps every alphabet, and drops "(Remastered 2011)" and "- Radio Edit". */
+function plainTitle(s: string): string {
+  const main = s.replace(/[([].*?[)\]]/g, " ").replace(/\s[-–]\s.*$/, " ")
+  return (main.trim() || s)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’`]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+}
+
+/** Classic also accepts phrases containing the title and excerpts of longer titles. */
+export function isTitle(input: string, title: string, allowPartial = false): boolean {
+  const guess = plainTitle(input)
+  const right = plainTitle(title)
+  if (!guess || !right) return false
+  if (guess === right) return true
+  const [short, long] = guess.length < right.length ? [guess, right] : [right, guess]
+  // Compare whole words. A percentage alone accepts two edits in ten
+  // letters, which makes "invincible" score for "invisible".
+  if (!guess.includes(" ") && !right.includes(" ")) {
+    return long.length >= 5 && fuzzy(guess, right, { useSellers: false }) >= 1 - 1 / long.length
+  }
+  if (allowPartial) return checkGuess(guess, right)
+  if (` ${long} `.includes(` ${short} `)) return short.length / long.length >= 0.5
+  return fuzzy(guess, right) >= 0.8 && short.length / long.length >= 0.7
+}

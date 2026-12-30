@@ -1,0 +1,23 @@
+/ Gender, year of birth and country. Seen by the person and by admins only.
+fieldset.times.about-gender class=("is-wrong" if f.object.errors[:gender].any?) aria-describedby=("gender-error" if f.object.errors[:gender].any?)
+  legend.field-label = t("profiles.fields.gender")
+  .times-keys
+    - HasProfile::GENDERS.each do |gender|
+      label.times-key
+        = f.radio_button :gender, gender, required: true, class: "times-input"
+        span = t("profiles.genders.#{gender}")
+  = field_error f.object, :gender, id: "gender-error"
+.about-pair
+  .field
+    = f.label :birth_year, class: "field-label" do
+      = t("profiles.fields.birth_year")
+      span.about-optional = " #{t("profiles.optional")}"
+    = f.text_field :birth_year, inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, autocomplete: "bday-year", placeholder: "1990", class: "field-input", **field_aria(f.object, :birth_year, id: "birth-year")
+    = field_error f.object, :birth_year, id: "birth-year-error"
+  .field
+    = f.label :country, class: "field-label" do
+      = t("profiles.fields.country")
+      span.about-optional = " #{t("profiles.optional")}"
+    = f.select :country, HasProfile.countries.invert.sort_by { |name, _| I18n.transliterate(name) }, { include_blank: t("profiles.no_country") }, class: "field-input", autocomplete: "country", **field_aria(f.object, :country, id: "country")
+    = field_error f.object, :country, id: "country-error"
+p.field-hint = t("profiles.private_hint")

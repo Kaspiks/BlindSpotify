@@ -1,20 +1,51 @@
-- content_for :title, t("controllers.rooms.new.page_title", default: "Create Live Room")
-
-.max-w-md.mx-auto.px-4.py-12
-  .bg-slate-800.rounded-2xl.p-8
-    h1.text-2xl.font-bold.text-white.mb-2= t("controllers.rooms.new.title", default: "Create a Live Room")
-    p.text-slate-400.mb-6= t("controllers.rooms.new.description", default: "Start a party session. Pick a playlist for online play, or use QR cards for physical play.")
-
-    = simple_form_for @form, url: rooms_path, method: :post, html: { class: "space-y-4" } do |f|
-      = f.hidden_field :host_id, value: current_user&.id
-
-      - playlists = Playlist.where(import_status: "completed").order(:name)
-      - if playlists.any?
-        = f.input :playlist_id, collection: playlists.map { |p| ["#{p.name} (#{p.tracks.count} tracks)", p.id] }, include_blank: "No playlist (QR cards only)", label: "Playlist for online play", label_html: { class: "text-purple-300 font-medium" }, input_html: { class: "w-full rounded-lg border border-purple-500/50 bg-slate-700 px-3 py-2.5 text-white focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-slate-800" }
-
-      = f.button :submit, t("controllers.rooms.create.submit", default: "Create room"), class: "w-full py-4 bg-purple-600 hover:bg-purple-500 text-white font-semibold rounded-xl"
-
-    .mt-6.text-center
-      = link_to root_path, class: "text-slate-400 hover:text-white transition-colors" do
-        = icon("arrow-left", class: "w-5 h-5 inline mr-2")
-        span= t("controllers.rooms.new.back", default: "Back")
+- content_for :title, t("rooms.new.page_title")
+- content_for :mode, "night"
+- playlists = Access.for(current_user).playlists(:play).completed.order(:name)
+- may = policy(Room)
+- counts = Track.where(playlist_id: playlists.map(&:id)).group(:playlist_id).count
+- picked = @form.object.playlist_id || playlists.find { |p| p.id == params[:playlist_id].to_i }&.id || playlists.select { |p| p.user_id == current_user&.id }.max_by(&:created_at)&.id
+/ Full page load: the room pages run on React without Turbo.
+= render layout: "shared/hall", locals: { own: own_jammer_seed, name: (short_name(current_user) if current_user), class: "room-hall" } do
+  = simple_form_for @form, url: rooms_path, method: :post, html: { class: "hall-main", data: { turbo: false, controller: ("listening-time" if playlists.any?) } } do |f|
+    h1.title-lg = t("rooms.new.title")
+    = f.hidden_field :host_id, value: current_user&.id
+    - if playlists.any?
+      .field
+        = f.label :playlist_id, t("rooms.new.playlist_label"), class: "field-label"
+        = f.select :playlist_id, options_for_select(playlists.map { |p| ["#{p.name} (#{song_count(counts[p.id].to_i)})", p.id, { "data-full-song" => p.full_song_import?.to_s }] }, picked), { include_blank: t("rooms.new.no_playlist") }, class: "field-input", data: { listening_time_target: "playlist", action: "change->listening-time#update" }, "aria-describedby": "playlist-hint"
+        p#playlist-hint.field-hint = t("rooms.new.playlist_hint")
+      fieldset.min-w-0 data-listening-time-target="options" hidden=true disabled=true
+        = render "shared/listening_time", field: "rooms_form[listen_seconds]", input_id: "room-listen", chosen: params[:listen_seconds]
+    - else
+      .notice
+        = icon("info-circle", "aria-hidden": true)
+        div
+          p.font-bold = t("rooms.new.no_playlists_title")
+          p
+            = "#{t("rooms.new.no_playlists_text")} "
+            - if policy(Playlist).create?
+              = link_to t("rooms.new.no_playlists_action"), new_playlist_path, class: "link"
+    .goes
+      - if playlists.any? && may.use_tv?
+        button.hud-panel.hud-drums.go.go-tv type="submit" name="tv" value="1"
+          = icon("device-tv", class: "go-icon", "aria-hidden": true)
+          span.go-text
+            strong.go-name = t("rooms.new.tv_name")
+            span.go-hint = t("rooms.new.tv_text")
+          = icon("chevron-right", class: "go-arrow", "aria-hidden": true)
+      - if may.online?
+        button.hud-panel.hud-dark.go.go-phones.go-wide type="submit"
+          = icon("users", class: "go-icon", "aria-hidden": true)
+          span.go-text
+            strong.go-name = t("rooms.new.phones_name")
+            span.go-hint = t("rooms.new.phones_text")
+          = icon("chevron-right", class: "go-arrow", "aria-hidden": true)
+      - if may.offline? && !may.online?
+        button.hud-panel.hud-dark.go.go-phones.go-wide type="submit" name="offline" value="1"
+          = icon("device-mobile", class: "go-icon", "aria-hidden": true)
+          span.go-text
+            strong.go-name = t("rooms.new.offline_name")
+            span.go-hint = t("rooms.new.offline_text")
+          = icon("chevron-right", class: "go-arrow", "aria-hidden": true)
+    - if playlists.any? && may.use_tv?
+      p.small.room-modes = t("rooms.new.modes")

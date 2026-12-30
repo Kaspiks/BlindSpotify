@@ -5,6 +5,19 @@ class Playlist < ApplicationRecord
   belongs_to :genre, class_name: 'ClassificationValue', optional: true
 
   has_one_attached :qr_cards_pdf
+  has_many_attached :source_files
+
+  include ChangesAccess
+
+  # Artist, title and year on the front of a printed card, with or without an ArUco marker.
+  CARD_FRONTS = %w[info marker].freeze
+
+  has_many :content_shares, as: :item, dependent: :destroy, inverse_of: :item
+  validates :card_front, inclusion: { in: CARD_FRONTS }
+
+  # Before the songs go: a deleted playlist must not leave the GPU running.
+  before_destroy { @left_on_gpu = songs_on_gpu }
+  after_destroy_commit { SongServerReleaseJob.perform_later(@left_on_gpu) if @left_on_gpu.any? }
 
   has_many :tracks, dependent: :destroy
 
@@ -38,10 +51,15 @@ class Playlist < ApplicationRecord
   )
 
   def import_progress_percentage
-    return 0 if tracks_count.zero?
+    return 0 if tracks_to_import.zero?
     return 100 if import_status == 'completed'
 
-    ((imported_tracks_count.to_f / tracks_count) * 100).round
+    ((imported_tracks_count.to_f / tracks_to_import) * 100).round
+  end
+
+  # tracks_count is what is stored so far; song server imports know the real total.
+  def tracks_to_import
+    song_server? ? import_total.to_i : tracks_count
   end
 
   def pending?
@@ -60,6 +78,11 @@ class Playlist < ApplicationRecord
     import_status == 'failed'
   end
 
+  # The Spotify list was read, but none of its songs were in the library or among the uploads.
+  def nothing_matched?
+    full_song_import? && import_total.to_i.positive? && import_manifest.nil? && import_error.present?
+  end
+
   def start_import!
     update!(import_status: 'importing', import_error: nil)
   end
@@ -74,6 +97,53 @@ class Playlist < ApplicationRecord
 
   def increment_imported_count!
     increment!(:imported_tracks_count)
+  end
+
+  # Allow for downloading and mixing a full set of lossless stems.
+  SONG_SERVER_TIMEOUT = 10.minutes
+
+  def spotify?
+    spotify_url.present?
+  end
+
+  def song_server?
+    spotify? || full_song_import?
+  end
+
+  def song_server_running?
+    song_server_run.present? && song_server_seen_at.present? && song_server_seen_at > SONG_SERVER_TIMEOUT.ago
+  end
+
+  # The run was lost, usually because the app restarted.
+  def song_server_stalled?
+    song_server_run.present? && !song_server_running?
+  end
+
+  def stems_counts
+    @stems_counts ||= tracks.reorder(nil).group(:stems_status).count.tap { |counts| counts.default = 0 }
+  end
+
+  # Songs that are, or can be, split.
+  def stems_total
+    stems_counts.values_at("waiting", "splitting", "ready", "failed").sum
+  end
+
+  def start_splitting!
+    source = full_song_import? ? :full_song_attachment : :excerpt_attachment
+    tracks.where(stems_status: %w[none failed]).joins(source).update_all(stems_status: "waiting", stems_error: nil)
+    update!(stems_enabled: true)
+    SongServerJob.start(self)
+  end
+
+  def stop_splitting!
+    jobs = songs_on_gpu
+    tracks.where(stems_status: %w[waiting splitting]).update_all(stems_status: "none", stems_job: nil)
+    update!(song_server_run: nil, stems_enabled: false)
+    SongServerReleaseJob.perform_later(jobs) if jobs.any?
+  end
+
+  def songs_on_gpu
+    tracks.where(stems_status: "splitting").where.not(stems_job: nil).pluck(:stems_job)
   end
 
   # QR generation state machine
@@ -120,6 +190,12 @@ class Playlist < ApplicationRecord
     completed? && tracks.any?
   end
 
+  # The canonical link to a public Spotify playlist or album, or nil.
+  def self.extract_spotify_url(input)
+    match = input.to_s.strip.match(%r{\A(?:https?://open\.spotify\.com/(?:intl-[a-z-]+/)?|spotify:)(playlist|album)[/:]([A-Za-z0-9]{22})(?:[?#].*)?\z})
+    match && "https://open.spotify.com/#{match[1]}/#{match[2]}"
+  end
+
   # Extract Deezer playlist ID from URL or ID string
   def self.extract_deezer_id(input)
     return nil if input.blank?
@@ -139,24 +215,36 @@ end
 #
 # Table name: playlists
 #
-#  id                                          :bigint           not null, primary key
-#  deck_type(Deck type (e.g. static, dynamic)) :string           default("static")
-#  deezer_url                                  :string
-#  description                                 :text
-#  image_url                                   :string
-#  import_error                                :text
-#  import_status                               :string           default("pending"), not null
-#  imported_tracks_count                       :integer          default(0), not null
-#  name                                        :string           not null
-#  qr_error                                    :text
-#  qr_generated_count                          :integer          default(0), not null
-#  qr_status                                   :string           default("pending"), not null
-#  tracks_count                                :integer          default(0), not null
-#  created_at                                  :datetime         not null
-#  updated_at                                  :datetime         not null
-#  deezer_id                                   :string
-#  genre_id                                    :bigint
-#  user_id                                     :bigint           not null
+#  id                                                                                        :bigint           not null, primary key
+#  card_front(Front of the printed cards: info, or marker for only an ArUco marker)          :string           default("info"), not null
+#  deck_type(Deck type (e.g. static, dynamic))                                               :string           default("static")
+#  deezer_url                                                                                :string
+#  description                                                                               :text
+#  full_song_import                                                                          :boolean          default(FALSE), not null
+#  image_url                                                                                 :string
+#  import_cursor(Songs of the import job handled so far)                                     :integer          default(0), not null
+#  import_error                                                                              :text
+#  import_manifest                                                                           :json
+#  import_status                                                                             :string           default("pending"), not null
+#  import_total(Songs in the Spotify playlist)                                               :integer
+#  imported_tracks_count                                                                     :integer          default(0), not null
+#  name                                                                                      :string           not null
+#  qr_error                                                                                  :text
+#  qr_generated_count                                                                        :integer          default(0), not null
+#  qr_status                                                                                 :string           default("pending"), not null
+#  shared(Everybody can play it, not only the owner and those it was shared with)            :boolean          default(TRUE), not null
+#  song_server_error                                                                         :string
+#  song_server_import(Import job id on the song server)                                      :string
+#  song_server_run(Id of the current background run; a run that finds another id here stops) :string
+#  song_server_seen_at(Last time the run did something, to notice one lost in a restart)     :datetime
+#  spotify_url                                                                               :string
+#  stems_enabled(Split songs into stems after a Spotify import)                              :boolean          default(FALSE), not null
+#  tracks_count                                                                              :integer          default(0), not null
+#  created_at                                                                                :datetime         not null
+#  updated_at                                                                                :datetime         not null
+#  deezer_id                                                                                 :string
+#  genre_id                                                                                  :bigint
+#  user_id                                                                                   :bigint           not null
 #
 # Indexes
 #

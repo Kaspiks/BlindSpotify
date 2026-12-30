@@ -47,6 +47,8 @@ RSpec.configure do |config|
 
   config.before(:suite) do
     Warden.test_mode!
+    # Rails 8 loads routes lazily, and Devise's sign_in needs the mappings they define.
+    Rails.application.reload_routes_unless_loaded
   end
 
   config.after(:each) do

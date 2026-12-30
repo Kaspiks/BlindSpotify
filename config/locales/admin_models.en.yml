@@ -1,0 +1,6 @@
+en:
+  activerecord:
+    attributes:
+      aruco_deck:
+        name: Deck name
+        slots_count: Number of cards

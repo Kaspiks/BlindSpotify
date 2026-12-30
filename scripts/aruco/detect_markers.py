@@ -50,10 +50,9 @@ def main() -> None:
     if ids is None or len(ids) == 0:
         sys.exit(0)
 
-    # ids is (N, 1) array of integers
+    # OpenCV 4 gives rows of one number, OpenCV 5 a plain list.
     seen = set()
-    for i in range(ids.shape[0]):
-        mid = int(ids[i, 0])
+    for mid in ids.flatten().tolist():
         if mid not in seen:
             seen.add(mid)
             print(mid)

@@ -7,6 +7,11 @@ module ApplicationHelper
     request.base_url + path
   end
 
+  # QR code that opens the room's join page on a phone.
+  def room_join_qr_svg(room)
+    RQRCode::QRCode.new(room_share_full_url(room)).as_svg(viewbox: true, use_path: true, module_size: 4)
+  end
+
   def sortable(column, label:, sort_param: :sort, direction_param: :direction)
     options = params.to_unsafe_h.except(:controller, :action)
     is_column_sorted = options[sort_param] == column.to_s

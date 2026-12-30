@@ -1,0 +1,4 @@
+production:
+  newsletter_clock:
+    class: NewsletterClockJob
+    schedule: every minute

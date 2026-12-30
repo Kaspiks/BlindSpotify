@@ -44,7 +44,7 @@ class PlaylistImportJob < ApplicationJob
 
     # Also broadcast to the playlists list if visible
     Turbo::StreamsChannel.broadcast_replace_to(
-      "playlists",
+      [playlist.user, "playlists"],
       target: "playlist_#{playlist.id}",
       partial: "playlists/playlist",
       locals: { playlist: playlist }

@@ -1,50 +1,41 @@
 - content_for :title, form_presenter.page_title
-
-.max-w-6xl.mx-auto.px-4.py-8
-  h1.text-3xl.font-bold.text-white.mb-2= form_presenter.page_title
-  p.text-slate-400.mb-8= form_presenter.page_description
-
-  - playlists_by_genre = form_presenter.form.available_playlists_by_genre(current_user)
-
+- playlists_by_genre = form_presenter.form.available_playlists_by_genre(current_user)
+.page
+  .page-head
+    div
+      h1.title-xl = form_presenter.page_title
+      p = form_presenter.page_description
   - if playlists_by_genre.empty?
-    .bg-slate-800.rounded-xl.p-12.text-center
-      = icon("playlist", class: "w-16 h-16 text-slate-500 mx-auto mb-4")
-      h3.text-xl.text-white.mb-2= form_presenter.empty_state_title
-      p.text-slate-400.mb-6= form_presenter.empty_state_description
-      = link_to new_playlist_path, class: "inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors" do
-        = icon("plus", class: "w-5 h-5")
-        span= form_presenter.import_playlist_label
-
+    .empty
+      h2.title-md = form_presenter.empty_state_title
+      p = form_presenter.empty_state_description
+      - if policy(Playlist).create?
+        = link_to form_presenter.import_playlist_label, new_playlist_path, class: "btn btn-primary"
   - else
-    - playlists_by_genre.each do |genre, playlists|
-      .mb-10
-        .flex.items-center.gap-3.mb-4
-          - if genre
-            span.px-3.py-1.bg-purple-600.text-white.text-sm.font-medium.rounded-full= genre.value
-          - else
-            span.px-3.py-1.bg-slate-600.text-white.text-sm.font-medium.rounded-full= form_presenter.uncategorized_label
-          span.text-slate-500.text-sm= form_presenter.playlist_count_label(playlists.size)
-
-        .grid.grid-cols-1.sm:grid-cols-2.lg:grid-cols-3.xl:grid-cols-4.gap-4
-          - playlists.each do |playlist|
-            = form_with model: Game.new, url: games_path, method: :post, class: "group" do |f|
-              = f.hidden_field :playlist_id, value: playlist.id
-              button.w-full.bg-slate-800.hover:bg-slate-700.rounded-xl.p-4.text-left.transition-colors.hover:ring-2.hover:ring-purple-500 type="submit"
-                .flex.gap-4
-                  / Playlist image
-                  .w-20.h-20.flex-shrink-0.rounded-lg.overflow-hidden.bg-slate-700
-                    - if playlist.image_url.present?
-                      img src=playlist.image_url alt=playlist.name class="w-full h-full object-cover" onerror="this.remove()"
-                    - else
-                      .w-full.h-full.flex.items-center.justify-center
-                        = icon("playlist", class: "w-8 h-8 text-slate-500")
-
-                  .flex-1.min-w-0
-                    h3.text-white.font-semibold.truncate.group-hover:text-purple-400.transition-colors= playlist.name
-                    .flex.items-center.gap-2.text-sm.text-slate-400.mt-1
-                      = icon("music", class: "w-4 h-4")
-                      span= form_presenter.tracks_count_label(playlist.tracks.size)
-                    
-                    .mt-3.flex.items-center.gap-2.text-purple-400.text-sm.font-medium.opacity-0.group-hover:opacity-100.transition-opacity
-                      = icon("player-play", class: "w-4 h-4")
-                      span= form_presenter.play_button_label
+    = form_with scope: :game, url: games_path, method: :post, class: "solo-pick" do |f|
+      = render "games/mode_picker", game: @game
+      - if @form.errors.any?
+        .notice.notice-bad role="alert"
+          = icon("alert-circle", "aria-hidden": true)
+          p = @form.errors.full_messages_for(:playlist_id).first || @form.errors.full_messages.first
+      - if playlists_by_genre.values.flatten.any?(&:full_song_import?)
+        .pick-time
+          = render "shared/listening_time", field: "game[listen_seconds]", input_id: "listen"
+          p.field-hint = t("song_server.listen_hint")
+      - playlists_by_genre.each do |genre, playlists|
+        section.pick-genre
+          .pick-genre-head
+            h2.title-md = genre ? genre.value : form_presenter.uncategorized_label
+            p.small.text-fg-soft = form_presenter.playlist_count_label(playlists.size)
+          .pick-list
+            - playlists.each do |playlist|
+              - dated = playlist.tracks.count(&:release_year)
+              button.pick type="submit" name="game[playlist_id]" value=playlist.id data-press="true" class=("is-undated" if dated < SoloModes::SONGS_NEEDED["timeline"])
+                = cover(playlist.image_url, seed: playlist.id, class: "pick-cover")
+                span.pick-text
+                  strong.title-sm = playlist.name
+                  span.small.text-fg-soft = form_presenter.tracks_count_label(playlist.tracks.size)
+                  span.small.pick-undated = t(".undated")
+                span.pick-go
+                  = icon("player-play", width: 22, height: 22, "aria-hidden": true)
+                  = form_presenter.play_button_label

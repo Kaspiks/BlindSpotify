@@ -1,0 +1,22 @@
+- presenter = @presenter
+- content_for :head_actions, link_to(t(".new"), new_admin_invitation_path, class: "btn btn-primary")
+= render "admin/shared/page_head", title: presenter.page_title, lead: t(".lead")
+p.body.invite-only-line
+  = t(Setting.invite_only? ? ".invite_only_on" : ".invite_only_off")
+  = " "
+  = link_to t(".change"), edit_admin_setting_path(Setting.find_by(key: "invite_only")), class: "link"
+- if presenter.none?
+  = render "admin/shared/empty", title: t(".empty_title"), text: t(".empty_text"), action: [t(".new"), new_admin_invitation_path]
+- else
+  .subscriber-tools
+    = render "admin/shared/filters", filters: presenter.filters, current: presenter.state, path: ->(state) { admin_invitations_path({ state: state, group_id: presenter.chosen_group }.compact) }
+    = form_with url: admin_invitations_path, method: :get, class: "inline-form", data: { controller: "send-on-change", action: "change->send-on-change#send" } do |f|
+      - if presenter.state
+        = f.hidden_field :state, value: presenter.state, id: nil
+      .inline-form-field
+        = f.select :group_id, [[t("admin.invitations.general"), "none"]] + Group.ordered.pluck(:name, :id), { include_blank: t(".all_groups"), selected: presenter.chosen_group }, class: "field-input", "aria-label": t(".group")
+  - if presenter.invitations.empty?
+    = render "admin/shared/empty", title: t(".nothing_here")
+  - else
+    = render "admin/invitations/list", invitations: presenter.invitations, with_group: true
+    = render "admin/shared/pages", presenter: presenter, path: ->(page) { admin_invitations_path({ state: presenter.state, group_id: presenter.chosen_group, page: page }.compact) }

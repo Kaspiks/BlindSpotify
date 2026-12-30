@@ -1,0 +1,11 @@
+- presenter = @presenter
+= render "admin/shared/page_head", title: presenter.page_title, lead: (presenter.group ? t(".lead_group", group: presenter.group.name) : t(".lead"))
+.subscriber-tools
+  = render layout: "admin/shared/search", locals: { url: admin_access_events_path, query: presenter.query, label: t(".search") } do
+    - if presenter.group
+      = hidden_field_tag :group_id, presenter.group.id, id: nil
+- if presenter.events.empty?
+  = render "admin/shared/empty", title: presenter.query.present? ? t(".nothing_found") : t(".empty")
+- else
+  = render "admin/access_events/list", events: presenter.events
+  = render "admin/shared/pages", presenter: presenter, path: ->(page) { admin_access_events_path({ q: presenter.query.presence, group_id: presenter.group&.id, page: page }.compact) }

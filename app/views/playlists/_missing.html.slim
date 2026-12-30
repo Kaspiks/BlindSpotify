@@ -1,0 +1,15 @@
+/ Songs of the Spotify playlist that are not here, one per line of import_error.
+- songs = playlist.import_error.to_s.lines.map { |line| line.strip.delete_suffix(" (No matching recording)") }.compact_blank
+- if songs.any?
+  .work
+    .work-head
+      .work-text
+        h2.title-md = local_assigns[:title] || t("song_server.left_out.title", count: songs.size)
+        p.text-fg-soft = t("song_server.left_out.#{playlist.full_song_import? ? "text" : "text_link"}")
+      - if playlist.full_song_import? && (local_assigns[:allowed] || policy(playlist).use_song_server?)
+        = link_to t("song_server.left_out.add"), new_playlist_path(source: "spotify", link: playlist.spotify_url), class: "btn#{" btn-primary" if playlist.failed?}"
+    details open=(songs.size <= 5)
+      summary.link.link-tap = t("song_server.left_out.which", count: songs.size)
+      ul.left-out
+        - songs.each do |song|
+          li = song

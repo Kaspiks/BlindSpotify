@@ -1,0 +1,17 @@
+/ Phone navigation for signed-in people. Hidden from 768px up, where shared/_navbar takes over.
+nav.tabbar aria-label=t("shared.navigation.main_label")
+  = link_to root_path, class: "tabbar-item", "aria-current": (current_page?(root_path) ? "page" : nil)
+    = icon(:home, "aria-hidden": true)
+    span = t("shared.navigation.home")
+  = link_to playlists_path, class: "tabbar-item", "aria-current": (controller_path == "playlists" ? "page" : nil)
+    = icon(:playlist, "aria-hidden": true)
+    span = t("shared.navigation.playlists")
+  button.tabbar-item.tabbar-play type="button" popovertarget="play-menu"
+    = icon("player-play", "aria-hidden": true)
+    span = t("shared.navigation.play")
+  = link_to games_path, class: "tabbar-item", "aria-current": (controller_path == "games" && action_name != "new" ? "page" : nil)
+    = icon(:history, "aria-hidden": true)
+    span = t("shared.navigation.history")
+  button.tabbar-item type="button" popovertarget="account-menu"
+    = icon(:user, "aria-hidden": true)
+    span = t("shared.navigation.you")

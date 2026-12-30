@@ -1,1 +1,6 @@
-<%= yield %>
+<%= yield.to_s.strip %>
+
+--
+<%= yield(:footer).to_s.strip %>
+<%= t("emails.layout.tagline") %>
+<%= email_url("/") %>

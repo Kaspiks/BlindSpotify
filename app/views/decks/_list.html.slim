@@ -1,0 +1,13 @@
+/ Locals: decks
+- printable = Access.for(current_user).decks(:print).where(id: decks.map(&:id)).ids
+ul.rows
+  - decks.each do |deck|
+    li.row
+      = cover(nil, seed: "deck#{deck.id}", class: "song-cover")
+      .song-text
+        p.song-title = deck.name
+        p.small.text-fg-soft = t("access.cards", count: deck.slots_count)
+      - if printable.include?(deck.id) && deck.qr_cards_pdf.attached?
+        = link_to deck_cards_path(deck), class: "btn btn-sm btn-quiet", data: { turbo: false }, download: true, "aria-label": t("access.download_cards_of", name: deck.name) do
+          = icon("download", width: 18, height: 18, "aria-hidden": true)
+          = t("access.download_cards")

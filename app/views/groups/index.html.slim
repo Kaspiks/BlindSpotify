@@ -1,0 +1,25 @@
+- content_for :title, t(".title")
+.page
+  .page-head
+    div
+      h1.title-xl = t(".title")
+      p = t(".lead")
+  - if @groups.empty? && @open_groups.empty?
+    .empty
+      h2.title-md = t(".empty_title")
+      p = t(".empty_text")
+  - [[@groups, nil], [@open_groups, t(".open")]].each do |groups, title|
+    - if groups.any?
+      section.page-part
+        - if title
+          h2.title-md = title
+        ul.rows
+          - groups.each do |group|
+            li
+              = link_to group_path(group), class: "row"
+                = group_picture(group, class: "song-cover")
+                span.song-text
+                  strong.song-title = group.name
+                  - if group.description.present?
+                    span.small.text-fg-soft = group.description.truncate(120)
+                = icon("chevron-right", width: 20, height: 20, "aria-hidden": true)

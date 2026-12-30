@@ -1,0 +1,107 @@
+- presenter = @presenter
+- group = @group
+- content_for :head do
+  = turbo_refreshes_with method: :morph, scroll: :preserve
+- content_for :head_actions do
+  = link_to edit_admin_group_path(group), class: "btn btn-primary" do
+    = icon(:edit, width: 20, height: 20, "aria-hidden": true)
+    = t(".edit")
+  = button_to duplicate_admin_group_path(group), class: "btn btn-quiet" do
+    = icon(:copy, width: 20, height: 20, "aria-hidden": true)
+    = t(".duplicate")
+  - if group.archived?
+    = button_to restore_admin_group_path(group), class: "btn btn-quiet" do
+      = icon("arrow-back-up", width: 20, height: 20, "aria-hidden": true)
+      = t(".restore")
+    = button_to admin_group_path(group), method: :delete, class: "btn btn-danger", form: { data: { turbo_confirm: t(".confirm_delete", name: group.name) } } do
+      = icon(:trash, width: 20, height: 20, "aria-hidden": true)
+      = t(".delete")
+  - else
+    = button_to archive_admin_group_path(group), class: "btn btn-quiet", form: { data: { turbo_confirm: t(".confirm_archive", name: group.name) } } do
+      = icon(:archive, width: 20, height: 20, "aria-hidden": true)
+      = t(".archive")
+= render "admin/shared/page_head", title: group.name, lead: group.description, back: [t("admin.groups.back"), admin_groups_path], media: group_picture(group, class: "admin-cover-lg")
+
+- if group.archived?
+  .notice
+    = icon(:archive, "aria-hidden": true)
+    p = t(".archived")
+p.body = t("admin.groups.joining.#{group.joining}.text")
+
+section#content.admin-section
+  h2.title-sm = t(".content")
+  p.body = t(".content_text")
+  - if presenter.shares.any?
+    = render "admin/access/shares", shares: presenter.shares, show: :item, movable: true
+  - choices = shareable_items(except: presenter.shares)
+  - if choices.any?
+    = form_with url: admin_content_shares_path, class: "share-form" do |f|
+      = f.hidden_field :grantee, value: "Group-#{group.id}", id: nil
+      .field
+        = f.label :item, t(".add_content"), class: "field-label"
+        = f.select :item, grouped_options_for_select(choices), { include_blank: t(".pick_content") }, class: "field-input", required: true
+      = render "admin/access/new_rights"
+      div
+        = f.button t("admin.access.shares.add"), type: :submit, name: nil, class: "btn"
+
+section#members.admin-section
+  h2.title-sm = t(".members", count: presenter.memberships.size)
+  - if presenter.memberships.any?
+    ul.rows.members
+      - presenter.memberships.each do |membership|
+        - name = membership.user.display_name
+        li.row.share
+          = render "shared/avatar", user: membership.user
+          .row-main
+            = link_to name, admin_user_path(membership.user), class: "link cell-title"
+            p.small.text-fg-soft = [(membership.user.email if membership.user.email != name), t(membership.group_invitation ? ".joined_with" : ".joined", date: membership.created_at.strftime("%-d %b %Y"), link: membership.group_invitation&.name || t("admin.invitations.unnamed").downcase)].compact.join(", ")
+            - if membership.user.suspended?
+              span.tag.tag-bad = t("admin.users.suspended")
+          - if presenter.group_roles.any?
+            = form_with url: admin_group_member_path(group, membership), method: :patch, class: "member-role", data: { controller: "send-on-change", action: "change->send-on-change#send" } do |f|
+              = f.select :role_id, presenter.group_roles.map { |role| [role.name.upcase_first, role.id] }, { include_blank: t("admin.groups.no_role"), selected: membership.role_id }, class: "field-input", id: "role-#{membership.id}", "aria-label": t(".role_of", name: name)
+              noscript
+                = f.button t("admin.access.shares.save"), type: :submit, name: nil, class: "btn btn-sm"
+          .row-actions
+            = button_to admin_group_member_path(group, membership), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".remove", name: name), form: { data: { turbo_confirm: t(".confirm_remove", name: name) } } do
+              = icon("user-minus", "aria-hidden": true)
+  = form_with url: admin_group_members_path(group), class: "share-form" do |f|
+    .field
+      = f.label :emails, t(".add_members"), class: "field-label"
+      = f.text_field :emails, class: "field-input", required: true, list: "people", autocomplete: "off", autocapitalize: "off", spellcheck: false, "aria-describedby": "emails-hint"
+      p#emails-hint.field-hint = t(".add_members_hint")
+      datalist#people
+        - presenter.suggested_emails.each do |email|
+          option value=email
+    = f.hidden_field :role_id, value: group.joining_role_id, id: nil
+    div
+      = f.button t(".add"), type: :submit, name: nil, class: "btn"
+
+section#links.admin-section
+  h2.title-sm = t(".links")
+  - if group.closed? || group.archived?
+    p.body = t(group.archived? ? ".links_archived" : ".links_closed")
+  - else
+    p.body = t(".links_text")
+  - if presenter.invitations.any?
+    = render "admin/invitations/list", invitations: presenter.invitations
+  - unless group.closed? || group.archived?
+    details.access-more open=(presenter.invitations.empty? || @invitation.errors.any?)
+      summary.title-sm = t(".new_link")
+      = render "admin/invitations/form", group: group, invitation: @invitation, roles: presenter.group_roles
+
+section.admin-section
+  h2.title-sm = t(".rules")
+  - if presenter.effects.empty?
+    p.body = t(".no_rules")
+  - else
+    dl.facts
+      - Access::Registry.permissions.values_at(*presenter.effects.keys).compact.each do |permission|
+        div
+          dt = permission.name
+          dd = t("admin.access.effects.#{presenter.effects[permission.code]}")
+
+section.admin-section
+  h2.title-sm = t(".history")
+  = render "admin/access_events/list", events: presenter.events
+  p.admin-note = link_to t(".all_history"), admin_access_events_path(group_id: group.id), class: "link"

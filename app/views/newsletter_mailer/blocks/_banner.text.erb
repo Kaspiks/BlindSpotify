@@ -1,0 +1,5 @@
+<% url = email_url(block["url"]) %>
+<%= [block["eyebrow"], block["title"], block["text"]].compact_blank.join("\n") %>
+<% if block["label"].present? && url %>
+<%= block["label"] %>: <%= url %>
+<% end %>

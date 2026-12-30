@@ -1,0 +1,421 @@
+/* Movement. See "Motion" in DESIGN.md.
+   One physical idea: slats turn on their long edge. Only transform and opacity animate.
+   Default state is always the finished, readable one, so nothing stays hidden if a script fails. */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-shut: cubic-bezier(0.7, 0, 0.84, 0);
+  --t-tap: 120ms;
+  --t-move: 240ms;
+  --t-open: 520ms;
+  --t-stagger: 60ms;
+  --fx-persp: 700px;
+}
+
+@layer components {
+  /* ---------- The blind (colours are in components.css) ---------- */
+  /* Each slat has its own viewpoint, so it looks the same on a phone cover and on a TV wall. */
+  .blind > .blind-slats {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+  .blind > .blind-slats > .blind-slat {
+    position: relative;
+    transform: perspective(var(--fx-persp)) rotateX(0deg);
+    /* Shutting: a quick, heavy close from the bottom slat up. */
+    transition: transform var(--t-move) var(--ease-shut) calc((4 - var(--i, 0)) * 30ms);
+  }
+  /* A slat gets darker as it turns away from the light. */
+  .blind > .blind-slats > .blind-slat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--t-move) linear calc((4 - var(--i, 0)) * 30ms);
+  }
+  .blind.is-ajar > .blind-slats > .blind-slat {
+    transform: perspective(var(--fx-persp)) rotateX(30deg);
+    transition: transform var(--t-move) var(--ease-out) calc(var(--i, 0) * 20ms);
+  }
+  .blind.is-open > .blind-slats > .blind-slat {
+    --open-delay: calc(var(--i, 0) * var(--t-stagger));
+    transform: perspective(var(--fx-persp)) rotateX(90deg);
+    /* An edge-on slat still draws a hairline, so it goes completely once it has turned. */
+    opacity: 0;
+    transition:
+      transform var(--t-open) cubic-bezier(0.25, 0.35, 0.25, 1) var(--open-delay),
+      opacity 1ms linear calc(var(--open-delay) + var(--t-open) - 60ms);
+  }
+  .blind.is-open > .blind-slats > .blind-slat::after {
+    opacity: 0.55;
+    transition: opacity calc(var(--t-open) * 0.6) linear var(--open-delay);
+  }
+  /* A blind that arrives already open, for example with a Turbo update, still turns once. */
+  @starting-style {
+    .blind.is-open > .blind-slats > .blind-slat {
+      transform: perspective(var(--fx-persp)) rotateX(0deg);
+      opacity: 1;
+    }
+    .blind.is-open > .blind-slats > .blind-slat::after {
+      opacity: 0;
+    }
+  }
+  .blind.is-refusing > .blind-slats > .blind-slat {
+    animation: fx-refuse 460ms linear calc(var(--i, 0) * 24ms) both;
+  }
+  .meter > i {
+    transition: transform var(--t-move) var(--ease-out);
+  }
+
+  /* Full-screen slats that open over a new screen (React SlatWipe). */
+  .slat-wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .slat-wipe > span {
+    /* One pixel of overlap, so no light shows between shut slats. */
+    margin-block: -0.5px;
+    background: var(--wipe-tone, var(--color-ink));
+    animation: fx-wipe-open 420ms cubic-bezier(0.25, 0.35, 0.25, 1) calc(var(--i, 0) * 45ms) both;
+  }
+
+  /* ---------- One-shots ---------- */
+  /* A headline lands on the screen. Only scale moves, so the lean of .hud-title stays. */
+  .hud-slam {
+    animation: hud-slam 240ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  }
+  .fx-enter {
+    transform-origin: 50% 0;
+    animation: fx-turn-in 420ms var(--ease-out) calc(min(var(--i, 0), 8) * 45ms) backwards;
+  }
+  .fx-flip {
+    animation: fx-flip 300ms var(--ease-out) backwards;
+  }
+  .fx-accept {
+    animation: fx-accept 480ms linear;
+  }
+  .fx-refuse {
+    animation: fx-refuse 460ms linear;
+  }
+  .fx-gain {
+    animation: fx-gain 1.9s linear both;
+  }
+  .fx-playing {
+    transform-origin: 50% 100%;
+    animation: fx-playing 440ms linear;
+  }
+  .fx-hide-late {
+    transform-origin: 50% 0;
+    animation: fx-turn-out 240ms var(--ease-shut) 4s forwards;
+  }
+  .fx-hide-late:is(:hover, :focus-within) {
+    animation-play-state: paused;
+  }
+
+  /* ---------- Loops: only the loader and the sound slats ---------- */
+  .fx-turn-loop {
+    animation: fx-turn-loop 1.5s ease-in-out calc(var(--i, 0) * 110ms) infinite;
+  }
+  .fx-sound {
+    transform: scaleY(0.3);
+    animation: fx-sound 900ms ease-in-out calc(var(--i, 0) * -210ms) infinite alternate;
+  }
+  .fx-sound:nth-child(2n) {
+    animation-duration: 640ms;
+  }
+  .fx-sound:nth-child(3n) {
+    animation-duration: 1150ms;
+  }
+  .is-paused .fx-sound,
+  .fx-sound.is-paused,
+  [data-page-hidden] :is(.fx-sound, .fx-turn-loop) {
+    animation-play-state: paused;
+  }
+
+  /* ---------- Celebration pieces (fx/slat_burst) ---------- */
+  .slat-burst {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    overflow: hidden;
+    contain: strict;
+  }
+  .slat-burst span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+  .slat-burst b {
+    display: block;
+    will-change: transform;
+  }
+}
+
+/* ---------- Press: the slat tips under the finger ---------- */
+@layer utilities {
+  :is(.btn, a.row, button.row, [data-press]) {
+    transition:
+      transform var(--t-move) var(--ease-out),
+      background-color var(--t-tap) linear,
+      color var(--t-tap) linear,
+      border-color var(--t-tap) linear;
+    transform-origin: 50% 50%;
+    touch-action: manipulation;
+  }
+  :is(a.row, button.row, [data-press]:not(.btn)):is(:active, .is-pressed):not(:disabled, [aria-disabled="true"]) {
+    transform: perspective(520px) rotateX(calc(var(--press-dir, 1) * -16deg));
+    transition-duration: 60ms, var(--t-tap), var(--t-tap), var(--t-tap);
+  }
+  /* A key does not tip: it goes straight down onto its lip and covers it. Quiet keys have no lip, so they just give a little. */
+  .btn:is(:active, .is-pressed):not(:disabled, [aria-disabled="true"]) {
+    transform: translateY(max(var(--key, 0px), 2px));
+    transition-duration: 60ms, var(--t-tap), var(--t-tap), var(--t-tap);
+    box-shadow: none;
+  }
+  /* Wide rows have more leverage, so they need less angle to read as a tip. */
+  :is(a.row, button.row):is(:active, .is-pressed) {
+    transform: perspective(900px) rotateX(calc(var(--press-dir, 1) * -9deg));
+  }
+}
+
+/* ---------- Page change ---------- */
+::view-transition {
+  pointer-events: none;
+}
+/* Named only while a page turns, so nothing gets its own layer the rest of the time.
+   The bars are named to keep them above the page; they do not move. */
+html.is-page-turning #main {
+  view-transition-name: page;
+}
+html.is-page-turning .topbar {
+  view-transition-name: page-topbar;
+}
+html.is-page-turning .tabbar {
+  view-transition-name: page-tabbar;
+}
+::view-transition-group(*) {
+  animation-duration: 1ms;
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+::view-transition-old(*) {
+  display: none;
+}
+::view-transition-old(page) {
+  display: block;
+  height: auto;
+  animation: fx-fade-out 80ms linear forwards;
+}
+::view-transition-new(page) {
+  height: auto;
+  transform-origin: 50% 0;
+  animation: fx-page-in 280ms var(--ease-out) backwards;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes fx-turn-in {
+  from {
+    transform: perspective(var(--fx-persp)) rotateX(-84deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes fx-turn-out {
+  to {
+    transform: perspective(var(--fx-persp)) rotateX(-88deg);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes hud-slam {
+  from {
+    scale: 1.4;
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  80% {
+    scale: 0.97;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes fx-flip {
+  from {
+    transform: perspective(var(--fx-persp)) rotateX(-88deg);
+  }
+}
+/* Turns right over once and lands the right way up. */
+@keyframes fx-accept {
+  0% {
+    transform: perspective(var(--fx-persp)) rotateX(0deg);
+    animation-timing-function: var(--ease-shut);
+  }
+  38% {
+    transform: perspective(var(--fx-persp)) rotateX(90deg);
+    animation-timing-function: step-end;
+  }
+  39% {
+    transform: perspective(var(--fx-persp)) rotateX(-90deg);
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    transform: perspective(var(--fx-persp)) rotateX(0deg);
+  }
+}
+/* Pushes twice and stays shut. */
+@keyframes fx-refuse {
+  0%,
+  100% {
+    transform: perspective(var(--fx-persp)) rotateX(0deg);
+    animation-timing-function: var(--ease-out);
+  }
+  26% {
+    transform: perspective(var(--fx-persp)) rotateX(48deg);
+    animation-timing-function: var(--ease-shut);
+  }
+  50% {
+    transform: perspective(var(--fx-persp)) rotateX(0deg);
+    animation-timing-function: var(--ease-out);
+  }
+  70% {
+    transform: perspective(var(--fx-persp)) rotateX(20deg);
+    animation-timing-function: var(--ease-shut);
+  }
+}
+@keyframes fx-gain {
+  0% {
+    transform: perspective(var(--fx-persp)) rotateX(-90deg);
+    animation-timing-function: var(--ease-out);
+  }
+  16%,
+  88% {
+    transform: perspective(var(--fx-persp)) rotateX(0deg);
+    animation-timing-function: var(--ease-shut);
+  }
+  100% {
+    transform: perspective(var(--fx-persp)) rotateX(90deg);
+    visibility: hidden;
+  }
+}
+@keyframes fx-playing {
+  0%,
+  100% {
+    transform: perspective(var(--fx-persp)) rotateX(0deg);
+  }
+  0% {
+    animation-timing-function: var(--ease-out);
+  }
+  36% {
+    transform: perspective(var(--fx-persp)) rotateX(58deg);
+    animation-timing-function: var(--ease-out);
+  }
+}
+@keyframes fx-turn-loop {
+  0%,
+  55%,
+  100% {
+    transform: perspective(240px) rotateX(0deg);
+  }
+  28% {
+    transform: perspective(240px) rotateX(86deg);
+  }
+}
+@keyframes fx-sound {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes fx-wipe-open {
+  to {
+    transform: perspective(var(--fx-persp)) rotateX(90deg);
+  }
+}
+@keyframes fx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fx-page-in {
+  from {
+    transform: perspective(1400px) rotateX(-7deg);
+    opacity: 0;
+  }
+}
+@keyframes fx-show-then-hide {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- Reduced motion: states still change, nothing turns or loops ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .blind > .blind-slats > .blind-slat,
+  .blind.is-ajar > .blind-slats > .blind-slat,
+  .blind.is-open > .blind-slats > .blind-slat {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+  .blind > .blind-slats > .blind-slat::after,
+  .meter > i {
+    transition: none;
+  }
+  .blind.is-refusing > .blind-slats > .blind-slat,
+  .fx-accept,
+  .fx-refuse,
+  .fx-playing,
+  .fx-turn-loop,
+  .fx-sound {
+    animation: none;
+  }
+  .fx-sound {
+    transform: scaleY(0.6);
+  }
+  .hud-slam,
+  .fx-enter,
+  .fx-flip {
+    animation: fx-fade-in 120ms linear backwards;
+  }
+  .fx-gain {
+    animation: fx-show-then-hide 1.9s linear both;
+  }
+  .fx-hide-late {
+    animation: fx-show-then-hide 4.2s linear forwards;
+  }
+  .slat-wipe,
+  .slat-burst {
+    display: none;
+  }
+  :is(.btn, a.row, button.row, [data-press]):is(:active, .is-pressed):not(:disabled) {
+    transform: none;
+    opacity: 0.75;
+  }
+}

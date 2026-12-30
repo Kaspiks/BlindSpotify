@@ -304,6 +304,12 @@ describe("evaluateGuess", () => {
     expect(detail).toEqual({ titleMatched: true, artistMatched: false, yearMatched: false })
   })
 
+  it("separates similar single-word song titles in classic games", () => {
+    const card = { cardId: "c1", title: "Invisible [NCS Release] (1)", artist: "Zeus X Crona" }
+    expect(evaluateGuess(card, "invincible")).toBeNull()
+    expect(evaluateGuess(card, "Invisible")?.titleMatched).toBe(true)
+  })
+
   it("matches artist alias (p!nk → Pink)", () => {
     const detail = evaluateGuess({ cardId: "c1", title: "Raise Your Glass", artist: "Pink" }, "p!nk")
     expect(detail).toEqual({ titleMatched: false, artistMatched: true, yearMatched: false })

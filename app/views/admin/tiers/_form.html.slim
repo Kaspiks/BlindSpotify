@@ -1,0 +1,28 @@
+= form_with model: [:admin, @tier], class: "admin-form" do |f|
+  = render "admin/shared/errors", record: @tier
+  .field
+    = f.label :name, t(".name"), class: "field-label"
+    = f.text_field :name, class: "field-input", required: true, maxlength: 80, autocomplete: "off"
+  .field
+    = f.label :description, t(".description"), class: "field-label"
+    = f.text_area :description, rows: 2, class: "field-input", maxlength: 500
+  - unless @tier.is_default_was
+    label.check
+      = f.check_box :is_default
+      span
+        span.block = t(".default")
+        span.field-hint = t(".default_hint")
+  section
+    h2.title-sm = t(".includes")
+    p.body.text-fg-soft = t(".includes_text")
+    = render "admin/access/permissions", name: "tier[permission_ids][]", chosen: @tier.permissions.to_a, only: :tiered?.to_proc
+  fieldset
+    legend.field-label = t(".limits")
+    p.field-hint = t(".limits_hint")
+    .field-pair
+      - Access::Registry.limits.each do |key, name|
+        .field
+          = label_tag "limit-#{key}", name, class: "field-label"
+          = number_field_tag "tier[limits][#{key}]", @tier.limits[key], id: "limit-#{key}", min: 0, inputmode: "numeric", class: "field-input", placeholder: t("admin.invitations.form.no_limit")
+  div
+    = f.button (@tier.persisted? ? t(".save") : t(".create")), type: :submit, name: nil, class: "btn btn-primary"

@@ -1,0 +1,5 @@
+/ The same words for everybody: this page must not tell who is on the list.
+- content_for :title, t("newsletters.check_email.page_title")
+= render layout: "newsletters/door", locals: { title: t("newsletters.check_email.title"), text: t("newsletters.check_email.text") } do
+  p.text-fg-soft = t("newsletters.check_email.missing")
+  = link_to t("newsletters.check_email.again"), newsletter_path, class: "btn btn-block"

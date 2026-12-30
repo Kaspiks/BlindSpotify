@@ -1,0 +1,16 @@
+/ Everything a page's <head> needs, in one place. Locals: mode, title, live (the React live room).
+- ground = { "day" => "#EDF2EE", "night" => "#0E2226", "on-drums" => "#FF6242", "on-bass" => "#FFC52E", "on-guitar" => "#35C98A", "on-melody" => "#6FC3FF", "on-vocals" => "#FF9BCB" }.fetch(mode, "#EDF2EE")
+meta charset="utf-8"
+title = content_for(:title).presence || title
+meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"
+meta name="theme-color" content=ground
+meta name="mobile-web-app-capable" content="yes"
+meta name="apple-mobile-web-app-capable" content="yes"
+meta name="apple-mobile-web-app-title" content="BlindJam"
+= csrf_meta_tags
+= csp_meta_tag
+link rel="icon" href="/icon.svg" type="image/svg+xml"
+link rel="apple-touch-icon" href="/icon.svg"
+- %w[anybody-latin.woff2 familjen-grotesk-latin.woff2].each do |font|
+  link rel="preload" href=asset_path(font) as="font" type="font/woff2" crossorigin="anonymous"
+= stylesheet_link_tag "tailwind"

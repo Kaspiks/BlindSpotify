@@ -1,0 +1,4 @@
+/ BlindJam is invite only and there is no invitation that works. @state: why the one they came with does not, or nil.
+- content_for :title, t("accounts.closed.page_title")
+= render layout: "devise/door", locals: { door: "up", title: t("accounts.closed.title"), text: @state ? "#{t("accounts.closed.stopped")} #{t("invitations.results.#{@state}", group: nil)}" : t("accounts.closed.text"), other: t("accounts.sign_up.other"), other_link: t("accounts.sign_up.other_link"), other_path: new_user_session_path } do
+  = link_to t("invitations.show.home"), root_path, class: "btn btn-primary btn-lg btn-block"

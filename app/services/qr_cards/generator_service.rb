@@ -40,6 +40,7 @@ module QrCards
       @playlist = playlist
       @on_progress = on_progress
       @qr_png_temp_paths = {}
+      @markers = ArucoMarkerResolver.new(generator_url: ENV["ARUCO_GENERATOR_URL"])
     end
 
     def call
@@ -75,6 +76,7 @@ module QrCards
       ensure
         cleanup_tmp_files!(self.class.pdf_path(@playlist))
         cleanup_cached_qr_png_tempfiles!
+        @markers.cleanup!
       end
     end
 
@@ -176,48 +178,8 @@ module QrCards
     end
 
     def draw_info_card(pdf, track, index)
-      x, y = card_position(pdf, index)
-
-      pdf.stroke_color "CCCCCC"
-      pdf.stroke_rectangle [x, y], CARD_WIDTH, CARD_HEIGHT
-
-      content_x = x + 15
-      content_y = y - 20
-      content_width = CARD_WIDTH - 30
-
-      pdf.fill_color "666666"
-      pdf.font_size(11) do
-        pdf.text_box sanitize_for_pdf(track.artist_name.to_s.upcase),
-                     at: [content_x, content_y],
-                     width: content_width, height: 40,
-                     align: :center, valign: :top, overflow: :shrink_to_fit
-      end
-
-      pdf.fill_color "000000"
-      pdf.font_size(14) do
-        pdf.text_box sanitize_for_pdf(track.title.to_s),
-                     at: [content_x, content_y - 60],
-                     width: content_width, height: 80,
-                     align: :center, valign: :center,
-                     overflow: :shrink_to_fit, style: :bold
-      end
-
-      if track.release_year.present?
-        pdf.fill_color "333333"
-        pdf.font_size(24) do
-          pdf.text_box track.release_year.to_s,
-                       at: [content_x, y - CARD_HEIGHT + 50],
-                       width: content_width, height: 30,
-                       align: :center, valign: :bottom, style: :bold
-        end
-      end
-
-      pdf.fill_color "AAAAAA"
-      pdf.font_size(8) do
-        pdf.text_box "##{track.position}",
-                     at: [x + 5, y - CARD_HEIGHT + 15],
-                     width: 30, height: 12
-      end
+      marker = @markers.path_for_marker(ArucoMarkerResolver.marker_id_for_track(track)) unless @playlist.card_front == "info"
+      CardFront.new(pdf, @playlist.card_front).draw(*card_position(pdf, index), track: track, number: track.position, marker_path: marker)
     end
 
     def draw_qr_card(pdf, track, index)
@@ -343,12 +305,6 @@ module QrCards
 
     def notify_progress
       @on_progress&.call(@playlist)
-    end
-
-    def sanitize_for_pdf(text)
-      return "" if text.blank?
-
-      text.to_s.gsub(/[\x00-\x08\x0B\x0C\x0E-\x1F]/, "")
     end
 
     def success(playlist, pdf_path)

@@ -1,28 +1,45 @@
 # frozen_string_literal: true
 
 class RoomPolicy < ApplicationPolicy
+  # The host gets in either way. Everybody else plays online, which the host must be allowed to offer.
   def show?
-    record.present? && record.active?
+    record.present? && record.active? && (record.host?(user) || record.open_to_players?)
   end
 
   def new?
-    true
+    create?
   end
 
   def create?
-    true
+    online? || offline?
+  end
+
+  def online?
+    can?("online_mode.access")
+  end
+
+  def offline?
+    can?("offline_mode.access")
+  end
+
+  def use_tv?
+    online? && can?("tv_mode.access")
+  end
+
+  def tv?
+    hosting? && use_tv?
   end
 
   def play_track?
-    record.present? && record.host?(user) && record.active?
+    hosting?
   end
 
   def reveal?
-    record.present? && record.host?(user) && record.active?
+    hosting?
   end
 
   def next?
-    record.present? && record.host?(user) && record.active?
+    hosting?
   end
 
   class Scope < ApplicationPolicy::Scope
@@ -31,5 +48,11 @@ class RoomPolicy < ApplicationPolicy
 
       scope.where(host_id: user.id)
     end
+  end
+
+  private
+
+  def hosting?
+    record.present? && record.host?(user) && record.active?
   end
 end

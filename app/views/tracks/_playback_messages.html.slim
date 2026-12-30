@@ -1,0 +1,12 @@
+/ Messages the playback-host controller shows: loading, back from Spotify, and errors.
+.round-loading.hidden data-playback-host-target="transitionOverlay" role="status"
+  = slat_loader(label: "")
+  div
+    p.title-sm data-playback-host-target="transitionMessage"
+    p.small.text-fg-soft data-playback-host-target="transitionHint"
+.notice.notice-good.hidden data-playback-host-target="resumeBanner" role="status"
+  p.flex-1 data-playback-host-target="resumeMessage"
+  button.btn.btn-sm type="button" data-action="click->playback-host#dismissResume" = t("games.track_card.playback.dismiss_resume")
+.notice.notice-bad.hidden data-playback-host-target="errorPanel" role="alert"
+  = icon("alert-circle", "aria-hidden": true)
+  p data-playback-host-target="errorMessage"

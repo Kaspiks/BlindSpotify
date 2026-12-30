@@ -1,32 +1,43 @@
-.flex.items-center.gap-4.px-6.py-4.hover:bg-slate-700/50.transition-colors
-  / Track number
-  .w-8.text-center.text-sm.text-slate-500.font-medium= index + 1
-
-  / Album art
-  .w-12.h-12.flex-shrink-0.rounded.overflow-hidden.bg-slate-700
-    - if track.album_cover_url.present?
-      img src=track.album_cover_url alt="" class="w-full h-full object-cover" onerror="this.remove()"
-    - else
-      .w-full.h-full.flex.items-center.justify-center
-        = icon("music", class: "w-5 h-5 text-slate-500")
-
-  .flex-1.min-w-0
-    h4.text-white.font-medium.truncate= track.title
-    p.text-sm.text-slate-400.truncate= track.artist_name
-
-  .text-sm.text-slate-500.w-16.text-right= track.duration_formatted
-
+- downloads = track.stems_status == "ready" && policy(track.playlist).download_stem? ? track.stems.sort_by { |stem| TrackStem::NAMES.index(stem.name) } : []
+li.row.song data-controller=("disclosure" if downloads.any?)
   - if track.preview_url.present?
-    div data-controller="audio-preview" data-audio-preview-url-value=track_preview_stream_path(track.token) data-audio-preview-refresh-url-value=refresh_track_preview_path(track.token)
-      button.w-10.h-10.rounded-full.bg-slate-700.hover:bg-purple-600.text-slate-300.hover:text-white.flex.items-center.justify-center.transition-colors(
-        type="button"
-        data-action="click->audio-preview#toggle"
-      )
-        span data-audio-preview-target="playIcon"
-          = icon("player-play", class: "w-5 h-5")
-        span.hidden data-audio-preview-target="pauseIcon"
-          = icon("player-pause", class: "w-5 h-5")
+    .song-play data-controller="audio-preview" data-audio-preview-url-value=track_preview_stream_path(track.token) data-audio-preview-refresh-url-value=refresh_track_preview_path(track.token)
+      button.btn.btn-icon.btn-sm.btn-quiet type="button" data-action="click->audio-preview#toggle" aria-label=t("playlists.track.play", title: track.title)
+        span data-audio-preview-target="playIcon" = icon("player-play", width: 20, height: 20, "aria-hidden": true)
+        span.hidden data-audio-preview-target="pauseIcon" = icon("player-pause", width: 20, height: 20, "aria-hidden": true)
   - else
-    / No preview available
-    .w-10.h-10.rounded-full.bg-slate-800.text-slate-600.flex.items-center.justify-center title="No preview available"
-      = icon("music-off", class: "w-5 h-5")
+    .song-play.song-silent title=t("playlists.track.no_sound")
+      = icon("music-off", width: 20, height: 20, "aria-hidden": true)
+      span.sr-only = t("playlists.track.no_sound")
+  = cover(track.album_cover_url, seed: track.id, class: "song-cover")
+  .song-text
+    p.song-title = track.title
+    p.small.text-fg-soft = track.artist_name
+    / The reason for the whole playlist stands above the list already.
+    - reason = SongServer::Problem.explain(track.stems_error) if track.stems_status == "failed"
+    - if reason.present? && reason != SongServer::Problem.explain(track.playlist.song_server_error)
+      p.small.text-bad = reason
+  .song-facts.small
+    - if downloads.any?
+      button.song-more type="button" aria-expanded="false" aria-controls="stems-#{track.id}" aria-label=t("song_server.stems_of", title: track.title) data-disclosure-target="key" data-action="disclosure#toggle"
+        = t("song_server.stems_badge")
+        = icon("chevron-down", width: 16, height: 16, "aria-hidden": true)
+    - elsif track.stems_status == "ready"
+      span.tag = t("song_server.stems_badge")
+    - elsif track.stems_status == "failed"
+      span.tag.tag-bad = t("song_server.failed_badge")
+    - elsif track.stems_status == "splitting"
+      span.tag.tag-busy = t("song_server.splitting_badge")
+    - elsif track.stems_status == "waiting"
+      span.tag = t("song_server.waiting_badge")
+    - if track.release_year.present?
+      span.tabular-nums = track.release_year
+    span.song-length.text-fg-soft.tabular-nums = track.duration_formatted
+  - if downloads.any?
+    .song-stems id="stems-#{track.id}" data-disclosure-target="content" hidden=true
+      p.small.text-fg-soft = track.stems_warnings.presence || t("song_server.files.downloads")
+      .stem-links
+        - downloads.each do |stem|
+          = link_to download_stem_playlist_path(track.playlist_id, stem), class: "stem-link", data: { turbo: false, stem: stem.layer }, download: true do
+            = icon("download", width: 16, height: 16, "aria-hidden": true)
+            = t("song_server.stem_names.#{stem.name}")

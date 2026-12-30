@@ -1,0 +1,14 @@
+- content_for :title, t(".title")
+- content_for :stage3d, "yes"
+.page.profile data-controller="name-jammer"
+  .page-head
+    div
+      h1.title-xl = t(".title")
+      p = t(".lead", email: current_user.email)
+  .profile-grid
+    .profile-stage aria-hidden="true" data-controller="jammer-picture" data-name-jammer-target="stage"
+      = peeker(own_jammer_seed(@profile), mood: "happy", class: "profile-jammer")
+    = form_with model: @profile, scope: :user, url: profile_path, method: :patch, class: "form" do |f|
+      = render "profiles/nickname", f: f, hint: t(".nickname_hint")
+      = render "profiles/about", f: f
+      = f.button t(".submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg"

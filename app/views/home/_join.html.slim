@@ -1,0 +1,13 @@
+/ Joining by code. A plain GET form, so it works before any script has loaded.
+- error = flash[:join_error]
+section#join.hud-panel.hud-dark.join aria-labelledby="join-title"
+  h2#join-title.go-name = t("home.index.join.title")
+  = form_with url: join_code_path, method: :get, class: "join-form", data: { turbo: false } do |f|
+    = f.label :code, t("home.index.join.label"), class: "sr-only"
+    .join-line
+      = f.text_field :code, value: flash[:join_code], id: "code", required: true, maxlength: 12, class: "field-input code-input", placeholder: t("home.index.join.placeholder"), autocomplete: "off", autocapitalize: "characters", autocorrect: "off", spellcheck: false, enterkeyhint: "go", "aria-invalid": (true if error), "aria-describedby": (error ? "code-error" : "code-hint")
+      = f.button t("home.index.join.submit"), type: :submit, name: nil, class: "btn join-go"
+  - if error
+    p#code-error.field-error role="alert" = error
+  - else
+    p#code-hint.small.text-fg-soft = t("home.index.join.hint")

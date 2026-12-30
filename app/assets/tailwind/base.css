@@ -1,0 +1,79 @@
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-ink-line) transparent;
+  }
+  body,
+  .day,
+  .night,
+  .on-drums,
+  .on-bass,
+  .on-guitar,
+  .on-melody,
+  .on-vocals {
+    background-color: var(--ground);
+    color: var(--fg);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    accent-color: var(--action);
+    caret-color: var(--color-drums);
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: var(--color-bass);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+  }
+  a,
+  button,
+  summary,
+  label,
+  select {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  label:has(input) {
+    cursor: pointer;
+  }
+  ::placeholder {
+    color: var(--fg-soft);
+    opacity: 1;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  .iconset {
+    display: none;
+  }
+  .icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
+  .icon--sm,
+  .icon--bold {
+    stroke-width: 2.5;
+  }
+  .icon--lg {
+    stroke-width: 1.75;
+  }
+  .icon--filled {
+    fill: currentColor;
+    stroke: none;
+  }
+}

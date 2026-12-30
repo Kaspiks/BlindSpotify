@@ -1,0 +1,9 @@
+/ The demo is for others (@state :closed), or there is nothing to play right now (:off).
+- text = "demos.closed.#{@state}"
+- content_for :title, t("#{text}.title")
+- content_for :mode, "night"
+= render layout: "shared/hall", locals: { own: "title-down", mates: %w[title-bass title-guitar], live: false, class: "door-hall" } do
+  .hall-main
+    h1.title-lg = t("#{text}.title")
+    p.body.text-fg-soft = t("#{text}.text")
+    = link_to t("invitations.show.home"), root_path, class: "btn btn-primary btn-lg btn-block"

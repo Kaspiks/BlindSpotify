@@ -1,0 +1,21 @@
+- content_for :title, "BlindJam · #{@room.code}"
+- content_for :head
+  css:
+    /* Sizes follow the screen, so the layout reads the same from the sofa on a 720p, 1080p or 4K TV. */
+    html { font-size: min(1.25vw, 2.2222vh); }
+
+- playlist = @room.playlist
+#live-room-root(
+  data-role="tv"
+  data-room-code=@room.code
+  data-room-id=@room.id.to_s
+  data-room-token=@room_token
+  data-share-url=room_share_full_url(@room)
+  data-join-qr=room_join_qr_svg(@room)
+  data-back-url=root_path
+  data-random-track-url=(playlist ? room_random_track_path(@room) : "")
+  data-has-stems=(playlist&.tracks&.exists?(stems_status: "ready") ? "true" : "false")
+  data-playlist-name=playlist&.name.to_s
+  data-playlist-track-count=(playlist&.tracks&.count.to_i.to_s)
+  data-playlist-dated-count=(playlist&.tracks&.where&.not(release_year: nil)&.where&.not(preview_url: [nil, ""])&.count.to_i.to_s)
+)

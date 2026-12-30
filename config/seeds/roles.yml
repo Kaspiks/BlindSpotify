@@ -1,5 +1,6 @@
 # Roles and their permission patterns
-# Pattern format: "section/action" or "section/*" or "*/action"
+# Pattern format: "section.action" or "section.*" or "*.action"; the names are in config/access.yml.
+# The roles "player" (everybody) and "group leader" come from there too.
 # Uses SQL LIKE (asterisk becomes %)
 
 - name: administrator
@@ -9,9 +10,21 @@
 - name: curator
   description: "Can manage playlists and content"
   permissions:
-    - "playlists/*"
+    # Not from Spotify: that costs GPU time, so an admin decides who gets it.
+    - "playlists.view"
+    - "playlists.play"
+    - "playlists.import_deezer"
+    - "playlists.download_stems"
+    - "playlists.delete"
+    - "*.access"
+    - "*.play"
+    - "decks.view"
+    - "cards.download"
+    - "groups.join"
+    - "groups.content"
 
 - name: viewer
   description: "Read-only access"
   permissions:
-    - "*/view"
+    - "*.view"
+    - "groups.content"

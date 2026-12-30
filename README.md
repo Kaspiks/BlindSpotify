@@ -2,6 +2,8 @@
 
 A Rails application for importing Spotify playlists, generating QR codes for tracks, and playing music "blindly" without revealing track info.
 
+See [Spotify imports, audphyo and the phone mixer](docs/spotify-stems.md) for the current full-song workflow and Colab setup.
+
 ## Features (Planned)
 
 - **Spotify OAuth**: Connect with Spotify using Authorization Code with PKCE

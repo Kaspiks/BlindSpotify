@@ -1,0 +1,31 @@
+- counts = playlist.stems_counts
+- left = counts["none"] + counts["failed"]
+- allowed = policy(playlist).split_stems?
+- if playlist.song_server_run.present?
+  .work data-controller=("stems-progress" unless playlist.song_server_stalled?) data-stems-progress-url-value=status_playlist_path(playlist, format: :json) data-stems-progress-list-value="playlist_#{playlist.id}_tracks"
+    .work-head
+      = slat_loader(label: "")
+      .work-text
+        h2.title-md = t("song_server.splitting")
+        p.text-fg-soft = t("song_server.splitting_hint")
+      - if allowed && !playlist.song_server_stalled?
+        = button_to t("song_server.stop"), split_stems_playlist_path(playlist), method: :delete, class: "btn btn-sm btn-quiet"
+    div
+      = slat_meter(value: counts["ready"], max: playlist.stems_total, label: t("song_server.splitting"), data: { stems_progress_target: "bar" })
+      p.small.work-count.mt-2
+        span data-stems-progress-target="text" = counts["ready"]
+        = " #{t("song_server.of_total", count: playlist.stems_total)}"
+    - if allowed && playlist.song_server_stalled?
+      = render "playlists/song_server_stalled", path: split_stems_playlist_path(playlist)
+- elsif left.positive? || playlist.song_server_error.present?
+  .work
+    .work-head
+      .work-text
+        h2.title-md = t("song_server.summary", ready: counts["ready"], total: counts.values.sum)
+        - if playlist.song_server_error.present?
+          p.text-bad.font-semibold = SongServer::Problem.explain(playlist.song_server_error)
+        - else
+          p.text-fg-soft = t("song_server.split_option_hint")
+      - if allowed && (left.positive? || counts["waiting"].positive? || counts["splitting"].positive?)
+        = button_to t("song_server.split_rest"), split_stems_playlist_path(playlist), class: "btn btn-primary"
+= render "playlists/missing", playlist: playlist

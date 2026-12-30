@@ -1,0 +1,16 @@
+/ Signing up for the newsletter. Locals, all optional: source (where the form stands), email, error, button (its classes).
+/ "website" is a trap for robots: people never see it or reach it.
+- error = local_assigns[:error].presence
+= form_with url: newsletter_path, method: :post, class: "field", data: { turbo: false } do |f|
+  = f.label :email, t("newsletters.form.email"), for: "newsletter-email", class: "field-label"
+  .join-line
+    = f.email_field :email, value: local_assigns[:email], id: "newsletter-email", required: true, autocomplete: "email", class: "field-input", "aria-invalid": (true if error), "aria-describedby": "newsletter-hint#{" newsletter-error" if error}"
+    = f.button t("newsletters.form.submit"), type: :submit, name: nil, class: local_assigns.fetch(:button, "btn")
+  - if error
+    p#newsletter-error.field-error role="alert" = error
+  p#newsletter-hint.field-hint = t("newsletters.form.hint")
+  .sr-only aria-hidden="true"
+    = f.label :website, t("newsletters.form.leave_empty"), for: "newsletter-website"
+    = f.text_field :website, id: "newsletter-website", tabindex: -1, autocomplete: "off"
+  - if local_assigns[:source].present?
+    = f.hidden_field :source, value: source, id: nil

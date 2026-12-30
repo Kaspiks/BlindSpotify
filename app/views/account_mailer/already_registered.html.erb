@@ -1,0 +1,7 @@
+<% content_for(:preheader, t("emails.already_registered.preheader")) %>
+<% content_for(:footer) do %><p style="margin:0 0 6px"><%= t("emails.already_registered.reason") %></p><% end %>
+<% url = new_user_session_url %>
+<%= render "account_mailer/opening", art: "already", tone: "melody", alt: t("emails.already_registered.art"), title: t("emails.already_registered.title") %>
+<%= render "account_mailer/action", text: t("emails.already_registered.text"), label: t("emails.already_registered.button"), url: url,
+      notes: [t("emails.already_registered.ignore")],
+      extra: safe_join([t("emails.already_registered.forgot"), " ", link_to(t("emails.already_registered.forgot_link"), new_user_password_url, class: "em-text", style: "color:#0E2226;font-weight:700;text-decoration:underline")]) %>

@@ -1,0 +1,112 @@
+en:
+  accounts:
+    too_many_tries: "That's a lot of tries. Wait a few minutes, then try again."
+    newsletter:
+      invalid_email: "That doesn't look like an email address."
+    sign_in:
+      forgot: "Forgot your password?"
+      no_email: "Didn't get the verification email?"
+      no_email_link: "Send it again"
+    sign_up:
+      nickname_hint: "Other players see this. It also decides what your character looks like."
+      newsletter: "Email me news about BlindJam too"
+      verify_note: "We'll email you a link to verify your address."
+      other_address: "is not the one the invitation was made for"
+    closed:
+      page_title: "Invite only"
+      title: "BlindJam is invite only"
+      text: "You need an invitation link to make an account. If somebody sent you one, open it again."
+      stopped: "Your invitation doesn't work."
+    check_email:
+      page_title: "Check your email"
+      title: "Check your email"
+      text: "Open the email we sent you and follow the link in it. The link works for 24 hours."
+      missing: "Nothing there after a few minutes? Look in your spam folder, or have it sent again."
+      resend: "Send it again"
+      other: "Address already verified?"
+      other_link: "Sign in"
+    confirmation:
+      page_title: "Verify your email"
+      title: "Verify your email"
+      text: "Enter the email you signed up with and we'll send the verification link again."
+      submit: "Send the link"
+      done: "Your email is verified. Welcome to BlindJam!"
+      failed: "That didn't work. Sign in, or have the email sent again."
+      wrong_password: "That password doesn't fit this account. Use the one you signed up with."
+      finish:
+        title: "One last step"
+        text: "Enter the password you signed up with to verify your email."
+        submit: "Verify and sign in"
+      broken: "That link no longer works. Get a new one here."
+      other: "Address already verified?"
+      other_link: "Sign in"
+      verified:
+        title: "You're already verified"
+        text: "There's nothing left to do here. You can sign in."
+        action: "Sign in"
+        other: "Forgot your password?"
+        other_link: "Choose a new one"
+    forgot_password:
+      page_title: "Forgot your password"
+      title: "Forgot your password?"
+      text: "Enter your email and we'll send you a link to choose a new one."
+      submit: "Send the link"
+      other: "Remembered it?"
+      other_link: "Sign in"
+    new_password:
+      page_title: "Choose a new password"
+      title: "Choose a new password"
+      password: "New password"
+      password_confirmation: "New password again"
+      submit: "Save new password"
+      other: "Remembered the old one?"
+      other_link: "Sign in"
+      expired:
+        title: "That link no longer works"
+        text: "It's too old or has been used already. Ask for a new one and use the newest email."
+        action: "Get a new link"
+  newsletters:
+    form:
+      email: "Email"
+      hint: "We'll send you a link to confirm. We count opens and clicks to see what people like. You can unsubscribe any time."
+      submit: "Subscribe"
+      leave_empty: "Leave this field empty"
+    door:
+      other: "Want to host a game?"
+      other_link: "Create an account"
+    home:
+      title: "News by email"
+      text: "We'll write when there's something new to play."
+    show:
+      page_title: "Newsletter"
+      title: "News by email"
+      text: "We'll write when there's something new to play."
+    check_email:
+      page_title: "Check your email"
+      title: "Check your email"
+      text: "If you're not on the list yet, there's an email on its way to you. Follow the link in it to confirm."
+      missing: "Nothing there after a few minutes? Look in your spam folder, or try again."
+      again: "Try again"
+    confirm:
+      page_title: "Confirm the newsletter"
+      title: "Want our news?"
+      text: "Confirm, and we'll email you when there's something new to play. We count opens and clicks to see what people like. You can unsubscribe any time."
+      submit: "Yes, subscribe me"
+    unsubscribe:
+      page_title: "Unsubscribe"
+      title: "Stop the news?"
+      text: "We'll take you off the newsletter list. If you have an account, it stays as it is."
+      submit: "Unsubscribe"
+    done:
+      confirmed:
+        title: "You're on the list"
+        text: "We'll email you when there's something new to play."
+        action: "Go to BlindJam"
+      unsubscribed:
+        title: "You're off the list"
+        text: "We won't send you any more news."
+        action: "Go to BlindJam"
+      invalid:
+        title: "That link doesn't work"
+        text: "It may be old or cut off. To subscribe, enter your email again. To unsubscribe, use the link in the newest email from us."
+        action: "Go to the newsletter"

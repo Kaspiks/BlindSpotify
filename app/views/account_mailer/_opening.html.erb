@@ -1,0 +1,10 @@
+<%# The picture and the title. The floor in the picture has the colour of the area under it. Locals: art, alt, tone, title %>
+<% colours = email_tone(tone) %>
+<tr>
+  <td bgcolor="<%= colours[:background] %>" style="background-color:<%= colours[:background] %>;color:<%= colours[:text] %>"><%= email_image("/email/#{art}.png", width: EmailHelper::CARD_WIDTH, alt: alt, style: "color:#{colours[:text]}") %></td>
+</tr>
+<tr>
+  <td class="em-pad" bgcolor="<%= colours[:background] %>" style="background-color:<%= colours[:background] %>;padding:4px 28px 24px">
+    <h1 class="em-title em-heavy" style="margin:0;font-family:<%= EmailHelper::EMAIL_FONTS["Heavy"] %>;font-size:34px;line-height:1.12;font-weight:900;letter-spacing:-0.02em;color:<%= colours[:text] %>"><%= title %></h1>
+  </td>
+</tr>

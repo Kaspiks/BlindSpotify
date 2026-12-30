@@ -1,34 +1,32 @@
-.mb-8
-  = link_to admin_user_path(@user), class: "inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors mb-4" do
-    = icon "arrow-left", width: 20, height: 20
-    span = t('.buttons.back_to_user', user: @user.display_name)
-
-  .flex.items-center.gap-4
-    - if @user.image_url.present?
-      img.w-12.h-12.rounded-full src=@user.image_url alt=@user.display_name
-    - else
-      .w-12.h-12.rounded-full.flex.items-center.justify-center class="bg-slate-700"
-        = icon(:user, width: 24, height: 24, class: "text-slate-400")
-    div
-      h1.text-2xl.font-bold.text-white = t('.edit_user_title')
-      p.text-slate-400 = @user.display_name
-
-.rounded-2xl.border.px-6.pb-6 class="bg-slate-800/50 border-white/10"
-  = simple_form_for [:admin, @user], html: { class: "space-y-6" } do |f|
-    .space-y-4
-      .rounded-lg.p-4 class="bg-slate-700/50"
-        p.text-sm.text-slate-400
-          = icon(:info_circle, width: 16, height: 16, class: "inline mr-2")
-          = t('.info_note')
-
-      div
-        = f.label :role_id, "Role", class: "block text-sm font-medium text-slate-300 mb-2"
-        = f.collection_select :role_id, Role.order(:name), :id, :name, { include_blank: "No Role" }, class: "w-full px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-
-      div
-        label.flex.items-center.gap-3
-          = f.check_box :admin, class: "w-5 h-5 rounded bg-slate-700 border-slate-600 text-green-500 focus:ring-green-500 focus:ring-offset-slate-800"
-          span.text-sm.text-slate-300 = t('.admin_label')
-
-    .pt-4
-      = f.submit "Update User", class: "w-full px-4 py-3 rounded-lg font-medium text-white bg-green-600 hover:bg-green-500 transition-colors cursor-pointer"
+= render "admin/shared/page_head", title: t(".edit_user_title", user: @user.display_name), lead: t(".info_note"),
+  back: [t(".buttons.back_to_user", user: @user.display_name), admin_user_path(@user)]
+= form_with model: [:admin, @user], class: "admin-form is-wide" do |f|
+  = render "admin/shared/errors", record: @user
+  .field
+    = f.label :role_id, t(".role_label"), class: "field-label"
+    = f.select :role_id, Role.ordered.map { |role| [role.name.upcase_first, role.id] }, { include_blank: t(".default_role", name: Role.default&.name) }, class: "field-input"
+  .field-pair
+    .field
+      = f.label :tier_id, t(".tier_label"), class: "field-label"
+      = f.select :tier_id, Tier.ordered.pluck(:name, :id), { include_blank: t(".default_tier", name: Tier.default&.name) }, class: "field-input"
+    .field
+      = f.label :tier_ends_on, t(".tier_ends"), class: "field-label"
+      = f.date_field :tier_ends_on, value: @user.tier_ends_at&.to_date&.iso8601, class: "field-input", "aria-describedby": "tier-ends-hint"
+      p#tier-ends-hint.field-hint = t(".tier_ends_hint")
+  - unless @user == current_user
+    label.check
+      = f.check_box :admin
+      span
+        span.block = t(".admin_label")
+        span.field-hint = t(".admin_hint")
+    label.check
+      = f.check_box :suspended, { checked: @user.suspended? }
+      span
+        span.block = t(".suspended_label")
+        span.field-hint = t(".suspended_hint")
+  details.access-more open=(params[:effects].present? || @user.effects.any?)
+    summary.title-sm = t(".rules")
+    p.body = t(".rules_text")
+    = render "admin/access/rules", effects: params[:effects]&.permit!&.to_h || @user.effects, who: "person"
+  div
+    = f.button t(".submit"), type: :submit, name: nil, class: "btn btn-primary"

@@ -1,0 +1,13 @@
+/ A few values as keys. Locals: name, label, options: [[value, label, icon (optional)]]
+fieldset.times
+  legend.field-label = label
+  .composer-keys
+    - options.each do |value, text, icon_name|
+      label.times-key
+        input.times-input type="radio" value=value data-field=name
+        span
+          - if icon_name
+            = icon(icon_name, width: 20, height: 20, "aria-hidden": true)
+            span.sr-only = text
+          - else
+            = text

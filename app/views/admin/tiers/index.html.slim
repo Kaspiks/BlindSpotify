@@ -1,0 +1,38 @@
+- content_for :head_actions do
+  = link_to new_admin_tier_path, class: "btn btn-primary" do
+    = icon(:plus, width: 20, height: 20, "aria-hidden": true)
+    = t(".new")
+= render "admin/shared/page_head", title: t(".title"), lead: t(".lead")
+table.table.table-stack.is-tight
+  thead
+    tr
+      th scope="col" = t(".columns.name")
+      th scope="col" = t(".columns.leaves_out")
+      th scope="col" = t(".columns.limits")
+      th.num scope="col" = t(".columns.people")
+      th scope="col"
+        span.sr-only = t(".columns.actions")
+  tbody
+    - @tiers.each do |tier|
+      - missing = Access::Registry.permissions.values.select(&:tiered?).reject { |permission| tier.includes?(permission.code) }
+      tr
+        td.is-main
+          = link_to edit_admin_tier_path(tier), class: "cell-link"
+            span.min-w-0
+              strong.cell-title = tier.name
+              span.small = tier.description
+              - if tier.is_default?
+                span.tag = t(".default")
+        td data-label=t(".columns.leaves_out") = missing.empty? ? t(".nothing") : missing.map(&:name).join(", ")
+        td data-label=t(".columns.limits") = tier.limits.empty? ? t(".none") : tier.limits.map { |key, amount| "#{Access::Registry.limits[key]}: #{amount}" }.join(", ")
+        td.num.is-named data-label=t(".columns.people") = @people[tier.id].to_i + (tier.is_default? ? User.count - @people.except(nil).values.sum : 0)
+        td.is-actions
+          .row-actions
+            = link_to edit_admin_tier_path(tier), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".edit", name: tier.name) do
+              = icon(:edit, "aria-hidden": true)
+            = button_to duplicate_admin_tier_path(tier), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".duplicate", name: tier.name) do
+              = icon(:copy, "aria-hidden": true)
+            - unless tier.is_default?
+              = button_to admin_tier_path(tier), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".delete", name: tier.name), form: { data: { turbo_confirm: t(".confirm_delete", name: tier.name) } } do
+                = icon(:trash, "aria-hidden": true)
+p.admin-note = t(".note")

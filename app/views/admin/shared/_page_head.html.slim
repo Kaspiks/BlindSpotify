@@ -1,0 +1,16 @@
+/ Locals: title, lead (optional), back: [label, path] (optional), media (optional). Buttons go in content_for :head_actions.
+.admin-head
+  - if local_assigns[:back]
+    = link_to back.last, class: "back-link" do
+      = icon("arrow-left", width: 20, height: 20, "aria-hidden": true)
+      = back.first
+  .page-head
+    .admin-head-main
+      - if local_assigns[:media]
+        = media
+      .min-w-0
+        h1.title-md = title
+        - if local_assigns[:lead].present?
+          p.admin-lead = lead
+    - if content_for?(:head_actions)
+      .admin-actions = content_for(:head_actions)

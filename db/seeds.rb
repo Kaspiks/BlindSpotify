@@ -62,54 +62,11 @@ end
 
 # --- Permissions ---
 
-def seed_permissions
-  log("Seeding permissions...", indent: 1)
-
-  config_path = SEEDS_PATH.join("permissions.yml")
-  data = YAML.safe_load(File.read(config_path)).with_indifferent_access
-
-  permission_codes = permission_codes_from_data(data)
-  permission_codes.each { |code| create_permission(code) }
-  remove_extra_permissions(permission_codes)
+# Permissions, the first roles and the first tier: config/access.yml
+def seed_access
+  log("Seeding access...", indent: 1)
+  Access::Setup.call
 end
-
-def permission_codes_from_data(permission_hash, parent_sections: [])
-  permission_hash.reduce([]) do |result, (section, section_data)|
-    permissions =
-      if section_data.is_a?(Hash)
-        permission_codes_from_data(section_data, parent_sections: parent_sections + [section])
-      else
-        Array(section_data).map { |action| [*parent_sections, section, action].join("/") }
-      end
-
-    result + permissions
-  end
-end
-
-def create_permission(code)
-  permission = Permission.find_by(code: code)
-
-  if permission
-    log("Skipping permission: #{code}", indent: 2)
-  else
-    log("Seeding permission: #{code}", indent: 2)
-    i18n_key = "decorators.permission.#{code.tr('/', '.')}"
-    description = I18n.t(i18n_key, default: code.split("/").map(&:humanize).join(" - "))
-    Permission.create!(code: code, description: description)
-  end
-end
-
-def remove_extra_permissions(keep_codes)
-  extra = Permission.where.not(code: keep_codes)
-  return if extra.empty?
-
-  extra.each do |p|
-    log("Removing extra permission: #{p.code}", indent: 2)
-    p.destroy!
-  end
-end
-
-# --- Roles ---
 
 def seed_roles
   log("Seeding roles...", indent: 1)
@@ -123,13 +80,14 @@ def seed_roles
 end
 
 def create_role(attrs)
-  role = Role.find_or_initialize_by(name: attrs["name"])
-  role.description = attrs["description"]
-  role.save!
+  # A role that is already here may have been changed in the admin panel.
+  return log("Skipping role: #{attrs["name"]}", indent: 2) if Role.exists?(name: attrs["name"])
+
+  role = Role.create!(name: attrs["name"], description: attrs["description"])
 
   permissions = resolve_role_permissions(attrs["permissions"])
   role.permissions = permissions
-  log("Created/updated role: #{attrs["name"]} (#{permissions.count} permissions)", indent: 2)
+  log("Created role: #{attrs["name"]} (#{permissions.count} permissions)", indent: 2)
 end
 
 def resolve_role_permissions(permission_spec)
@@ -175,7 +133,7 @@ end
 
 puts "Seeding database..."
 
-seed_permissions
+seed_access
 seed_roles
 seed_settings
 seed_classifications
@@ -185,7 +143,7 @@ seed_classification_values
 log("Seeding admin user...", indent: 1)
 admin_role = Role.find_by!(name: "administrator")
 admin_email = ENV.fetch("ADMIN_EMAIL", "admin@example.com")
-admin_password = ENV.fetch("ADMIN_PASSWORD", "password123")
+admin_password = Rails.env.production? ? ENV.fetch("ADMIN_PASSWORD") : ENV.fetch("ADMIN_PASSWORD", "password123")
 
 admin_user = User.find_by(email: admin_email)
 if admin_user
@@ -196,6 +154,7 @@ else
     email: admin_email,
     password: admin_password,
     name: "Admin",
+    confirmed_at: Time.current,
     admin: true,
     role: admin_role
   )
@@ -208,7 +167,7 @@ def find_or_create_dev_user(email:, password:, name:, admin:, role:)
     user.update!(name: name, admin: admin, role: role, password: password)
     log("Updated: #{email}", indent: 2)
   else
-    User.create!(email: email, password: password, name: name, admin: admin, role: role)
+    User.create!(email: email, password: password, name: name, admin: admin, role: role, confirmed_at: Time.current)
     log("Created: #{email}", indent: 2)
   end
 end

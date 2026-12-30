@@ -1,0 +1,4 @@
+/ @state: "confirmed", "unsubscribed" or "invalid".
+- content_for :title, t("newsletters.done.#{@state}.title")
+= render layout: "newsletters/door", locals: { title: t("newsletters.done.#{@state}.title"), text: t("newsletters.done.#{@state}.text") } do
+  = link_to t("newsletters.done.#{@state}.action"), (@state == "invalid" ? newsletter_path : root_path), class: "btn btn-primary btn-lg btn-block"

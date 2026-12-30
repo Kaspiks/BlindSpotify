@@ -1,0 +1,51 @@
+- presenter = @presenter
+= render "admin/shared/page_head", title: presenter.page_title, lead: t(".lead", count: presenter.counts["active"])
+
+- if presenter.counts.values.sum.zero?
+  = render "admin/shared/empty", title: t(".empty_title"), text: t(".empty_text"), action: [t(".open_form"), newsletter_path]
+- else
+  .subscriber-tools
+    nav.subscriber-states aria-label=t(".filter")
+      - presenter.filters.each do |state, label, count|
+        = link_to "#{label} (#{count})", admin_newsletter_subscribers_path({ state: state, q: presenter.query.presence }.compact), class: "btn btn-quiet btn-sm", "aria-current": ("true" if state == presenter.state)
+    = form_with url: admin_newsletter_subscribers_path, method: :get, class: "inline-form", role: "search" do |f|
+      - if presenter.state
+        = f.hidden_field :state, value: presenter.state, id: nil
+      .inline-form-field
+        = f.search_field :q, value: presenter.query, class: "field-input", placeholder: t(".search_placeholder"), "aria-label": t(".search_label")
+      = f.button t(".search"), type: :submit, name: nil, class: "btn btn-quiet"
+
+  - if presenter.subscribers.empty?
+    = render "admin/shared/empty", title: t(".nobody")
+  - else
+    table.table.table-stack.is-tight.subscriber-list
+      thead
+        tr
+          th scope="col" = t(".columns.email")
+          th scope="col" = t(".columns.state")
+          th scope="col" = t(".columns.source")
+          th scope="col" = t(".columns.since")
+          th scope="col"
+            span.sr-only = t(".columns.actions")
+      tbody
+        - presenter.subscribers.each do |subscriber|
+          tr
+            td.is-main
+              strong.cell-title = subscriber.email
+            td data-label=t(".columns.state")
+              span.tag class=("tag-good" if subscriber.active?) = presenter.state_tag(subscriber)
+            td.is-named data-label=t(".columns.source") = t(".sources.#{subscriber.source}", default: subscriber.source.to_s.humanize)
+            td.is-named data-label=t(".columns.since") = (subscriber.confirmed_at || subscriber.created_at).strftime("%-d %b %Y")
+            td.is-actions
+              .row-actions
+                - if subscriber.active?
+                  = button_to unsubscribe_admin_newsletter_subscriber_path(subscriber), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".unsubscribe", email: subscriber.email), title: t(".unsubscribe_short"), form: { data: { turbo_confirm: t(".confirm_unsubscribe", email: subscriber.email) } } do
+                    = icon("user-minus", "aria-hidden": true)
+                = button_to admin_newsletter_subscriber_path(subscriber), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".delete", email: subscriber.email), form: { data: { turbo_confirm: t(".confirm_delete", email: subscriber.email) } } do
+                  = icon(:trash, "aria-hidden": true)
+    - if presenter.page > 1 || presenter.more?
+      nav.admin-actions.subscriber-pages aria-label=t(".pages")
+        - if presenter.page > 1
+          = link_to t(".newer"), admin_newsletter_subscribers_path({ state: presenter.state, q: presenter.query.presence, page: presenter.page - 1 }.compact), class: "btn btn-quiet"
+        - if presenter.more?
+          = link_to t(".older"), admin_newsletter_subscribers_path({ state: presenter.state, q: presenter.query.presence, page: presenter.page + 1 }.compact), class: "btn btn-quiet"

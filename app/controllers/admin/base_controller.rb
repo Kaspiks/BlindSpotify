@@ -2,8 +2,7 @@
 
 module Admin
   class BaseController < ApplicationController
-    # Login enforced by ApplicationController unless STITCH_PUBLIC_PREVIEW=true (temporary Stitch access).
-    # before_action :authenticate_user!
+    # ApplicationController asks for a login first. This runs for every admin page.
     before_action :authorize_admin!
 
     layout "admin"
@@ -13,9 +12,13 @@ module Admin
     private
 
     def authorize_admin!
-      # TODO: Implement proper admin authorization
-      # For now, allow any authenticated user
-      # raise Pundit::NotAuthorizedError unless current_user.admin?
+      return if current_user&.admin?
+
+      respond_to do |format|
+        # Not "back": the page they came from can be another admin page, which would redirect forever.
+        format.html { redirect_to root_path, alert: t("pundit.admin_area") }
+        format.any { head :forbidden }
+      end
     end
 
     def admin_navigation_presenter

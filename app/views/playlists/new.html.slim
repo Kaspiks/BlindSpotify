@@ -1,41 +1,46 @@
 - content_for :title, form_presenter.page_title
-
-.max-w-xl.mx-auto.px-4.py-8
-  h1.text-3xl.font-bold.text-white.mb-2= form_presenter.page_title
-  p.text-slate-400.mb-8= form_presenter.page_description
-
-  .bg-slate-800.rounded-xl.p-6
-    - if @form.errors.any?
-      .mb-6.p-4.bg-red-900.border.border-red-700.rounded-lg
-        h3.text-red-400.font-semibold.mb-2 Please fix the following errors:
-        ul.list-disc.list-inside.text-red-300.text-sm
-          - @form.errors.full_messages.each do |message|
-            li= message
-
-    = simple_form_for @form, url: playlists_path, method: :post, html: { class: "space-y-6" } do |f|
-      .space-y-4
-        / Deezer URL input
-        div
-          = f.label :deezer_url, class: "block text-sm font-medium text-slate-300 mb-2"
-          = f.text_field :deezer_url, class: "w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent", placeholder: t("simple_form.placeholders.playlist.deezer_url")
-          p.mt-2.text-sm.text-slate-500= form_presenter.deezer_url_hint
-
-        / Genre select
-        div
-          = f.label :genre_id, class: "block text-sm font-medium text-slate-300 mb-2"
-          = f.collection_select :genre_id, form_presenter.available_genres, :id, :value, { prompt: "Select a genre...", selected: @form.genre_id }, class: "w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent #{@form.errors[:genre_id].any? ? 'border-red-500' : ''}"
-          - if @form.errors[:genre_id].any?
-            p.mt-2.text-sm.text-red-400= @form.errors[:genre_id].first
-          - else
-            p.mt-2.text-sm.text-slate-500= form_presenter.genre_hint
-
-        / Optional name override
-        div
-          = f.label :name, class: "block text-sm font-medium text-slate-300 mb-2"
-          = f.text_field :name, class: "w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent", placeholder: t("simple_form.placeholders.playlist.name")
-          p.mt-2.text-sm.text-slate-500 Leave blank to use the Deezer playlist name
-
-      / Actions
-      .flex.gap-4.pt-4
-        = f.submit form_presenter.submit_label, class: "flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors cursor-pointer"
-        = link_to form_presenter.cancel_label, playlists_path, class: "px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg transition-colors text-center"
+- errors = @form.errors
+- full = @form.full_song_import?
+.page.import
+  .import-intro
+    h1.title-xl = form_presenter.page_title
+    p.body.text-fg-soft = form_presenter.page_description
+    - if full
+      ol.import-steps
+        - %w[match split play].each do |step|
+          li = t("song_server.files.steps.#{step}")
+  = simple_form_for @form, url: playlists_path, method: :post, html: { class: "form", data: (full ? { controller: "source-files", source_files_types_value: SongServer::SourceFile::FORMATS.keys, source_files_max_files_value: Playlists::Form::MAX_FILES, source_files_max_bytes_value: Playlists::Form::MAX_BYTES, source_files_text_value: t("song_server.files.problems") } : {}) } do |f|
+    - if form_presenter.spotify? && form_presenter.deezer?
+      nav.switch aria-label=t("song_server.files.source")
+        = link_to "Spotify", new_playlist_path(source: "spotify"), class: "switch-key", "aria-current": ("page" if full)
+        = link_to "Deezer", new_playlist_path, class: "switch-key", "aria-current": ("page" unless full)
+    - if full
+      = f.hidden_field :full_song_import, value: "1"
+      .field
+        = f.label :playlist_url, t("song_server.files.link"), class: "field-label"
+        = f.text_field :playlist_url, required: true, class: "field-input", inputmode: "url", autocomplete: "off", autocapitalize: "off", spellcheck: false, placeholder: "https://open.spotify.com/playlist/…", "aria-invalid": (true if errors[:playlist_url].any?), "aria-describedby": ("link-error" if errors[:playlist_url].any?)
+        = field_error @form, :playlist_url, id: "link-error"
+      = render "playlists/source_files", f: f
+    - else
+      = hidden_field_tag "playlists_form[import_source]", "deezer"
+      .field
+        = f.label :playlist_url, t("simple_form.labels.playlist.playlist_url"), class: "field-label"
+        = f.text_field :playlist_url, class: "field-input", inputmode: "url", autocomplete: "off", autocapitalize: "off", spellcheck: false, placeholder: t("simple_form.placeholders.playlist.playlist_url"), "aria-invalid": (true if errors[:playlist_url].any?), "aria-describedby": "link-hint#{" link-error" if errors[:playlist_url].any?}"
+        = field_error @form, :playlist_url, id: "link-error"
+        p#link-hint.field-hint = form_presenter.playlist_url_hint
+    .import-pair
+      .field
+        = f.label :genre_id, t("simple_form.labels.playlist.genre_id"), class: "field-label"
+        = f.collection_select :genre_id, form_presenter.available_genres, :id, :value, { prompt: t("playlists.new.pick_genre"), selected: @form.genre_id }, class: "field-input", "aria-invalid": (true if errors[:genre_id].any?), "aria-describedby": "genre-hint#{" genre-error" if errors[:genre_id].any?}"
+        = field_error @form, :genre_id, id: "genre-error"
+        p#genre-hint.field-hint = form_presenter.genre_hint
+      .field
+        = f.label :name, t("playlists.new.name_label"), class: "field-label"
+        = f.text_field :name, class: "field-input", autocomplete: "off", "aria-describedby": "name-hint"
+        = field_error @form, :name, id: "name-error"
+        p#name-hint.field-hint = t("playlists.new.name_hint")
+    .import-actions
+      = f.button :button, form_presenter.submit_label, type: "submit", class: "btn btn-primary btn-lg", data: { source_files_target: "submit", turbo_submits_with: (full ? t("song_server.files.sending") : nil) }.compact
+      = link_to form_presenter.cancel_label, playlists_path, class: "btn btn-quiet btn-lg"
+    - if full
+      p.field-hint = t("song_server.files.privacy")

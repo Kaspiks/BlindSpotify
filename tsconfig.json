@@ -16,5 +16,5 @@
       "live_room/*": ["app/javascript/live_room/*"]
     }
   },
-  "include": ["app/javascript/live_room/**/*.ts", "app/javascript/live_room/**/*.tsx", "vitest.config.ts"]
+  "include": ["app/javascript/stage3d/**/*.ts", "app/javascript/live_room/**/*.ts", "app/javascript/live_room/**/*.tsx", "vitest.config.ts"]
 }

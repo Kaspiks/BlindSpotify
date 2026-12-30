@@ -1,0 +1,8 @@
+.env*
+deploy/.env*
+.git
+storage/*
+tmp/*
+log/*
+node_modules
+mobile/node_modules

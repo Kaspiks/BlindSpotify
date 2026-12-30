@@ -13,9 +13,7 @@ module Rooms
       # Already in this room (session or same logged-in account)
       redirect_to room_join_path(@room.code) and return if current_participant.present?
 
-      @prefill_display_name =
-        current_user.try(:email).to_s.split("@").first.presence ||
-        current_user.try(:name).to_s.presence
+      @prefill_display_name = current_user&.nickname
     end
 
     def create
@@ -41,8 +39,14 @@ module Rooms
 
       participant.name =
         join_params[:name].to_s.strip.presence ||
-        current_user.try(:email).to_s.split("@").first.presence ||
+        current_user&.nickname ||
         t_context(".default_name")
+
+      if participant.new_record? && @room.full?
+        flash.now[:alert] = t_context(".full")
+        @name = join_params[:name]
+        return render :new, status: :unprocessable_entity
+      end
 
       if participant.save
         Rooms::BroadcastSessionStateService.call(

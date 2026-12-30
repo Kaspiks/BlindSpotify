@@ -1,0 +1,6 @@
+- if user.deezer?
+  span.tag Deezer
+- elsif user.spotify?
+  span.tag Spotify
+- else
+  span.tag = user.provider&.titleize || t("admin.shared.email_sign_in")

@@ -29,6 +29,7 @@ export type RailsRoomSnapshot = {
       artist_name?: string | null
       release_year?: number | null
       preview_url?: string | null
+      listen_seconds?: number
       album_cover_url?: string | null
     } | null
   } | null
@@ -66,6 +67,7 @@ export function cardFromRailsRound(round: NonNullable<RailsRoomSnapshot["round"]
     title: c.title ?? undefined,
     artist: c.artist_name ?? undefined,
     deezerPreviewUrl: c.preview_url ?? undefined,
+    listenSeconds: c.listen_seconds,
     artworkUrl: c.album_cover_url ?? undefined,
     metadataVisibility: round.revealed ? "full" : "title_hidden"
   }

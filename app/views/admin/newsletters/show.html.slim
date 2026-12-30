@@ -1,0 +1,149 @@
+- presenter = @presenter
+- newsletter = presenter.newsletter
+- content_for :head_actions do
+  - if presenter.editable?
+    = link_to edit_admin_newsletter_path(newsletter), class: "btn btn-quiet" do
+      = icon(:edit, width: 20, height: 20, "aria-hidden": true)
+      = t(".edit")
+  = button_to keep_admin_newsletter_path(newsletter), class: "btn btn-quiet" do
+    = icon(:bookmark, width: 20, height: 20, "aria-hidden": true)
+    = t(".keep")
+  = button_to duplicate_admin_newsletter_path(newsletter), class: "btn btn-quiet" do
+    = icon(:copy, width: 20, height: 20, "aria-hidden": true)
+    = t(".duplicate")
+= render "admin/shared/page_head", title: presenter.name, lead: presenter.subject.presence || t(".no_subject"), back: [t(".back"), admin_newsletters_path]
+
+/ While it is being sent the page looks again by itself.
+- if presenter.sending?
+  div data-controller="page-refresh" data-page-refresh-seconds-value="5"
+
+.newsletter data-controller="local-zone"
+  .newsletter-main
+    .newsletter-state
+      span class=presenter.status_class = presenter.status_label
+      - if presenter.time
+        span = [presenter.time, presenter.repeats].compact.join(", ")
+    - if presenter.problem.present?
+      .notice class=("notice-bad" if presenter.failed?) role="status"
+        = icon("alert-circle", "aria-hidden": true)
+        p = presenter.problem
+
+    - if presenter.editable?
+      - if presenter.not_ready.any?
+        .notice.notice-bad
+          = icon("alert-circle", "aria-hidden": true)
+          div
+            - presenter.not_ready.each do |problem|
+              p = problem
+            = link_to t(".finish_writing"), edit_admin_newsletter_path(newsletter), class: "link"
+
+      - if presenter.scheduled?
+        section.admin-section.is-first
+          p.body = t(presenter.for_groups? ? ".planned_groups" : ".planned", time: presenter.time, zone: newsletter.time_zone)
+          - if presenter.repeats
+            p.body = t(".repeats_until")
+          = button_to t(".cancel"), cancel_admin_newsletter_path(newsletter), class: "btn btn-danger"
+
+      section#readers.admin-section class=("is-first" if presenter.draft?)
+        h2.title-sm = t(".readers_title")
+        = form_with url: audience_admin_newsletter_path(newsletter), method: :patch, class: "admin-form", data: { controller: "send-on-change", action: "change->send-on-change#send" } do |f|
+          fieldset
+            legend.sr-only = t(".readers_title")
+            - NewsletterCampaign::AUDIENCES.each do |audience|
+              label.check
+                = f.radio_button :audience, audience, checked: newsletter.audience == audience
+                span = t(".audiences.#{audience}")
+          - if presenter.for_groups?
+            - if presenter.groups.any?
+              fieldset
+                legend.field-label = t(".groups")
+                - presenter.groups.each do |group|
+                  label.check
+                    = check_box_tag "group_ids[]", group.id, newsletter.group_ids.include?(group.id), id: "newsletter-group-#{group.id}"
+                    span = group.name
+            - else
+              p.body = link_to t("admin.access.who.make_group"), new_admin_group_path, class: "link"
+          noscript
+            = f.button t("admin.access.shares.save"), type: :submit, name: nil, class: "btn btn-sm"
+        p.body = t(presenter.for_groups? ? ".readers_groups" : ".now_text", count: presenter.readers)
+        - if presenter.members_left_out.positive?
+          p.admin-note = t(".left_out", count: presenter.members_left_out)
+        - if presenter.demo_problem
+          .notice
+            = icon("alert-circle", "aria-hidden": true)
+            div
+              p = presenter.demo_problem
+              = link_to t(".demo_settings"), admin_demos_path, class: "link"
+
+      section.admin-section
+        h2.title-sm = t(".test_title")
+        p.body = t(".test_text")
+        = form_with url: test_admin_newsletter_path(newsletter), class: "inline-form" do |f|
+          .inline-form-field
+            = f.email_field :email, value: current_user.email, required: true, class: "field-input", "aria-label": t(".test_email"), autocomplete: "email"
+          = f.button t(".test_submit"), type: :submit, name: nil, class: "btn"
+
+      section.admin-section
+        h2.title-sm = presenter.scheduled? ? t(".move_title") : t(".plan_title")
+        = form_with url: schedule_admin_newsletter_path(newsletter), class: "admin-form" do |f|
+          = f.hidden_field :time_zone, value: newsletter.time_zone, id: nil, data: { local_zone_target: "zone" }
+          .newsletter-when
+            .field
+              = f.label :scheduled_at, t(".when"), class: "field-label"
+              = f.datetime_local_field :scheduled_at, value: presenter.suggested_time, required: true, class: "field-input", "aria-describedby": "when-hint"
+              p#when-hint.field-hint
+                = "#{t(".zone")} "
+                span data-local-zone-target="name" = newsletter.time_zone
+            .field
+              = f.label :repeats, t(".repeats"), class: "field-label"
+              = f.select :repeats, NewsletterCampaign::REPEATS.keys.map { |key| [t(".repeat_choices.#{key}"), key] }, { selected: newsletter.repeats }, class: "field-input"
+          div
+            = f.button (presenter.scheduled? ? t(".move") : t(".plan")), type: :submit, name: nil, class: "btn btn-primary", disabled: presenter.not_ready.any?
+
+      section.admin-section
+        h2.title-sm = t(".now_title")
+        p.body = t(presenter.for_groups? ? ".readers_groups" : ".now_text", count: presenter.readers)
+        = button_to send_now_admin_newsletter_path(newsletter), class: "btn", disabled: presenter.not_ready.any? || presenter.readers.zero?, form: { data: { turbo_confirm: t(".confirm_now", count: presenter.readers) } } do
+          = icon(:send, width: 20, height: 20, "aria-hidden": true)
+          = t(".now")
+          = hidden_field_tag :time_zone, newsletter.time_zone, id: nil, data: { local_zone_target: "zone" }
+
+    - else
+      - if presenter.sending?
+        .admin-progress
+          = slat_meter(value: presenter.counts[:total] - presenter.counts[:waiting], max: presenter.counts[:total], label: t(".progress", done: presenter.counts[:total] - presenter.counts[:waiting], total: presenter.counts[:total]))
+          p.small = t(".progress", done: presenter.counts[:total] - presenter.counts[:waiting], total: presenter.counts[:total])
+          = button_to t(".stop"), stop_admin_newsletter_path(newsletter), class: "btn btn-danger", form: { data: { turbo_confirm: t(".confirm_stop") } }
+      - if presenter.can_resume?
+        = button_to t(".resume"), resume_admin_newsletter_path(newsletter), class: "btn btn-primary"
+      section.admin-section.is-first
+        h2.title-sm = t(".numbers_title")
+        - if presenter.for_groups? && presenter.group_names.present?
+          p.body = t(".went_to", groups: presenter.group_names)
+        dl.newsletter-numbers
+          - presenter.numbers.each do |number, label|
+            div
+              dt = label
+              dd = number
+        - if newsletter.tracking
+          p.admin-note = t(".numbers_note")
+      - if presenter.failures.any?
+        section.admin-section
+          h2.title-sm = t(".failures_title")
+          dl.facts
+            - presenter.failures.each do |delivery|
+              div
+                dt = delivery.subscriber&.email || t(".forgotten")
+                dd = delivery.error
+
+  .newsletter-email data-controller="email-preview"
+    .composer-sizes role="group" aria-label=t("admin.email_editor.show.size")
+      button.btn.btn-quiet.btn-sm type="button" aria-pressed="true" data-email-preview-target="size" data-size="desktop" data-action="email-preview#resize"
+        = icon("device-desktop", "aria-hidden": true)
+        = t(".desktop")
+      button.btn.btn-quiet.btn-sm type="button" aria-pressed="false" data-email-preview-target="size" data-size="mobile" data-action="email-preview#resize"
+        = icon("device-mobile", "aria-hidden": true)
+        = t(".mobile")
+      button.btn.btn-quiet.btn-sm type="button" aria-pressed="false" data-action="email-preview#dark" = t(".dark")
+    .newsletter-frame data-email-preview-target="frame"
+      iframe src=preview_admin_newsletter_path(newsletter) title=t("admin.email_editor.show.email") sandbox="allow-same-origin" data-email-preview-target="email" data-action="load->email-preview#fit"

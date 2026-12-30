@@ -29,6 +29,7 @@ RUN set -eux; \
     libpq5 \
     postgresql-client \
     imagemagick \
+    ffmpeg \
     libmagickwand-dev \
     python3 \
     python3-pip \

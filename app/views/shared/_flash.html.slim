@@ -1,0 +1,12 @@
+/ Messages after an action. A <dialog> with a method="dialog" form closes without any script,
+/ so this also works in the live room, which does not load Stimulus.
+- messages = [[:notice, "good"], [:alert, "bad"], [:error, "bad"]].filter_map { |key, tone| [flash[key], tone] if flash[key].present? }
+- if messages.any?
+  .flash-stack
+    - messages.each do |message, tone|
+      dialog.flash class=["flash-#{tone}", ("fx-hide-late" if tone == "good")] open=true aria-label=t("shared.flash.label")
+        = icon(tone == "good" ? :check : "alert-circle", class: "flash-icon", "aria-hidden": true)
+        .flash-text role=(tone == "good" ? "status" : "alert") = message
+        form method="dialog"
+          button.flash-close type="submit" aria-label=t("shared.flash.close")
+            = icon(:x, "aria-hidden": true)

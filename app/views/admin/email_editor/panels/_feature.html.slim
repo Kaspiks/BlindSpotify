@@ -1,0 +1,6 @@
+= render "admin/email_editor/fields/picture", optional: true
+= render "admin/email_editor/fields/choice", name: "side", label: t("admin.email_editor.fields.side"), options: [["left", t("admin.email_editor.fields.left")], ["right", t("admin.email_editor.fields.right")]]
+= render "admin/email_editor/fields/text", name: "title", label: t("admin.email_editor.fields.title")
+= render "admin/email_editor/fields/rich", name: "html", label: t("admin.email_editor.fields.text")
+= render "admin/email_editor/fields/text", name: "label", label: t("admin.email_editor.fields.link_label")
+= render "admin/email_editor/fields/text", name: "url", label: t("admin.email_editor.fields.link"), link: true

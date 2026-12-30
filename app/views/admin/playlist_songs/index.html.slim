@@ -1,0 +1,20 @@
+= render "admin/shared/page_head", title: t(".title"), lead: t(".lead", name: @playlist.name), back: [@playlist.name, admin_playlist_path(@playlist)]
+= form_with url: admin_playlist_songs_path(@playlist), method: :get, class: "inline-form", role: "search" do |f|
+  .inline-form-field
+    = f.search_field :q, value: @query, class: "field-input", placeholder: t(".search"), "aria-label": t(".search")
+  .inline-form-field
+    = f.select :from, Playlist.completed.where.not(id: @playlist.id).order(:name).pluck(:name, :id), { include_blank: t(".any_playlist"), selected: @from&.id }, class: "field-input", "aria-label": t(".from")
+  = f.button t(".find"), type: :submit, name: nil, class: "btn btn-quiet"
+- if @tracks.any?
+  = form_with url: admin_playlist_songs_path(@playlist), class: "admin-section" do |f|
+    .rows
+      - @tracks.each do |track|
+        label.row.check.song-choice
+          = check_box_tag "track_ids[]", track.id, @from.present?, id: "track-#{track.id}"
+          span.row-main
+            strong.cell-title = track.title
+            span.small = [track.artist_name, track.release_year, track.playlist.name].compact.join(", ")
+    .form-bar
+      = f.button t(".add"), type: :submit, name: nil, class: "btn btn-primary"
+- elsif @query.present? || @from
+  = render "admin/shared/empty", title: t(".nothing_found")

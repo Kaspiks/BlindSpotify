@@ -1,0 +1,23 @@
+/ Locals: dom_id, record, done, total. The wrapper keeps its id because every update replaces it whole.
+div id=dom_id
+  - if record.qr_generating?
+    .notice role="status"
+      .admin-progress
+        p.title-sm = t("admin.shared.qr.generating_title")
+        - if total.to_i.positive?
+          = slat_meter(value: done, max: total, label: t("admin.shared.qr.progress", done: done, total: total))
+          p.small = t("admin.shared.qr.progress", done: done, total: total)
+        - else
+          = slat_loader(label: t("admin.shared.qr.starting"))
+  - elsif record.qr_failed?
+    .notice.notice-bad role="alert"
+      = icon("alert-circle", "aria-hidden": true)
+      div
+        p.title-sm = t("admin.shared.qr.failed_title")
+        p = record.qr_error.presence || t("admin.shared.qr.failed_text")
+  - elsif record.qr_completed?
+    .notice.notice-good role="status"
+      = icon(:check, "aria-hidden": true)
+      div
+        p.title-sm = t("admin.shared.qr.ready_title")
+        p = t("admin.shared.qr.ready_text", count: done.to_i)

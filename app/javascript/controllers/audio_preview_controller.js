@@ -8,6 +8,7 @@ export default class extends Controller {
     this.audio = null
     this.isPlaying = false
     this.hasTriedRefresh = false
+    this.element.classList.add("is-paused")
   }
 
   disconnect() {
@@ -37,6 +38,7 @@ export default class extends Controller {
       }
     })
 
+    this.element.classList.add("is-loading")
     this.ensureAudio(this.urlValue)
 
     const playPromise = this.audio.play()
@@ -124,6 +126,10 @@ export default class extends Controller {
   }
 
   updateIcon() {
+    this.element.classList.remove("is-loading")
+    this.element.classList.toggle("is-playing", this.isPlaying)
+    this.element.classList.toggle("is-paused", !this.isPlaying)
+
     if (this.hasPlayIconTarget && this.hasPauseIconTarget) {
       if (this.isPlaying) {
         this.playIconTarget.classList.add("hidden")

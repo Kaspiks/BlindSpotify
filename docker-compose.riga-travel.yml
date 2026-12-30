@@ -1,0 +1,98 @@
+# BlindJam on the shared server riga-travel, where /opt/systems chooses which systems run (list, suspend, resume, switch).
+# HTTPS comes from the Caddy that is already there (Riga Weekend's, always running): its Caddyfile sends blindjam.com and
+# APP_HOST to `blindjam-web`. So there is no Caddy here, and no GlitchTip.
+# Secrets are in /opt/blindjam/.env on the server. To put a new version online, from this folder on your computer:
+#   rsync -az --no-owner --no-group --exclude '.env*' --exclude .git --exclude node_modules --exclude storage --exclude tmp \
+#     --exclude log --exclude .claude --exclude .cursor --exclude /mobile ./ riga-travel:/opt/blindjam/
+#   ssh riga-travel 'cd /opt/blindjam && docker compose -f docker-compose.riga-travel.yml up -d --build'
+name: blindjam
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: beatdrop
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
+      POSTGRES_DB: beatdrop_production
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beatdrop -d beatdrop_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    volumes: ["redis_data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  web:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      RAILS_ENV: production
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?}
+      DATABASE_ADAPTER: postgresql
+      DATABASE_HOST: db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: beatdrop_production
+      DATABASE_USERNAME: beatdrop
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      REDIS_SESSION_STORE_URL: redis://redis:6379/0
+      REDIS_URL: redis://redis:6379/1
+      REDIS_CACHE_URL: redis://redis:6379/2
+      # Resend sends the emails (docs/email.md). Without the key nobody can verify an address, so nobody can sign up.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      # Signs what Resend tells /webhooks/resend about newsletters: delivered, bounced, called spam.
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      # Emails and newsletters wait in the database, and planned newsletters are checked every minute.
+      SOLID_QUEUE_IN_PUMA: "true"
+      # The first start creates this administrator. Without a password here the seeds would use a well-known one.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      APP_HOST: ${APP_HOST:?}
+      FORCE_SSL: "true"
+      RAILS_LOG_TO_STDOUT: "true"
+      RAILS_SERVE_STATIC_FILES: "true"
+      ACTIVE_STORAGE_SERVICE: local
+      # Reading groups and people from the owner's assistant (docs/access.md). Empty: off.
+      ACCESS_API_TOKEN: ${ACCESS_API_TOKEN:-}
+      SONG_SERVER_URL: ${SONG_SERVER_URL:-}
+      SONG_SERVER_TOKEN: ${SONG_SERVER_TOKEN:-}
+      AUDPHYO_LIBRARY: /app/storage/audphyo
+      PORT: "3000"
+      WEB_CONCURRENCY: "2"
+      # A slow phone or TV keeps a thread until its download is done, so three would be full at once.
+      RAILS_MAX_THREADS: "12"
+    volumes: ["rails_storage:/app/storage"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:3000:3000"]
+    networks:
+      default:
+      ingress:
+        aliases: [blindjam-web]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+networks:
+  ingress:
+    name: systems-ingress
+    external: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  rails_storage:

@@ -1,0 +1,8 @@
+- content_for :title, t(".title")
+.page
+  .page-head
+    div
+      h1.title-xl = t(".title")
+      p = t(".lead")
+  section.page-part
+    = render "invitations/links", invitations: @invitations, make_path: invites_path, stop_path: ->(invitation) { invite_path(invitation) }, once: true

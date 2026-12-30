@@ -19,26 +19,13 @@ en:
     rooms:
       show:
         page_title: "Live Room %{code}"
-      new:
-        page_title: "Create Live Room"
-        title: "Create a Live Room"
-        description: "Start a party session. Share the room code with players so everyone sees the same track."
-        back: "Back"
       create:
-        success: "Room created! Share the code with players."
-        submit: "Create room"
+        success: "Room open. Share the code."
       play_track_actions:
         new:
           page_title: "Play track in room"
-          title: "Play a track in this room"
-          description: "Paste a track token from a QR code, or enter deck position."
-          track_token_label: "Track token (from QR)"
-          deck_id_label: "Deck ID"
-          position_label: "Position"
-          back: "Back to room"
         create:
           success: "Track is now playing for everyone."
-          submit: "Play track"
       reveal_actions:
         create:
           success: "Track revealed!"
@@ -46,41 +33,34 @@ en:
         create:
           success: "Next track."
       join_actions:
-        new:
-          page_title: "Join room"
-          title: "Join the game"
-          description: "Enter your name to join this room. The host will share the code."
-          name_label: "Your name"
-          name_placeholder: "e.g. Alex"
-          submit: "Join"
-          back: "Back"
-          default_name: "Player"
         create:
-          success: "You're in! Have fun."
+          success: "You're in."
+          default_name: "Player"
           already_joined: "You're already in this room."
 
     games:
       create:
-        success: Game started! Good luck!
+        success: Songs shuffled. Listen first, then answer.
         failure: Could not start game.
       next_track:
-        completed: Game completed! Well done!
+        completed: That was the last song.
       reveal:
         success: Track revealed!
       abandon:
-        success: Game abandoned.
+        success: Game stopped.
 
     playlists:
       create:
         success: Playlist created.
-        success_importing: Playlist created! Import started...
+        success_importing: Import started.
         failure: Could not create playlist.
       destroy:
         success: Playlist deleted.
         failure: Could not delete playlist.
+        in_use: This playlist has been used in a game or a room, so it can't be deleted.
       import:
-        success: Re-import started...
-        failure: Could not start re-import.
+        success: Importing again.
+        failure: The import did not start.
     # Admin controllers
     admin:
       roles:
@@ -117,11 +97,11 @@ en:
 
       playlists:
         generate_qr_codes:
-          success: QR code generation started.
-          cannot_generate: Cannot generate QR codes for this playlist.
+          success: Making the QR cards now.
+          cannot_generate: This playlist can't have QR cards yet. It needs imported songs first.
         download_cards:
           not_generated: QR codes have not been generated yet.
-          file_not_found: PDF file not found. Please regenerate QR codes.
+          file_not_found: The PDF is missing. Make the QR cards again.
         release_years_actions:
           update:
             success: Release years updated.
@@ -133,13 +113,13 @@ en:
 
       aruco_decks:
         create:
-          success: ArUco deck created successfully.
+          success: ArUco deck created.
         assign_playlist:
-          success: Deck slots updated to use the selected playlist.
+          success: The cards now play songs from this playlist.
           playlist_not_found: Playlist not found.
-          playlist_required: Please select a playlist.
+          playlist_required: Choose a playlist first.
         generate_qr_codes:
-          started: QR card generation started.
-          cannot_generate: Cannot generate QR cards — no slots assigned yet.
+          started: Making the QR cards now.
+          cannot_generate: Choose a playlist first, then make the QR cards.
         download_cards:
           not_generated: QR cards have not been generated yet.

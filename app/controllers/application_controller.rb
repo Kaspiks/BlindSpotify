@@ -4,11 +4,11 @@ class ApplicationController < ActionController::Base
   include Pundit::Authorization
   include PunditExtensions
 
-  allow_browser versions: :modern
+  # What the styles and scripts need, not Rails' :modern, which also refuses Samsung phones and iPhones from 2023. Opera
+  # is left out because its phone versions count differently.
+  allow_browser versions: { chrome: 111, safari: 16.4, firefox: 121, ie: false }, block: :refuse_browser
 
-  # Authentication — restore when Google Stitch preview is done (unset STITCH_PUBLIC_PREVIEW).
-  # before_action :authenticate_user!, unless: :devise_controller?
-  before_action :authenticate_user!, unless: -> { devise_controller? || stitch_public_preview? }
+  before_action :authenticate_user!, unless: :devise_controller?
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
@@ -16,7 +16,7 @@ class ApplicationController < ActionController::Base
 
   def render_action_with_errors(action, object:)
     flash_errors_for(object)
-    render action
+    render action, status: :unprocessable_entity
   end
 
   def sortable_params
@@ -25,28 +25,9 @@ class ApplicationController < ActionController::Base
 
   private
 
-  # Set STITCH_PUBLIC_PREVIEW=true to allow anonymous access site-wide (Pundit skipped; guest user falls back to first User for forms).
-  def stitch_public_preview?
-    ActiveModel::Type::Boolean.new.cast(ENV.fetch("STITCH_PUBLIC_PREVIEW", "false"))
-  end
-
-  def authorize(record, query = nil, **kwargs)
-    return if stitch_public_preview?
-
-    super
-  end
-
-  def policy_scope(scope, policy_scope_class: nil)
-    return scope.all if stitch_public_preview?
-
-    super
-  end
-
-  def current_user
-    return super unless stitch_public_preview?
-
-    warden_user = warden.user(:user)
-    warden_user.presence || User.order(:id).first
+  def refuse_browser
+    logger.warn "[Browser] Refused: #{request.user_agent.to_s.first(300)}"
+    render file: Rails.public_path.join("406-unsupported-browser.html"), layout: false, status: :not_acceptable
   end
 
   def flash_errors_for(object)
@@ -70,6 +51,10 @@ class ApplicationController < ActionController::Base
       default: :"controllers.global.#{action_name}#{key}",
       **kwargs
     )
+  end
+
+  def too_many_tries(path)
+    redirect_to path, alert: t("accounts.too_many_tries"), status: :see_other
   end
 
   def raise_routing_error(_error)

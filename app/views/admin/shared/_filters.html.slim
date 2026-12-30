@@ -1,0 +1,4 @@
+/ Locals: filters [[value, label, count]], current, path (a lambda from a value to its address)
+nav.subscriber-states aria-label=t("admin.shared.show")
+  - filters.each do |value, label, count|
+    = link_to "#{label} (#{count})", path.(value), class: "btn btn-quiet btn-sm", "aria-current": ("true" if value == current)

@@ -1,154 +1,209 @@
 en:
   shared:
+    flash:
+      label: Message
+      close: Close message
     navigation:
       home: Home
-  home:
-    index:
-      app_name: BlindJam
-      tagline: Import playlists, generate QR codes for tracks, and play music blindly without revealing track info.
-      import_playlists_title: Import Playlists
-      import_playlists_desc: Import any Deezer playlist by URL
-      generate_qr_codes_title: Generate QR Codes
-      generate_qr_codes_desc: Create unique QR codes for each track in your playlist
-      blind_listening_title: Blind Listening
-      blind_listening_desc: Play tracks without seeing artist, title, or album art
+      home_label: BlindJam home
+      main_label: Main
+      skip: Skip to content
+      play: Play
+      play_label: Ways to play
+      play_together: Play together
+      play_together_hint: Open a room. Everyone joins from their phone.
+      play_alone: Play on your own
+      play_alone_hint: Pick a playlist and guess through it.
+      playlists: Playlists
+      history: History
+      you: You
+      account_label: Your account
+      profile: Profile
+      admin: Admin
+      admin_label: Admin sections
+      admin_home_label: BlindJam admin overview
+      sections: Sections
+      close: Close
+      back_to_app: Back to the game
+      sign_in: Sign in
+      sign_out: Sign out
+      leave: Leave
   admin:
+    shared:
+      active: Active
+      email_sign_in: Email
+      qr:
+        ready: Ready
+        generating: Generating
+        failed: Failed
+        none: No cards yet
+        generating_title: Making the QR cards
+        progress: "%{done} of %{total} cards made"
+        starting: Starting
+        failed_title: The cards could not be made
+        failed_text: Something went wrong. Try generating them again.
+        ready_title: QR cards are ready
+        ready_text:
+          one: 1 card to print.
+          other: "%{count} cards to print."
     dashboard:
       index:
-        page_title: Admin Dashboard
-        page_description: Manage your BlindJam application
+        page_title: Overview
+        page_description: Everything in BlindJam right now.
+        recent_title: Newest playlists
+        recent_empty: No playlists have been imported yet.
         stats:
-          total_users: Total Users
-          total_playlists: Playlists
-          qr_codes_generated: QR Codes Generated
-          total_tracks: Total Tracks
-          total_games: Games Played
+          total_users: people
+          total_playlists: playlists
+          qr_codes_generated: playlists with QR cards
+          total_tracks: songs
+          total_games: solo games played
 
     users:
       index:
         page_title: Users
+        lead:
+          one: 1 person has an account.
+          other: "%{count} people have an account."
+        no_role: No role
+        admin: Admin
+        edit_user: Edit %{user}
+        delete_user: Delete %{user}
+        confirm_delete: Delete %{user}? Their account is removed for good.
         columns:
-          user: User
+          user: Name
           role: Role
-          provider: Provider
+          provider: Signs in with
           status: Status
           joined: Joined
           actions: Actions
-        empty_state: No users found. Users are created when they sign in.
+        empty_state: Nobody has signed up yet.
       show:
         buttons:
-          back_to_users: Back to Users
+          back_to_users: Users
           edit: Edit
         sections:
-          account_information: Account Information
-          oauth_provider: OAuth Provider Information
+          account_information: Account
+          sign_in: Sign-in
         fields:
-          display_name: Display Name
+          method: Method
+          display_name: Name
           email: Email
           role: Role
           admin: Admin
-          permissions: Permissions (via role)
+          permissions: Permissions from the role
           joined: Joined
           provider: Provider
-          provider_user_id: Provider User ID
+          provider_user_id: User ID at the provider
           subscription: Subscription
           country: Country
-          token_status: Token Status
-          token_expires: Token Expires
+          token_status: Access
+          token_expires: Access ends
         values:
           "yes": "Yes"
           "no": "No"
+          none: Not set
         token_statuses:
           expired: Expired
-          expiring_soon: Expiring Soon
+          expiring_soon: Expires soon
           valid: Valid
       edit:
         buttons:
-          back_to_user: Back to %{user}
-        edit_user_title: Edit User
-        info_note: User accounts are managed via Spotify OAuth. You can only modify the role and admin status here.
-        admin_label: Administrator (grants full access regardless of role)
+          back_to_user: "%{user}"
+        edit_user_title: Edit %{user}
+        role_label: Role
+        no_role: No role
+        submit: Save user
+        info_note: Name and email come from the account itself.
+        admin_label: Admin
 
     roles:
       index:
         page_title: Roles
+        lead: A role is a set of permissions you can give to people.
+        edit_role: Edit %{role}
         columns:
           name: Name
           permissions: Permissions
           users: Users
           actions: Actions
         buttons:
-          new_role: New Role
-        empty_state: No roles found
+          new_role: New role
+        empty_state: No roles yet
+        empty_text: Create one to give a group of people the same permissions.
       show:
         buttons:
-          back_to_roles: Back to Roles
+          back_to_roles: Roles
           edit: Edit
         sections:
-          role_information: Role Information
+          role_information: Role
           permissions: Permissions
         fields:
           name: Name
           description: Description
           users_count: Users with this role
-        empty_permissions: No permissions assigned
+        empty_permissions: This role has no permissions yet.
+        no_description: Not set
       form:
+        permissions: Permissions
         buttons:
-          create_role: Create Role
-          update_role: Update Role
+          create_role: Create role
+          update_role: Save role
       edit:
         buttons:
-          back_to_role: Back to %{role}
-        edit_role_title: Edit %{role} role
+          back_to_role: "%{role}"
+        edit_role_title: Edit %{role}
       new:
         buttons:
-          back_to_roles: Back to Roles
-        new_role_title: New Role
+          back_to_roles: Roles
+        new_role_title: New role
 
     settings:
       index:
         page_title: Settings
-        page_description: Manage application settings
+        page_description: Choices that apply to everyone.
         columns:
           key: Key
           value: Value
           type: Type
           actions: Actions
         values:
-          enabled: Enabled
-          disabled: Disabled
+          enabled: "On"
+          disabled: "Off"
+          empty: Not set
         empty_state:
-          title: No settings defined yet
-          description: Settings can be added via seeds or migrations
+          title: No settings yet
+          description: Settings are added by a developer.
       edit:
         buttons:
-          back_to_settings: Back to Settings
-        edit_setting_title: Edit %{setting} Setting
+          back_to_settings: Settings
+        enabled: "On"
+        submit: Save setting
+        technical: "Stored as %{key} (%{type})."
 
     classification_items:
       index:
         page_title: Classifications
-        page_description: Manage classification types and their values
+        page_description: Lists the app picks from, such as genres.
         empty_state:
-          title: No classifications defined yet
-          description: Classifications can be added via seeds or migrations
+          title: No classifications yet
+          description: Classifications are added by a developer.
 
     classification_values:
       edit:
-        back_to_classification: Back to %{classification}
-        edit_value_title: Edit %{classification} Value
-        active: Active
-        update_label: Update Value
+        back_to_classification: "%{classification}"
+        edit_value_title: "%{classification}: edit value"
+        update_label: Save value
       new:
-        back_to_classification: Back to %{classification}
-        new_value_title: New %{classification} Value
-        active: Active
+        back_to_classification: "%{classification}"
+        new_value_title: "%{classification}: new value"
+        create_label: Create value
 
     classifications:
       show:
         buttons:
-          back_to_classifications: Back to Classifications
-          new_value: New Value
+          back_to_classifications: Classifications
+          new_value: New value
         columns:
           value: Value
           order: Order
@@ -157,7 +212,8 @@ en:
         statuses:
           active: Active
           inactive: Inactive
-        empty_state: No values defined for this classification
+        empty_state: No values yet
+        edit_value: Edit %{value}
 
     playlists:
       index:
@@ -165,149 +221,215 @@ en:
         columns:
           playlist: Playlist
           owner: Owner
-          tracks: Tracks
-          qr_status: QR Status
-          created: Created
+          tracks: Songs
+          qr_status: QR cards
+          created: Added
           actions: Actions
-        statuses:
-          ready_to_generate_qr_codes: " | Ready to generate QR codes"
-          initialising: QR code generation starting
-          generating_qr_codes: Generating...
-          generating_qr_codes_in_progress: Please wait while we generate QR codes for all tracks
-          failed: Failed
-          not_generated: Not generated
-          completed: QR codes generated successfully
-        empty_state: No completed playlists found. Import a playlist first to generate QR codes.
+        empty_title: No playlists yet
+        empty_state: Import one and it shows up here, ready for printed QR cards.
+        import: Import a playlist
+        lead:
+          one: 1 imported playlist. Open it to print QR cards.
+          other: "%{count} imported playlists. Open one to print QR cards."
       show:
-        tracks: Tracks
-        no_tracks: " | No tracks in this playlist."
+        tracks: Songs
+        no_tracks: This playlist has no songs.
+        by: added by %{name}
+        missing: None
+        view_qr: Show code
+        qr_alt: QR code for this song
+        close: Close
         columns:
-          title: Title
+          position: "No."
+          title: Song
           year: Year
-          duration: Duration
-          qr_code: QR code
+          duration: Length
+          qr_code: QR card
         placeholders:
           year: Year
         buttons:
-          back_to_playlists: Back to Playlists
-          generate_qr_codes: Generate QR Codes
-          regenerate_qr_codes: Regenerate QR Codes
-          download_pdf_cards: Download PDF Cards
-          download_qr_code: Download QR Code
+          back_to_playlists: Playlists
+          generate_qr_codes: Make QR cards
+          regenerate_qr_codes: Make QR cards again
+          download_pdf_cards: Download cards (PDF)
+          download_qr_code: Download code
           edit_release_years: Edit release years
           save_release_years: Save release years
         confirms:
-          regenerate: This will regenerate all QR codes. Continue?
-      release_years:
-        edit:
-          page_title: Edit release years
-          tracks: Tracks
-          no_tracks: No tracks in this playlist.
-          columns:
-            title: Title
-            year: Year
-            duration: Duration
-          placeholders:
-            year: Year
-          buttons:
-            back: Back to playlist
-            save: Save release years
+          regenerate: Make all QR cards again? The current ones are replaced.
       release_years_actions:
         edit:
           page_title: Edit release years
           labels:
-            release_years: Release years
-          tracks: Tracks
-          no_tracks: No tracks in this playlist.
+            release_years: Paste corrections
+          hints:
+            release_years: Accepts the JSON list of songs and years you get back when you use "Copy" on the playlist page.
+          tracks: Songs
+          no_tracks: This playlist has no songs.
+          missing: None
+          year_for: Year for %{title}
           columns:
-            title: Title
+            position: "No."
+            title: Song
             year: Year
-            duration: Duration
+            duration: Length
           placeholders:
             year: Year
           buttons:
-            back: Back to playlist
+            back: Playlist
             save: Save release years
 
     aruco_decks:
       index:
-        page_title: ArUco Decks
+        page_title: ArUco decks
+        lead: Printed cards you can point at a different playlist whenever you like.
         columns:
           deck: Deck
-          source_playlist: Source playlist
-          slots: Slots
+          source_playlist: Playlist
+          slots: Cards
+          qr_status: QR cards
           actions: Actions
-        no_source_playlist: —
-        empty_state: No ArUco decks yet. Create a deck to generate reassignable QR cards.
+        no_source_playlist: None yet
+        empty_title: No decks yet
+        empty_state: Make a deck once, print it, and give it a new playlist any time without printing again.
         buttons:
-          new_deck: New Deck
+          new_deck: New deck
       new:
-        title: Create ArUco Deck
+        title: New ArUco deck
+        lead: Print these cards once and change the playlist behind them whenever you like.
         buttons:
-          back_to_decks: Back to ArUco Decks
-          create: Create Deck
+          back_to_decks: ArUco decks
+          create: Create deck
         fields:
           name: Deck name
-          slots_count: Number of slots (cards)
+          slots_count: Number of cards
         placeholders:
-          name: e.g. Party Mix Deck
-          slots_count: e.g. 30
+          name: Party mix
+          slots_count: "30"
         hints:
-          slots_count: How many physical QR cards this deck will have. You can change this later by assigning a playlist.
+          slots_count: This changes by itself when you give the deck a playlist.
       show:
+        lead:
+          one: 1 card
+          other: "%{count} cards"
         buttons:
-          back_to_decks: Back to ArUco Decks
+          back_to_decks: ArUco decks
         assign_playlist:
-          title: Assign playlist to this deck
+          title: Playlist
+          current: Now playing from
           playlist_label: Playlist
           placeholder: Choose a playlist…
-          submit: Assign playlist
-          hint: Replaces all slot assignments with tracks from the selected playlist. Slot count adjusts automatically.
+          submit: Use this playlist
+          hint: Choosing another one gives every card a new song.
         qr_cards:
-          title: QR Card Generation
-          generate: Generate QR Cards
-          regenerate: Regenerate QR Cards
-          download: Download PDF Cards
-          confirm_regenerate: This will regenerate all QR cards. Continue?
-          hint: Generates printable cards with ArUco markers on front and QR codes on back. QR codes point to deck slots, so you can reassign playlists without reprinting.
-        slots_title: Slot assignments
+          generate: Make QR cards
+          regenerate: Make QR cards again
+          download: Download cards (PDF)
+          confirm_regenerate: Make all QR cards again? The current ones are replaced.
+          hint: The QR code belongs to the card, not the song. With only the marker on the front, the deck can get a new playlist without new printing.
+        slots_title: Cards and their songs
         columns:
-          position: "#"
-          track: Track
+          track: Song
           playlist: Playlist
-        no_slots: No slots assigned yet. Assign a playlist to populate the slots.
-  rooms:
-    players_in_session: "Players in session"
-    anonymous_player: "Player"
-    no_players_yet: "No players yet. Share the room code."
-
+        no_slots_title: These cards have no songs yet
+        no_slots: Choose a playlist above and every card gets one.
   games:
+    # The same three games as in rooms (app/javascript/live_room/tv/table.ts), alone.
+    modes:
+      won: Won
+      your_cards: Your cards
+      classic:
+        name: Name it
+        text: Name the title or the artist. Say it out loud, or type it and see if you were right.
+        question: "What's this song?"
+        open: Open the blind
+        slats:
+          fresh: "What's this song?"
+          playing: Say it out loud
+          heard: Sure? Open the blind
+      timeline:
+        name: Timeline
+        text: Put each song in order between the cards you have. In the right place, you keep it.
+        question: Where does this song go?
+        open: Lock it in
+        slats:
+          fresh: Where does it go?
+          playing: Before or after?
+          heard: Sure? Lock it in
+      year:
+        name: Name the year
+        text: Say the year. At most 5 years off, you keep the card.
+        question: What year is this song from?
+        open: Lock it in
+        slats:
+          fresh: What year is it?
+          playing: Name the year
+          heard: Sure? Lock it in
+    mode_picker:
+      legend: Game
+      target: Cards to win
+    new:
+      undated: Too few songs with a year for this game
+    answer_classic:
+      label: Title or artist
+      hint: You can also leave it empty and just say it.
+    answer_timeline:
+      label: Where does this song go?
+      before: "Before %{year}"
+      after: "After %{year}"
+      between: "Between %{from} and %{to}"
+      beside: "Next to %{year}"
+    answer_year:
+      label: The year
+      placeholder: Year
+      decades: Jump to a decade
+      decade: "%{decade}s"
+    verdict:
+      right: "That's right"
+      wrong: Not this time
+      card: The card is yours.
+      spot_on: Exactly right
+      both: You had the title and the artist.
+      title: You had the title.
+      artist: You had the artist.
+      said: "You said %{answer}."
+      belongs: "It goes here: %{place}."
+      years_off:
+        one: 1 year off
+        other: "%{count} years off"
+      no_card: No card this time.
+      too_far: "You said %{year}. No card this time."
     game_card:
       progress:
-        completed: Completed
+        cards_won: Cards won
+        cards:
+          one: "%{won} of %{target} cards, 1 song"
+          other: "%{won} of %{target} cards, %{count} songs"
+        completed: Songs played
+        detail: "%{played} of %{total} heard, %{opened} opened"
     playback_settings:
-      title: Playback (mobile)
-      saved_locally_hint: Saved on this device only (browser or app WebView).
+      title: Where the sound plays
+      saved_locally_hint: Remembered on this device.
       mode_label: How to listen
-      mode_preview: In-app preview (default)
-      mode_preview_hint: Short clips stay inside BlindJam.
-      mode_external: External app (Spotify)
-      mode_external_hint: Opens Spotify; return here when you are ready.
-      provider_label: External provider
-      provider_spotify: Spotify (more later)
+      mode_preview: Here, as a short clip
+      mode_preview_hint: You stay on this page.
+      mode_external: In Spotify, the whole song
+      mode_external_hint: Spotify shows the title, so let someone else press play.
+      provider_label: App to open
+      provider_spotify: Spotify
     track_card:
       playback:
-        listen_round: Start listening
-        open_spotify_only: Open in Spotify only
-        loading_track: Loading track…
-        loading_preview: Loading preview…
-        opening_spotify: Opening Spotify…
-        external_hint: If Spotify opens, start playback, then return here to continue.
-        manual_controls_hint: Or use the player below for manual preview controls.
+        listen_round: Play the song
+        open_spotify_only: Open in Spotify
+        loading_track: Finding the song
+        loading_preview: Loading the clip
+        opening_spotify: Opening Spotify
+        external_hint: Press play there, then come back here.
+        manual_controls_hint: Pause it or jump around the clip.
         dismiss_resume: OK
-        resume_message: "Back from Spotify — %{artist} – %{title}. Continue when you're ready."
-        manual_hint: Use Reveal or Skip when you are ready, or try Open in Spotify only.
-        error_resolve: Could not load this track. Check your connection and try again.
-        error_preview: Preview is not available. Try external playback or skip.
-        error_network: Network error. Try again.
-        error_spotify: Could not open Spotify. Install the app or use a browser search link.
+        resume_message: "Back from Spotify. Open the blind when you have your answer."
+        manual_hint: Open the blind or skip when you are ready.
+        error_resolve: The song did not load. Check your connection and try again.
+        error_preview: There is no clip for this song. Try Spotify, or skip it.
+        error_network: The connection dropped. Try again.
+        error_spotify: Spotify did not open. Install the app, or play the clip here.

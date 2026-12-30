@@ -13,6 +13,7 @@ module Admin
 
     def update
       if @setting.update(setting_params)
+        AccessEvent.record("invite_only_#{Setting.invite_only? ? "on" : "off"}", by: current_user) if @setting.key == "invite_only" && @setting.saved_change_to_value?
         redirect_to admin_settings_path, notice: t_context(".success")
       else
         render :edit, status: :unprocessable_entity

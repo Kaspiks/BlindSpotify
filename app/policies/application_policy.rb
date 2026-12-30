@@ -37,24 +37,13 @@ class ApplicationPolicy
 
   private
 
-  # Check if user has a specific permission
-  # Usage: can?("users.update") or can?(:update)
-  def can?(permission)
-    return false unless user
-
-    # If it's a symbol, derive the permission code from the record class
-    permission_code = if permission.is_a?(Symbol)
-      resource_name = record.is_a?(Class) ? record.name.underscore.pluralize : record.class.name.underscore.pluralize
-      "#{resource_name}.#{permission}"
-    else
-      permission.to_s
-    end
-
-    user.has_permission?(permission_code)
+  # Usage: can?("playlists.play") or can?("users.invite", group: group). The names are in config/access.yml.
+  def can?(permission, group: nil)
+    Access.for(user).can?(permission, group: group)
   end
 
   # Check if user can access admin area
   def admin_access?
-    user&.admin? || can?("dashboard.view")
+    admin?
   end
 end

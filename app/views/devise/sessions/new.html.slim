@@ -1,37 +1,19 @@
-.min-h-screen.flex.items-center.justify-center.px-4
-  .w-full.max-w-md
-    .text-center.mb-8
-      .w-16.h-16.mx-auto.rounded-2xl.flex.items-center.justify-center.mb-4.bg-green-600
-        = icon(:music, width: 32, height: 32, class: "text-white")
-      h1.text-2xl.font-bold.text-white BlindJam
-      p.text-slate-400.mt-2 Sign in to your account
-
-    .rounded-2xl.border.p-6 class="bg-slate-800/50 border-white/10"
-      - if resource.errors.any?
-        .mb-6.p-4.rounded-lg.bg-red-500/20.border.border-red-500/50
-          ul.text-sm.text-red-300.space-y-1
-            - resource.errors.full_messages.each do |message|
-              li = message
-
-      = form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-6", data: { turbo: false } }) do |f|
-        .space-y-4
-          div
-            = f.label :email, class: "block text-sm font-medium text-slate-300 mb-2"
-            = f.email_field :email, autofocus: true, autocomplete: "email", class: "w-full px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent", placeholder: "you@example.com"
-
-          div
-            = f.label :password, class: "block text-sm font-medium text-slate-300 mb-2"
-            = f.password_field :password, autocomplete: "current-password", class: "w-full px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent", placeholder: "••••••••"
-
-          - if devise_mapping.rememberable?
-            div
-              label.flex.items-center.gap-3
-                = f.check_box :remember_me, class: "w-5 h-5 rounded bg-slate-700 border-slate-600 text-green-500 focus:ring-green-500 focus:ring-offset-slate-800"
-                span.text-sm.text-slate-300 Remember me
-
-        .pt-4
-          = f.submit "Sign in", class: "w-full px-4 py-3 rounded-lg font-medium text-white bg-green-600 hover:bg-green-500 transition-colors cursor-pointer"
-
-      .mt-6.text-center.text-sm.text-slate-400
-        | Don't have an account?
-        = link_to "Sign up", new_registration_path(resource_name), class: "text-green-400 hover:text-green-300 ml-1"
+- content_for :title, t("accounts.sign_in.page_title")
+= render layout: "devise/door", locals: { door: "in", title: t("accounts.sign_in.title"), other: t("accounts.sign_in.other"), other_link: t("accounts.sign_in.other_link"), other_path: new_registration_path(resource_name) } do
+  = form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "form", data: { turbo: false } }) do |f|
+    .field
+      = f.label :email, t("accounts.email"), class: "field-label"
+      = f.email_field :email, autofocus: true, required: true, autocomplete: "email", class: "field-input", "aria-invalid": (true if request.post?)
+    .field
+      = f.label :password, t("accounts.password"), class: "field-label"
+      = f.password_field :password, required: true, autocomplete: "current-password", class: "field-input", "aria-invalid": (true if request.post?)
+      p
+        = link_to t("accounts.sign_in.forgot"), new_user_password_path, class: "link link-tap"
+    - if devise_mapping.rememberable?
+      = f.label :remember_me, class: "check" do
+        = f.check_box :remember_me
+        span = t("accounts.sign_in.remember")
+    = f.button t("accounts.sign_in.submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg btn-block"
+  p
+    = "#{t("accounts.sign_in.no_email")} "
+    = link_to t("accounts.sign_in.no_email_link"), new_user_confirmation_path, class: "link"

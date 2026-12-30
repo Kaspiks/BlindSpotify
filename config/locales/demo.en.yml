@@ -1,0 +1,121 @@
+# The tester demos: the pages testers see and the pages where they are set up.
+en:
+  demos:
+    index:
+      title: Tester demo
+      heading: Which song first?
+      text: Every one comes with all its parts. You find out which song it is when you name it.
+      song: Song %{number}
+    show:
+      title: Tester demo
+    closed:
+      closed:
+        title: This demo is for testers
+        text: Your account isn't in a group that can open it. Ask the person who sent you the link to add you, and check that you signed in with the right address.
+      "off":
+        title: The demo is taking a break
+        text: There is no song to try right now. The link stays the same, so come back later.
+  admin:
+    demos:
+      song_deleted: a deleted song
+      index:
+        lead: Songs that testers can take apart, with every part and trick. Nothing else opens up for them.
+        copy: Copy the link
+        new: Add a demo
+        empty_title: No demos yet
+        empty_text: Choose one of your songs that is split into parts, and the groups that can play it.
+        columns:
+          song: Song
+          state: State
+          added: Added
+          actions: Actions
+        states:
+          "on": "On"
+          "off": "Off"
+          gone: Song missing
+        try: Try %{song} yourself
+        switch_on: Switch on
+        switch_off: Switch off
+        switch_on_song: Switch on the demo of %{song}
+        switch_off_song: Switch off the demo of %{song}
+        edit: Change the demo of %{song}
+        delete: Delete the demo of %{song}
+        confirm_delete: Delete the demo of %{song}? The song itself stays in your playlist.
+        confirm_delete_gone: Delete this demo? Its song is already gone.
+        groups: Groups that can open the demos
+        groups_hint: This counts for all demos. Take a group's tick away and its members can't open them from the next click on.
+        save_groups: Save the groups
+      form:
+        back: Tester demos
+        song: Song
+        pick_song: Choose a song
+        search_song: Search your songs
+        song_hint: Songs from your own playlists that are split into parts. Testers hear the whole song.
+        no_songs: None of your songs are split into parts yet. Import a Spotify playlist and split it, then come back.
+        parts: "Testers can switch these parts on and off: %{parts}."
+        note: A few words from you
+        note_hint: Shown above the song. Don't give the title away.
+        enabled: The demo is on
+        enabled_hint: While it is off only admins can open it.
+        save: Save
+  controllers:
+    admin:
+      demos:
+        create:
+          success: "Added the demo of %{song}."
+        update:
+          success: "Saved the demo of %{song}."
+        switch:
+          "on": "The demo of %{song} is on."
+          "off": "The demo of %{song} is off."
+        destroy:
+          success: "Deleted the demo of %{song}."
+        groups:
+          success: Saved who can open the demos.
+  presenters:
+    admin:
+      navigation:
+        items:
+          demos: Tester demos
+      demos:
+        index:
+          page_title: Tester demos
+          status:
+            none: No demo is on, so testers see that there is nothing to play right now.
+            playing:
+              one: One demo is on.
+              other: "%{count} demos are on."
+            testers:
+              zero: Nobody is in the groups you chose yet.
+              one: One tester can play.
+              other: "%{count} testers can play."
+        form:
+          new_title: Add a demo
+          edit_title: Change the demo
+          parts:
+            kick: kick
+            snare: snare
+            hats: hats
+            drums: drum kit
+            bass: bass
+            guitar: guitar
+            piano: piano
+            other: other
+            melody: keys
+            vocals: vocals
+            backing_vocals: backing vocals
+  activerecord:
+    attributes:
+      song_demo:
+        track: Song
+        track_id: Song
+        note: The words from you
+    errors:
+      models:
+        song_demo:
+          attributes:
+            track:
+              missing: has to be chosen first
+              not_split: isn't split into enough parts for the demo
+            track_id:
+              taken: already has a demo

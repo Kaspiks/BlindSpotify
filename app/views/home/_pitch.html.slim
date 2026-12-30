@@ -1,0 +1,50 @@
+section.home-section
+  .page.home-room
+    .home-room-text
+      h2.title-lg = t("home.index.room_view.title")
+      p.body = t("home.index.room_view.text")
+    / A TV and three phones, with the game's own stage on the TV.
+    .home-room-drawing aria-hidden="true" data-controller="jammer-picture"
+      .drawn-tv
+        = image_tag "stage/ajar-d.webp", alt: "", loading: "lazy", decoding: "async"
+        span.hud-chip.hud-white.drawn-tv-clock 0:24
+        = peeker("title-guitar", mood: "guessing", class: "drawn-tv-player")
+        = peeker("title-bass", mood: "listening", class: "drawn-tv-mate")
+      .drawn-phones
+        - [["bass", "vocals", "guessing", :turn], ["drums", "melody", "stealing", :steal], ["dark", "drums", "listening", :wait]].each do |colour, seed, mood, words|
+          .drawn-phone class="hud-#{colour}"
+            = peeker("title-#{seed}", mood: mood, class: "drawn-phone-face")
+            strong = t("home.index.room_view.#{words}")
+
+section.home-section
+  .page.home-cards
+    .home-cards-text
+      h2.title-lg = t("home.index.cards.title")
+      div
+        p.body = t("home.index.cards.text")
+        p.small.text-fg-soft = t("home.index.cards.note")
+    ul.home-hand
+      - t("home.index.cards.list").each_with_index do |card, index|
+        li.home-card class="on-#{card[:part]}" style="--i:#{index}"
+          strong.title-sm = card[:name]
+          span.home-card-art aria-hidden="true" class="home-card-art-#{index}"
+            - 5.times do |slat|
+              i style="--tone:var(--color-#{DesignHelper::SLATS[slat]})"
+          span.small = card[:text]
+
+section.home-section
+  .page.home-host
+    div
+      h2.title-lg = t("home.index.host.title")
+      p.body = t(Setting.invite_only? ? "home.index.host.text_invited" : "home.index.host.text")
+    .home-host-actions
+      - unless Setting.invite_only?
+        = link_to t("home.index.host.sign_up"), new_user_registration_path, class: "btn btn-primary btn-lg"
+      = link_to t("home.index.host.sign_in"), new_user_session_path, class: "btn btn-lg #{Setting.invite_only? ? "btn-primary" : "btn-quiet"}"
+
+section.home-section
+  .page.home-host.home-news
+    div
+      h2.title-md = t("newsletters.home.title")
+      p.body = t("newsletters.home.text")
+    = render "shared/newsletter_form", source: "home"

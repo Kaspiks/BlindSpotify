@@ -1,7 +1,7 @@
 import type { GameState, RoomState, CardPayload, Guess, GuessMatchDetail, Round, RoomSessionStatus } from "../../domain/types"
 import { genId } from "./initialState"
 import { applyScoresToPlayers, buildRoundResult } from "./scoring"
-import { checkGuess } from "./matching"
+import { checkGuess, isTitle } from "./matching"
 import {
   assertActivePlayer,
   assertNotActivePlayer,
@@ -49,7 +49,7 @@ export function evaluateGuess(card: CardPayload, text: string, yearGuess?: strin
   if (!t) return null
   const title = card.title?.trim() ?? ""
   const artist = card.artist?.trim() ?? ""
-  const titleMatched = !!(title && checkGuess(t, title))
+  const titleMatched = !!(title && isTitle(t, title, true))
   const artistMatched = !!(artist && checkGuess(t, artist))
   if (!titleMatched && !artistMatched) return null
   const yearMatched = yearGuessMatchesCard(card.year, yearGuess)
@@ -164,7 +164,7 @@ export function beginPlayback(room: RoomState, game: GameState, now: number): Tr
   const { round } = ar
   const ph = assertPhase(round, ["scanned"])
   if (!ph.ok) return ph
-  const deadline = now + room.settings.guessTimeLimitSec * 1000
+  const deadline = now + (round.card?.listenSeconds ?? room.settings.guessTimeLimitSec) * 1000
   const nextRound: Round = {
     ...round,
     phase: "main_guess_open"

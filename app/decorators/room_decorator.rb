@@ -11,7 +11,7 @@ class RoomDecorator < ApplicationDecorator
 
   def host_display_name
     return t_context(".anonymous_host") if object.host.blank?
-    object.host.name.presence || object.host.email.presence || t_context(".anonymous_host")
+    object.host.nickname || t_context(".anonymous_host")
   end
 
   def current_track_display

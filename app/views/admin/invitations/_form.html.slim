@@ -1,0 +1,24 @@
+/ Locals: group (nil for a link that only lets somebody sign up), invitation, roles
+= form_with model: invitation, url: group ? admin_group_invitations_path(group) : admin_invitations_path, class: "admin-form" do |f|
+  = render "admin/shared/errors", record: invitation
+  .field
+    = f.label :name, t("admin.invitations.form.name"), class: "field-label"
+    = f.text_field :name, class: "field-input", maxlength: 80, autocomplete: "off", "aria-describedby": "link-name-hint"
+    p#link-name-hint.field-hint = t("admin.invitations.form.name_hint")
+  .field-pair
+    .field
+      = f.label :max_uses, t("admin.invitations.form.max_uses"), class: "field-label"
+      = f.number_field :max_uses, class: "field-input", min: 1, inputmode: "numeric", placeholder: t("admin.invitations.form.no_limit")
+    .field
+      = f.label :expires_on, t("admin.invitations.form.expires_on"), class: "field-label"
+      = f.date_field :expires_on, value: (invitation.expires_at || 14.days.from_now).to_date.iso8601, min: Date.current.iso8601, class: "field-input"
+  .field
+    = f.label :emails, t("admin.invitations.form.emails"), class: "field-label"
+    = f.text_area :emails, value: invitation.emails.join("\n"), rows: 2, class: "field-input", spellcheck: false, autocapitalize: "off", "aria-describedby": "link-emails-hint"
+    p#link-emails-hint.field-hint = t("admin.invitations.form.emails_hint")
+  - if roles.any?
+    .field
+      = f.label :role_id, t("admin.invitations.form.role"), class: "field-label"
+      = f.select :role_id, roles.map { |role| [role.name.upcase_first, role.id] }, { include_blank: group.joining_role ? t("admin.invitations.form.usual_role", role: group.joining_role.name) : t("admin.groups.no_role") }, class: "field-input"
+  div
+    = f.button t("admin.invitations.form.submit"), type: :submit, name: nil, class: "btn btn-primary"

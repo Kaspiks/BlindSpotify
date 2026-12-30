@@ -21,6 +21,10 @@ x-app: &app
     DATABASE_USERNAME: ${DATABASE_USERNAME:-beatdrop}
     DATABASE_PASSWORD: ${DATABASE_PASSWORD:-beatdrop_dev}
     REDIS_SESSION_STORE_URL: redis://redis:6371/0
+    # The audphyo relay: Spotify import and stems. Set both in .env to turn them on.
+    AUDPHYO_LIBRARY: /audphyo-library
+    SONG_SERVER_URL: ${SONG_SERVER_URL:-}
+    SONG_SERVER_TOKEN: ${SONG_SERVER_TOKEN:-}
   volumes:
     - .:/app:cached
     - bundle_cache:/usr/local/bundle
@@ -86,6 +90,12 @@ services:
     volumes:
       - .:/app
       - rails_storage:/app/storage
+      - type: bind
+        source: ${AUDPHYO_LIBRARY:-./storage}
+        target: /audphyo-library
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       db:
         condition: service_healthy

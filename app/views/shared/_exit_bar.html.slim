@@ -1,0 +1,10 @@
+/ The only frame on a screen where a song is playing: the logo and one way out.
+header.exitbar
+  = link_to root_path, class: "exitbar-brand", "aria-label": t("shared.navigation.home_label")
+    = brand_mark(class: "h-9 w-9")
+  - if content_for?(:exit)
+    = yield :exit
+  - else
+    = link_to root_path, class: "exitbar-out"
+      = t("shared.navigation.leave")
+      = icon(:x, width: 22, height: 22, "aria-hidden": true)

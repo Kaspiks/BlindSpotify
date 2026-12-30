@@ -70,12 +70,15 @@ module Rooms
     end
 
     def track_card_info(track)
+      urls = Rails.application.routes.url_helpers
+      seconds = room.listening_time(track)
       {
         "track_id" => track.id,
         "title" => (room.revealed? ? track.title : nil),
         "artist_name" => (room.revealed? ? track.artist_name : nil),
         "release_year" => (room.revealed? ? track.release_year : nil),
-        "preview_url" => Rails.application.routes.url_helpers.track_preview_stream_path(track.token),
+        "preview_url" => seconds ? urls.room_audio_path(room, track.token) : urls.track_preview_stream_path(track.token),
+        "listen_seconds" => seconds,
         "album_cover_url" => (room.revealed? ? track.album_cover_url : nil)
       }.compact
     end

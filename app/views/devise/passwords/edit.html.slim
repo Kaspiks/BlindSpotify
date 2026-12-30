@@ -1,0 +1,21 @@
+/ Choosing a new password from the link in the email. With a dead link the form is no use, so only the way to a new link is left.
+- content_for :title, t("accounts.new_password.page_title")
+- foot = { other: t("accounts.new_password.other"), other_link: t("accounts.new_password.other_link"), other_path: new_user_session_path }
+- if resource.errors[:reset_password_token].any?
+  = render layout: "devise/door", locals: { door: "in", title: t("accounts.new_password.expired.title"), text: t("accounts.new_password.expired.text"), **foot } do
+    = link_to t("accounts.new_password.expired.action"), new_user_password_path, class: "btn btn-primary btn-lg btn-block"
+- else
+  - invalid = ->(attribute) { resource.errors[attribute].any? }
+  = render layout: "devise/door", locals: { door: "in", title: t("accounts.new_password.title"), **foot } do
+    = form_for(resource, as: resource_name, url: user_password_path, html: { method: :put, class: "form", data: { turbo: false } }) do |f|
+      = f.hidden_field :reset_password_token
+      .field
+        = f.label :password, t("accounts.new_password.password"), class: "field-label"
+        = f.password_field :password, autofocus: true, required: true, autocomplete: "new-password", minlength: resource.class.password_length.min, class: "field-input", "aria-invalid": (true if invalid[:password]), "aria-describedby": "password-hint#{" password-error" if invalid[:password]}"
+        = field_error resource, :password, id: "password-error"
+        p#password-hint.field-hint = t("accounts.sign_up.password_hint", count: resource.class.password_length.min)
+      .field
+        = f.label :password_confirmation, t("accounts.new_password.password_confirmation"), class: "field-label"
+        = f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "field-input", "aria-invalid": (true if invalid[:password_confirmation]), "aria-describedby": ("password_confirmation-error" if invalid[:password_confirmation])
+        = field_error resource, :password_confirmation, id: "password_confirmation-error"
+      = f.button t("accounts.new_password.submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg btn-block"

@@ -2,7 +2,7 @@
 
 module Admin
   class ArucoDecksController < BaseController
-    before_action :set_aruco_deck, only: %i[show assign_playlist generate_qr_codes download_cards qr_status]
+    before_action :set_aruco_deck, only: %i[show update assign_playlist generate_qr_codes download_cards qr_status]
 
     def index
       @presenter = build_index_presenter
@@ -24,6 +24,12 @@ module Admin
       else
         render :new, status: :unprocessable_entity
       end
+    end
+
+    def update
+      @aruco_deck.update!(params.require(:aruco_deck).permit(:shared))
+      AccessEvent.record(@aruco_deck.shared? ? "opened_to_all" : "closed_to_all", by: current_user, item: @aruco_deck.name) if @aruco_deck.saved_change_to_shared?
+      redirect_to admin_aruco_deck_path(@aruco_deck), notice: t_context(".success"), status: :see_other
     end
 
     def assign_playlist
@@ -78,7 +84,7 @@ module Admin
     end
 
     def aruco_deck_params
-      params.require(:aruco_deck).permit(:name, :slots_count)
+      params.require(:aruco_deck).permit(:name, :slots_count, :shared)
     end
 
     def build_index_presenter

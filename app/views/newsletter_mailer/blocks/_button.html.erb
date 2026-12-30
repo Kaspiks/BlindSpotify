@@ -1,0 +1,11 @@
+<% editing = local_assigns.fetch(:editing, false) %>
+<% button = email_button(block["label"], block["url"], tone: block["tone"]) %>
+<tr data-block-id="<%= block["id"] %>">
+  <td class="em-pad" align="<%= email_align(block["align"]) %>" style="padding:14px 28px 16px">
+    <% if button %>
+      <%= button %>
+    <% elsif editing %>
+      <%= email_placeholder(:empty_button) %>
+    <% end %>
+  </td>
+</tr>

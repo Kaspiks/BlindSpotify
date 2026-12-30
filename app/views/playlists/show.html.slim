@@ -1,55 +1,43 @@
 - content_for :title, @presenter.page_title
-
-= turbo_stream_from "playlist_#{@presenter.playlist.id}"
-
-.max-w-4xl.mx-auto.px-4.py-8
-  / Back link
-  .mb-6
-    = link_to playlists_path, class: "flex items-center gap-2 text-slate-400 hover:text-white transition-colors" do
-      = icon("arrow-left", class: "w-5 h-5")
-      span= @presenter.back_label
-
-  / Playlist header
-  .flex.gap-6.mb-8
-    / Playlist image
-    .w-48.h-48.flex-shrink-0.rounded-xl.overflow-hidden.bg-slate-700
-      - if @presenter.image_url.present?
-        img src=@presenter.image_url alt=@presenter.page_title class="w-full h-full object-cover" onerror="this.remove()"
-      - else
-        .w-full.h-full.flex.items-center.justify-center
-          = icon("playlist", class: "w-16 h-16 text-slate-500")
-
-    .flex-1
-      / Genre badge
-      - if @presenter.genre.present?
-        span.inline-block.px-3.py-1.bg-purple-600.text-white.text-sm.font-medium.rounded-full.mb-3= @presenter.genre.value
-
-      h1.text-3xl.font-bold.text-white.mb-2= @presenter.page_title
-
-      .flex.items-center.gap-4.text-slate-400.mb-4
-        .flex.items-center.gap-2
-          = icon("music", class: "w-5 h-5")
-          span= "#{@presenter.sorted_tracks.size} tracks"
-
+- playlist = @presenter.playlist
+- tracks = @presenter.sorted_tracks.to_a
+= turbo_stream_from "playlist_#{playlist.id}"
+.page
+  header.record
+    = cover(@presenter.image_url, seed: playlist.id, class: "record-cover")
+    .record-text
+      = link_to playlists_path, class: "link small link-tap" do
+        = @presenter.back_label
+      h1.title-xl class=("is-long" if @presenter.page_title.length > 28) = @presenter.page_title
+      p.record-facts
+        = [t("presenters.playlists.index.tracks_count", count: tracks.size), @presenter.genre&.value].compact.join(", ")
+      - if playlist.completed? && tracks.any? && policy(playlist).play?
+        = render "playlists/play", playlist: playlist
+      .record-more
+        - if playlist.spotify?
+          = link_to playlist.spotify_url, target: "_blank", rel: "noopener", class: "btn btn-sm btn-quiet" do
+            = icon("external-link", "aria-hidden": true)
+            = t("song_server.view_on_spotify")
         - if @presenter.deezer_url.present?
-          = link_to @presenter.deezer_url, target: "_blank", class: "flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors" do
-            = icon("external-link", class: "w-5 h-5")
-            span= @presenter.view_on_deezer_label
-
-      / Actions
-      .flex.items-center.gap-3
-        - if policy(@presenter.playlist).import?
-          = button_to import_playlist_path(@presenter.playlist), method: :post, class: "inline-flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded-lg transition-colors" do
-            = icon("refresh", class: "w-5 h-5")
-            span= @presenter.reimport_label
-        = button_to playlist_path(@presenter.playlist), method: :delete, class: "inline-flex items-center gap-2 px-4 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 font-medium rounded-lg transition-colors", data: { turbo_confirm: @presenter.delete_confirmation } do
-          = icon("trash", class: "w-5 h-5")
-          span= @presenter.delete_label
-
-  / Import progress
-  div id="playlist_#{@presenter.playlist.id}_progress"
-    = render "playlists/progress", playlist: @presenter.playlist, presenter: @presenter
-
-  / Tracks list (sorted: preview_url first, then position)
-  div id="playlist_#{@presenter.playlist.id}_tracks"
-    = render "playlists/tracks_list", playlist: @presenter.playlist, tracks: @presenter.sorted_tracks
+          = link_to @presenter.deezer_url, target: "_blank", rel: "noopener", class: "btn btn-sm btn-quiet" do
+            = icon("external-link", "aria-hidden": true)
+            = @presenter.view_on_deezer_label
+        - if policy(playlist).import? && !playlist.failed? && !playlist.full_song_import?
+          = button_to import_playlist_path(playlist), method: :post, class: "btn btn-sm btn-quiet", form_class: "contents" do
+            = icon("refresh", "aria-hidden": true)
+            = @presenter.reimport_label
+        - if playlist.qr_cards_pdf.attached? && policy(playlist).cards?
+          = link_to cards_playlist_path(playlist), class: "btn btn-sm btn-quiet", data: { turbo: false }, download: true do
+            = icon("download", "aria-hidden": true)
+            = t("access.download_cards")
+        - if policy(playlist).destroy?
+          = button_to playlist_path(playlist), method: :delete, class: "btn btn-sm btn-danger", form: { class: "contents", data: { turbo_confirm: @presenter.delete_confirmation } } do
+            = icon("trash", "aria-hidden": true)
+            = @presenter.delete_label
+  div id="playlist_#{playlist.id}_progress"
+    = render "playlists/progress", playlist: playlist, presenter: @presenter
+  - if playlist.song_server? && playlist.completed?
+    = render "playlists/stems", playlist: playlist
+  / Songs with sound come first, then the playlist's own order.
+  div id="playlist_#{playlist.id}_tracks"
+    = render "playlists/tracks_list", playlist: playlist, tracks: tracks

@@ -1,0 +1,51 @@
+/ Locals: invitations, with_group (optional)
+table.table.table-stack.is-tight.invitation-list
+  thead
+    tr
+      th scope="col" = t("admin.invitations.columns.name")
+      th scope="col" = t("admin.invitations.columns.state")
+      th scope="col" = t("admin.invitations.columns.used")
+      th scope="col" = t("admin.invitations.columns.ends")
+      th scope="col"
+        span.sr-only = t("admin.invitations.columns.actions")
+  tbody
+    - invitations.each do |invitation|
+      - state = invitation.state
+      - name = invitation.name || t("admin.invitations.unnamed")
+      tr
+        td.is-main
+          span.min-w-0
+            strong.cell-title = name
+            span.small
+              - if local_assigns[:with_group]
+                - if invitation.group
+                  = link_to invitation.group.name, admin_group_path(invitation.group), class: "link"
+                - else
+                  = t("admin.invitations.general")
+                = ", "
+              = t("admin.invitations.made_by", name: invitation.created_by&.display_name || t("admin.invitations.gone"), date: invitation.created_at.strftime("%-d %b %Y"))
+            - if invitation.role
+              span.small = t("admin.invitations.gives_role", role: invitation.role.name)
+            - if invitation.emails.any?
+              span.small = t("admin.invitations.only_for", list: invitation.emails.first(3).to_sentence, count: invitation.emails.size)
+        td data-label=t("admin.invitations.columns.state")
+          span.tag class=("tag-good" unless state) = t("admin.invitations.states.#{state || "usable"}")
+        td.is-named data-label=t("admin.invitations.columns.used")
+          = invitation.max_uses ? t("admin.invitations.used_of", count: invitation.uses_count, most: invitation.max_uses) : t("access.uses", count: invitation.uses_count)
+          - if invitation.people.any?
+            details.joined
+              summary = t("admin.invitations.who")
+              ul
+                - invitation.people.each do |person|
+                  li = link_to person.display_name, admin_user_path(person), class: "link"
+        td.is-named data-label=t("admin.invitations.columns.ends") = invitation.expires_at ? invitation.expires_at.strftime("%-d %b %Y") : t("admin.invitations.never")
+        td.is-actions
+          .row-actions
+            - unless state
+              = copy_link_button invitation_url(invitation.token), t("admin.invitations.copy"), "aria-label": t("admin.invitations.copy_name", name: name)
+            - unless %i[expired used_up closed].include?(state)
+              = button_to renew_admin_invitation_path(invitation), class: "btn btn-quiet btn-icon btn-sm", title: t("admin.invitations.renew"), "aria-label": t("admin.invitations.renew_name", name: name), form: { data: { turbo_confirm: t("admin.invitations.confirm_renew") } } do
+                = icon(:refresh, "aria-hidden": true)
+            - unless state
+              = button_to revoke_admin_invitation_path(invitation), class: "btn btn-quiet is-danger btn-icon btn-sm", title: t("admin.invitations.stop"), "aria-label": t("admin.invitations.stop_name", name: name), form: { data: { turbo_confirm: t("admin.invitations.confirm_stop") } } do
+                = icon(:x, "aria-hidden": true)

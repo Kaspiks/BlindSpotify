@@ -1,0 +1,10 @@
+/ A picture of the game's own 3D stage behind the top of a page (app/assets/images/stage).
+/ Locals: still ("home", "podium"), lit (a brighter frame to fade to), live (the real stage may take over).
+- live = local_assigns[:live]
+.hall-scene aria-hidden="true" data-controller=("menu-stage" if live) data-menu-stage-cast-value=(live.to_json if live)
+  picture
+    source media="(min-width: 64rem)" srcset=asset_path("stage/#{still}-d.webp")
+    img.hall-scene-still src=asset_path("stage/#{still}-m.webp") alt="" fetchpriority="high" decoding="async"
+  - if local_assigns[:lit]
+    img.hall-scene-still.hall-scene-lit src=asset_path("stage/#{still}-lit-d.webp") alt="" loading="lazy" decoding="async"
+  i.hall-scene-sweep

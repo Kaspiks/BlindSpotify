@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
 class Permission < ApplicationRecord
+  include ChangesAccess
+
   has_and_belongs_to_many :roles
+  has_and_belongs_to_many :tiers
+  has_many :access_rules, dependent: :destroy
 
   validates :code, presence: true, uniqueness: true
   validates :description, presence: true
@@ -15,11 +19,9 @@ class Permission < ApplicationRecord
     code
   end
 
-  # Human-readable label from decorators.permission I18n structure
-  # Falls back to description if no decorator key is defined
+  # The name shown to people, from config/access.yml.
   def label
-    i18n_key = "decorators.permission.#{code.tr('/', '.')}"
-    I18n.t(i18n_key, default: description)
+    Access::Registry.permission(code)&.name || description
   end
 end
 

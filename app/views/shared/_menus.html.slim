@@ -1,0 +1,46 @@
+/ Opened from the top bar on large screens and from the tab bar on phones.
+/ Native popovers: Escape, a click outside and focus return come from the browser.
+#play-menu.menu.menu-play popover="auto" role="group" aria-label=t("shared.navigation.play_label")
+  - may = policy(Room)
+  - unless may.create? || policy(Game).create?
+    p.body = t("access.nothing_to_play")
+  - if may.create?
+    = link_to new_room_path, class: "menu-choice on-bass", data: { press: true }
+      = icon(:users, width: 28, height: 28, "aria-hidden": true)
+      span.menu-choice-text
+        strong = t("shared.navigation.play_together")
+        span = t("shared.navigation.play_together_hint")
+  - if policy(Game).create?
+    = link_to new_game_path, class: "menu-choice on-melody", data: { press: true }
+      = icon(:user, width: 28, height: 28, "aria-hidden": true)
+      span.menu-choice-text
+        strong = t("shared.navigation.play_alone")
+        span = t("shared.navigation.play_alone_hint")
+
+#account-menu.menu.menu-account popover="auto" role="group" aria-label=t("shared.navigation.account_label")
+  .menu-who
+    = render "shared/avatar", user: current_user
+    .min-w-0
+      p.menu-who-name = short_name(current_user)
+      p.menu-who-mail = current_user.email
+  = link_to profile_path, class: "menu-item"
+    = icon(:user, width: 22, height: 22, "aria-hidden": true)
+    = t("shared.navigation.profile")
+  - if groups_to_see?
+    = link_to groups_path, class: "menu-item"
+      = icon(:users, width: 22, height: 22, "aria-hidden": true)
+      = t("shared.navigation.groups")
+  - if Access.for(current_user).can?("users.invite_new")
+    = link_to invites_path, class: "menu-item"
+      = icon(:link, width: 22, height: 22, "aria-hidden": true)
+      = t("shared.navigation.invites")
+  = link_to how_to_play_path, class: "menu-item"
+    = icon("player-play", width: 22, height: 22, "aria-hidden": true)
+    = t("home.film.short")
+  - if current_user.admin?
+    = link_to admin_root_path, class: "menu-item"
+      = icon(:settings, width: 22, height: 22, "aria-hidden": true)
+      = t("shared.navigation.admin")
+  = link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "menu-item"
+    = icon(:logout, width: 22, height: 22, "aria-hidden": true)
+    = t("shared.navigation.sign_out")

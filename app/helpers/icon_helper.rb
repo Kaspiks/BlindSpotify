@@ -18,6 +18,9 @@ module IconHelper
     custom_classes = options.delete(:class)
     svg_classes += custom_classes.to_s.split if custom_classes.present?
 
+    # The words next to an icon say what it means. Pass aria: { label: "…" } for one that stands alone.
+    options[:aria] ||= { hidden: true } unless options.key?(:role)
+
     use_tag = tag.use(nil, href: "##{icon_name}")
 
     tag.svg(

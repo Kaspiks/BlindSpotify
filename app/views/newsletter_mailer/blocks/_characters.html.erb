@@ -1,0 +1,4 @@
+<%# Decoration, so the picture has an empty alt. %>
+<tr data-block-id="<%= block["id"] %>">
+  <td style="padding:0"><%= email_image(email_characters_url(block["seed"]), width: EmailHelper::CARD_WIDTH) %></td>
+</tr>

@@ -1,0 +1,30 @@
+/ Making printed cards. Locals: record (playlist or deck), path, songs, intro.
+- fronts = record.is_a?(Playlist) ? Playlist::CARD_FRONTS : []
+section.admin-section
+  h2.title-sm = t("admin.shared.cards.title")
+  p.body = intro
+  = form_with url: path, class: "admin-form", data: { turbo_confirm: (t("admin.shared.cards.confirm_again") if record.qr_completed?) } do |f|
+    - if fronts.any?
+      fieldset
+        legend.field-label = t("admin.shared.cards.front")
+        .front-choices
+          - fronts.each do |front|
+            label.front-choice
+              = f.radio_button :card_front, front, checked: record.card_front == front, class: "sr-only"
+              span.front-choice-paper aria-hidden="true" class="is-#{front.dasherize}"
+                - if front == "marker"
+                  = inline_marker
+                - else
+                  i
+                  b
+                  i
+              span.front-choice-text
+                strong = t("admin.shared.cards.fronts.#{front}.name")
+                span.field-hint = t("admin.shared.cards.fronts.#{front}.text")
+    - if songs > QrCards::CardFront.markers_available
+      p.field-hint = t("admin.shared.cards.few_markers", count: QrCards::CardFront.markers_available)
+    .admin-actions
+      = f.button type: :submit, name: nil, class: ["btn", ("btn-primary" unless record.qr_completed?)] do
+        = icon(:qrcode, width: 20, height: 20, "aria-hidden": true)
+        = record.qr_completed? ? t("admin.shared.cards.make_again") : t("admin.shared.cards.make")
+      = yield

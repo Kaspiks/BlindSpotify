@@ -1,0 +1,194 @@
+/* The game HUD: what stands in front of the stage. Panels lean, their content does not.
+   Sizes are in em, so a font size (or the TV's rem) scales the outline, edge and bevel together.
+   --hud-face sets the colour; text on it must keep a contrast of 4.5. */
+@layer components {
+  .hud-panel,
+  .hud-chip,
+  .hud-meter {
+    --hud-skew: -7deg;
+    --hud-outline: 0.2em;
+    --hud-drop: 0.3em;
+    position: relative;
+    isolation: isolate;
+  }
+  .hud-panel {
+    --hud-face: var(--raised);
+    padding: 1em 1.6em;
+    color: var(--fg);
+  }
+  .hud-panel::before,
+  .hud-chip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: skewX(var(--hud-skew));
+    border: var(--hud-outline) solid var(--hud-line, var(--color-ink));
+    border-radius: 0.35em;
+    background: var(--hud-face);
+    box-shadow:
+      inset 0 0.16em 0 rgb(255 255 255 / 0.38),
+      inset 0 -0.3em 0 rgb(14 34 38 / 0.2),
+      var(--hud-drop) var(--hud-drop) 0 var(--color-ink);
+  }
+  .hud-chip {
+    --hud-face: var(--raised);
+    --hud-outline: 0.16em;
+    --hud-drop: 0.16em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.3em 0.95em 0.36em;
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-stretch: 110%;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .hud-chip > .icon {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  /* Colour of a panel, chip or meter. Text on every slat colour is ink. */
+  .hud-drums {
+    --hud-face: var(--color-drums);
+  }
+  .hud-vocals {
+    --hud-face: var(--color-vocals);
+  }
+  .hud-bass {
+    --hud-face: var(--color-bass);
+  }
+  .hud-melody {
+    --hud-face: var(--color-melody);
+  }
+  .hud-guitar {
+    --hud-face: var(--color-guitar);
+  }
+  .hud-white {
+    --hud-face: #fff;
+  }
+  .hud-dark {
+    --hud-face: var(--color-ink-raised);
+  }
+  /* On a plain night ground an ink outline would vanish, so dark panels get a light one. */
+  .night :is(.hud-panel, .hud-chip) {
+    --hud-line: var(--edge);
+  }
+  .night :is(.hud-drums, .hud-vocals, .hud-bass, .hud-melody, .hud-guitar, .hud-white) {
+    --hud-line: var(--color-ink);
+  }
+  .night .hud-meter {
+    border-color: var(--edge);
+  }
+  :is(.hud-drums, .hud-vocals, .hud-bass, .hud-melody, .hud-guitar, .hud-white):is(.hud-panel, .hud-chip) {
+    color: var(--color-ink);
+    --fg: var(--color-ink);
+    --fg-soft: #20393d;
+  }
+  .hud-drums:is(.hud-panel, .hud-chip) {
+    --fg-soft: var(--color-ink);
+  }
+  .hud-dark:is(.hud-panel, .hud-chip) {
+    color: #f3f7f4;
+    --fg: #f3f7f4;
+    --fg-soft: #a9bfbf;
+  }
+
+  /* A leaning title with a thick outline, readable on any scene. Size it with the font size. */
+  .hud-title {
+    --hud-ink: var(--color-ink);
+    display: block;
+    transform: rotate(-3deg) skewX(-7deg);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    text-shadow:
+      0.05em 0 0 var(--hud-ink),
+      -0.05em 0 0 var(--hud-ink),
+      0 0.05em 0 var(--hud-ink),
+      0 -0.05em 0 var(--hud-ink),
+      0.036em 0.036em 0 var(--hud-ink),
+      -0.036em 0.036em 0 var(--hud-ink),
+      0.036em -0.036em 0 var(--hud-ink),
+      -0.036em -0.036em 0 var(--hud-ink),
+      0.05em 0.09em 0 var(--hud-ink),
+      0 0.13em 0 var(--hud-ink),
+      -0.04em 0.12em 0 var(--hud-ink),
+      0.06em 0.13em 0 var(--hud-ink);
+  }
+  .hud-title:is(.hud-bass) {
+    color: var(--color-bass);
+  }
+  .hud-title:is(.hud-drums) {
+    color: var(--color-drums);
+  }
+  .hud-title:is(.hud-guitar) {
+    color: var(--color-guitar);
+  }
+  .hud-title:is(.hud-melody) {
+    color: var(--color-melody);
+  }
+  .hud-title:is(.hud-vocals) {
+    color: var(--color-vocals);
+  }
+  .hud-title.is-flat {
+    transform: none;
+  }
+
+  /* Energy bar: <div class="hud-meter" style="--segments:12;--value:.6"><i></i></div>. Scripts change only --value. */
+  .hud-meter {
+    --hud-face: var(--color-bass);
+    height: 1.6em;
+    padding: 0.32em;
+    transform: skewX(-14deg);
+    border: var(--hud-outline) solid var(--color-ink);
+    border-radius: 0.25em;
+    background: #0a191c;
+    box-shadow: 0.2em 0.2em 0 var(--color-ink);
+  }
+  .hud-meter > i {
+    --gap: 0.22em;
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-ink-raised);
+    mask: repeating-linear-gradient(
+      90deg,
+      #000 0 calc((100% + var(--gap)) / var(--segments, 12) - var(--gap)),
+      transparent 0 calc((100% + var(--gap)) / var(--segments, 12))
+    );
+  }
+  .hud-meter > i::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc((var(--value, 0) - 1) * 100%));
+    background: var(--hud-face);
+    box-shadow:
+      inset 0 0.24em 0 rgb(255 255 255 / 0.55),
+      inset 0 -0.22em 0 rgb(14 34 38 / 0.25);
+  }
+
+  /* A platform for characters: put them in it, their feet stand on it. */
+  .hud-floor {
+    position: relative;
+    isolation: isolate;
+  }
+  .hud-floor::after {
+    content: "";
+    position: absolute;
+    inset: auto 6% -4%;
+    height: 12%;
+    z-index: -1;
+    border-radius: 50%;
+    background: rgb(14 34 38 / 0.38);
+  }
+}

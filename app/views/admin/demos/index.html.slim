@@ -1,0 +1,63 @@
+- presenter = @presenter
+- content_for :head_actions do
+  = copy_link_button demos_url, t(".copy")
+  = link_to new_admin_demo_path, class: "btn btn-primary" do
+    = icon(:plus, width: 20, height: 20, "aria-hidden": true)
+    = t(".new")
+= render "admin/shared/page_head", title: presenter.page_title, lead: t(".lead")
+- if presenter.demos.empty?
+  = render "admin/shared/empty", title: t(".empty_title"), text: t(".empty_text"), action: [t(".new"), new_admin_demo_path]
+- else
+  p.demo-status role="status" = presenter.status
+  table.table.table-stack.is-tight.demo-list
+    thead
+      tr
+        th scope="col" = t(".columns.song")
+        th scope="col" = t(".columns.state")
+        th scope="col" = t(".columns.added")
+        th scope="col"
+          span.sr-only = t(".columns.actions")
+    tbody
+      - presenter.demos.each do |demo|
+        - state = presenter.state(demo)
+        - name = demo.track&.display_name || t("admin.demos.song_deleted")
+        tr
+          td.is-main
+            = link_to edit_admin_demo_path(demo), class: "cell-link"
+              = cover(demo.track&.album_cover_url, seed: demo.id, class: "admin-cover")
+              span.min-w-0
+                strong.cell-title = name.upcase_first
+                - if demo.note.present?
+                  span.small = demo.note.truncate(80)
+          td data-label=t(".columns.state")
+            span class="tag #{{ on: "tag-good", gone: "tag-bad" }[state]}" = t(".states.#{state}")
+          td data-label=t(".columns.added") = l(demo.created_at.to_date, format: :long)
+          td.is-actions
+            .row-actions
+              - if state == :gone
+                - if demo.enabled?
+                  = button_to t(".switch_off"), switch_admin_demo_path(demo), method: :patch, params: { enabled: "0" }, class: "btn btn-quiet btn-sm", "aria-label": t(".switch_off_song", song: name)
+              - else
+                = link_to demo_path(demo), class: "btn btn-quiet btn-icon btn-sm", target: "_blank", rel: "noopener", "aria-label": t(".try", song: name) do
+                  = icon("player-play", "aria-hidden": true)
+                = button_to t(demo.enabled? ? ".switch_off" : ".switch_on"), switch_admin_demo_path(demo), method: :patch, params: { enabled: demo.enabled? ? "0" : "1" }, class: "btn btn-quiet btn-sm", "aria-label": t(demo.enabled? ? ".switch_off_song" : ".switch_on_song", song: name)
+              = link_to edit_admin_demo_path(demo), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".edit", song: name) do
+                = icon(:edit, "aria-hidden": true)
+              = button_to admin_demo_path(demo), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".delete", song: name), form: { data: { turbo_confirm: t(demo.track ? ".confirm_delete" : ".confirm_delete_gone", song: name) } } do
+                = icon(:trash, "aria-hidden": true)
+
+section.admin-section
+  h2.title-sm = t(".groups")
+  - if presenter.groups.any?
+    = form_with url: groups_admin_demos_path, method: :patch, class: "admin-form is-wide" do |f|
+      fieldset
+        legend.sr-only = t(".groups")
+        - presenter.groups.each do |group|
+          label.check
+            = check_box_tag "group_ids[]", group.id, presenter.chosen?(group), id: "demo-group-#{group.id}"
+            span = group.name
+        p.field-hint = t(".groups_hint")
+      div
+        = f.button t(".save_groups"), type: :submit, name: nil, class: "btn"
+  - else
+    p.body = link_to t("admin.access.who.make_group"), new_admin_group_path, class: "link"

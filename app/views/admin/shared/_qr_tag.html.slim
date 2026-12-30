@@ -1,0 +1,10 @@
+/ Locals: record (anything with qr_status)
+- case record.qr_status
+- when "completed"
+  span.tag.tag-good = t("admin.shared.qr.ready")
+- when "generating"
+  span.tag.tag-busy = t("admin.shared.qr.generating")
+- when "failed"
+  span.tag.tag-bad = t("admin.shared.qr.failed")
+- else
+  span.tag = t("admin.shared.qr.none")

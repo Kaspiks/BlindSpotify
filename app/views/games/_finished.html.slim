@@ -1,31 +1,31 @@
-/ Game finished view
-.bg-slate-800.rounded-2xl.p-8.text-center
-  .w-24.h-24.rounded-full.bg-purple-600.flex.items-center.justify-center.mx-auto.mb-6
-    = icon("trophy", class: "w-12 h-12 text-white")
-  
-  h2.text-3xl.font-bold.text-white.mb-2= presenter.finished_title
-  p.text-slate-400.mb-8= presenter.finished_description
-
-  / Stats
-  .grid.grid-cols-3.gap-4.mb-8
-    .bg-slate-700.rounded-xl.p-4
-      .text-3xl.font-bold.text-purple-400= game.tracks_played
-      .text-sm.text-slate-400= presenter.stats_played_label
-
-    .bg-slate-700.rounded-xl.p-4
-      .text-3xl.font-bold.text-green-400= game.tracks_revealed
-      .text-sm.text-slate-400= presenter.stats_revealed_label
-
-    .bg-slate-700.rounded-xl.p-4
-      .text-3xl.font-bold.text-slate-300= game.total_tracks
-      .text-sm.text-slate-400= presenter.stats_total_label
-
-  / Actions
-  .flex.gap-4.justify-center
-    = link_to new_game_path, class: "px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl flex items-center gap-2 transition-colors" do
-      = icon("refresh", class: "w-5 h-5")
-      span= presenter.play_again_label
-
-    = link_to games_path, class: "px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl flex items-center gap-2 transition-colors" do
-      = icon("list", class: "w-5 h-5")
-      span= presenter.view_history_label
+/ The end of a solo game: you on the podium, and how much of the playlist you played.
+- bars = presenter.finished_bars
+- total = bars.map(&:second).push(1).max
+.finish-stage aria-hidden="true"
+  .finish-set data-controller="jammer-picture"
+    picture
+      source media="(min-width: 64rem)" srcset=asset_path("stage/podium-d.webp")
+      img src=asset_path("stage/podium-m.webp") alt=""
+    = peeker(own_jammer_seed(game.user), mood: (game.completed? ? "winner" : "idle"), class: "finish-jammer")
+  - if game.completed?
+    - 20.times do |piece|
+      i.finish-slat style="--i:#{piece};--x:#{(piece * 37) % 100};--tone:var(--color-#{DesignHelper::SLATS[piece % 5]})"
+.page.finish data-controller="song-round" data-song-round-mode-value="night"
+  h1.title-xl.slam = presenter.finished_title
+  p.body.text-fg-soft = "#{game.playlist.name}. #{presenter.finished_description}"
+  - if game.card_mode? && game.card_tracks.any?
+    .place-row aria-label=t("games.modes.your_cards") role="group"
+      - game.card_tracks.each do |card|
+        = render "shared/song_card", track: card
+  dl.finish-bars
+    - bars.each do |label, count, colour|
+      .finish-bar
+        dt = label
+        dd.title-lg = count
+        .hud-meter aria-hidden="true" style="--hud-face:var(--color-#{colour});--segments:#{total.clamp(4, 24)};--value:#{[count.to_f / total, 1].min.round(3)}"
+          i
+  .finish-actions
+    = link_to new_game_path, class: "btn btn-primary btn-lg" do
+      = icon("player-play", "aria-hidden": true)
+      = presenter.play_again_label
+    = link_to presenter.view_history_label, games_path, class: "btn btn-lg"

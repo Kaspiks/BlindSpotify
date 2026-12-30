@@ -1,0 +1,7 @@
+/ Locals: presenter (Admin::Paged), path (a lambda from a page number to its address)
+- if presenter.page > 1 || presenter.more?
+  nav.admin-actions.subscriber-pages aria-label=t("admin.shared.pages.label")
+    - if presenter.page > 1
+      = link_to t("admin.shared.pages.back"), path.(presenter.page - 1), class: "btn btn-quiet"
+    - if presenter.more?
+      = link_to t("admin.shared.pages.next"), path.(presenter.page + 1), class: "btn btn-quiet"

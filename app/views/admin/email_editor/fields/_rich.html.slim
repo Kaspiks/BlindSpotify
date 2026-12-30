@@ -1,0 +1,31 @@
+/ Text with formatting. The buttons work on what is selected. Locals: name, label
+.field data-controller="rich-text"
+  span.field-label data-for=name = label
+  .rich
+    .rich-tools role="toolbar" aria-label=t("admin.email_editor.rich.tools") data-rich-text-target="tools" data-action="keydown->rich-text#roam"
+      - [["bold", "bold"], ["italic", "italic"], ["underline", "underline"], ["insertUnorderedList", "list"], ["insertOrderedList", "list-numbers"], ["justifyLeft", "align-left"], ["justifyCenter", "align-center"], ["justifyRight", "align-right"]].each do |command, icon_name|
+        button type="button" aria-pressed="false" aria-label=t("admin.email_editor.rich.#{command}") title=t("admin.email_editor.rich.#{command}") data-command=command data-action="mousedown->rich-text#hold rich-text#run"
+          = icon(icon_name, width: 20, height: 20, "aria-hidden": true)
+      button type="button" aria-expanded="false" aria-label=t("admin.email_editor.rich.link") title=t("admin.email_editor.rich.link") data-rich-text-target="linkKey" data-action="mousedown->rich-text#hold rich-text#askLink"
+        = icon(:link, width: 20, height: 20, "aria-hidden": true)
+      button type="button" aria-label=t("admin.email_editor.rich.clear") title=t("admin.email_editor.rich.clear") data-action="mousedown->rich-text#hold rich-text#clear"
+        = icon(:eraser, width: 20, height: 20, "aria-hidden": true)
+      select aria-label=t("admin.email_editor.rich.style") data-rich-text-target="style" data-action="change->rich-text#block"
+        - %w[p h2 h3].each do |tag_name|
+          option value=tag_name = t("admin.email_editor.rich.#{tag_name}")
+      select aria-label=t("admin.email_editor.rich.font") data-action="change->rich-text#font"
+        option value="" = t("admin.email_editor.rich.font")
+        - EmailHelper::EMAIL_FONTS.each do |font_name, family|
+          option value=family = font_name
+      select aria-label=t("admin.email_editor.rich.size") data-action="change->rich-text#size"
+        option value="" = t("admin.email_editor.rich.size")
+        - [13, 15, 17, 20, 24, 30, 36].each do |size|
+          option value="#{size}px" = size
+      .rich-colours role="group" aria-label=t("admin.email_editor.rich.colour")
+        - EmailHelper::EMAIL_TONES.except("paper").sort_by { |tone, _| tone == "ink" ? 0 : 1 }.each do |tone, colours|
+          button type="button" style="--swatch:#{colours[:heading]}" aria-label=t("admin.email_editor.rich.colour_name", name: t("admin.email_editor.tones.#{tone}")) title=t("admin.email_editor.tones.#{tone}") data-colour=colours[:heading] data-action="mousedown->rich-text#hold rich-text#colour"
+    .rich-link hidden="hidden" data-rich-text-target="link"
+      input.field-input type="text" inputmode="url" placeholder="https://" aria-label=t("admin.email_editor.rich.link_address") data-rich-text-target="address" data-action="keydown->rich-text#linkKeys"
+      button.btn.btn-sm type="button" data-action="rich-text#setLink" = t("admin.email_editor.rich.set_link")
+      button.btn.btn-quiet.btn-sm type="button" data-action="rich-text#unlink" = t("admin.email_editor.rich.unlink")
+    .rich-text contenteditable="true" role="textbox" aria-multiline="true" aria-label=label data-field=name data-rich-text-target="text" data-action="focus->rich-text#ready keyup->rich-text#look mouseup->rich-text#look paste->rich-text#paste blur->rich-text#remember"

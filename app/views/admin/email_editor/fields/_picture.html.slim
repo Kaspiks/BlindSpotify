@@ -1,0 +1,11 @@
+/ Locals: optional (may the picture be left out?)
+.field
+  span.field-label = t("admin.email_editor.fields.picture")
+  .composer-picture data-picture=true
+    img alt="" hidden="hidden"
+    button.btn.btn-quiet.btn-sm type="button" data-action="email-editor#choosePicture"
+      = icon(:photo, "aria-hidden": true)
+      = t("admin.email_editor.fields.choose_picture")
+    - if local_assigns[:optional]
+      button.btn.btn-quiet.btn-sm type="button" data-remove-picture=true data-action="email-editor#removePicture" = t("admin.email_editor.fields.no_picture")
+= render "admin/email_editor/fields/text", name: "alt", label: t("admin.email_editor.fields.alt"), hint: t("admin.email_editor.fields.alt_hint")

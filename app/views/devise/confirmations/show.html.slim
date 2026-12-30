@@ -1,0 +1,11 @@
+/ Opened from the email. The address counts as verified once the password fits too.
+- content_for :title, t("accounts.confirmation.page_title")
+= render layout: "devise/door", locals: { door: "in", title: t("accounts.confirmation.finish.title"), text: t("accounts.confirmation.finish.text"), other: t("accounts.sign_in.forgot"), other_link: t("accounts.confirmation.verified.other_link"), other_path: new_user_password_path } do
+  = form_with url: finish_user_confirmation_path, method: :post, class: "form", data: { turbo: false } do |f|
+    = f.hidden_field :confirmation_token, value: @token, id: nil
+    .field
+      = f.label :password, t("accounts.password"), class: "field-label"
+      = f.password_field :password, autofocus: true, required: true, autocomplete: "current-password", class: "field-input", "aria-invalid": (true if @error), "aria-describedby": ("password-error" if @error)
+      - if @error
+        p#password-error.field-error role="alert" = @error
+    = f.button t("accounts.confirmation.finish.submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg btn-block"

@@ -1,0 +1,11 @@
+/ Locals: name, label, hint (optional), rows (optional: more lines), link (optional)
+.field
+  label.field-label data-for=name = label
+  - if local_assigns[:rows]
+    textarea.field-input.is-short rows=rows maxlength="300" data-field=name
+  - else
+    input.field-input type="text" maxlength=(local_assigns[:link] ? 2000 : 300) inputmode=("url" if local_assigns[:link]) data-field=name data-link=(true if local_assigns[:link])
+  - if local_assigns[:link]
+    p.field-error role="alert" hidden="hidden" data-link-error=true = t("admin.email_editor.show.bad_link")
+  - if local_assigns[:hint]
+    p.field-hint data-hint=true = hint

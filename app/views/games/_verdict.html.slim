@@ -1,0 +1,8 @@
+/ What came of the answer. Nothing when the blind was opened without one.
+- result = game.round
+- if game.card_mode? || result["guess"].present?
+  .verdict class=("is-right" if result["right"]) role="status"
+    = icon(result["right"] ? "check" : "x", "aria-hidden": true)
+    div
+      p.title-sm = verdict_title(game)
+      p.small = verdict_text(game)

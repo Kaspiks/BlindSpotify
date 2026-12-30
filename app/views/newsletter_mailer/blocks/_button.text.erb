@@ -1,0 +1,4 @@
+<% url = email_url(block["url"]) %>
+<% if block["label"].present? && url %>
+<%= block["label"] %>: <%= url %>
+<% end %>

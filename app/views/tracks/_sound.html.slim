@@ -1,0 +1,20 @@
+/ Play, pause and jump around the clip. Expects a playback-host around it, except in rooms.
+- if track && (track.preview_url.present? || !track.preview_url_valid?)
+  .sound role="group" aria-label=t("songs.controls") data-controller="audio-player" data-audio-player-refresh-url-value=(refresh_track_preview_path(track.token) unless track.preview_url_valid?)
+    - timed = local_assigns[:game]&.listening_time(track)
+    audio data-timed=timed data-action=("play->audio-player#syncPlayback pause->audio-player#syncPlayback" if timed) data-audio-player-target="audio" data-playback-host-target="previewAudio" preload="auto"
+      - if track.preview_url_valid?
+        source src=(timed ? game_audio_path(game, track.token) : track_preview_stream_path(track.token)) type="audio/mpeg"
+    button.btn.btn-icon.sound-toggle type="button" aria-label=t("songs.play_pause") data-action="click->audio-player#toggle" data-audio-player-target="playButton"
+      span data-audio-player-target="playIcon" = icon("player-play", "aria-hidden": true)
+      span.hidden data-audio-player-target="pauseIcon" = icon("player-pause", "aria-hidden": true)
+    .sound-line
+      .sound-bar data-action="click->audio-player#seek" data-audio-player-target="progressBar"
+        .sound-done data-audio-player-target="progress" style="width: 0%"
+      .sound-times
+        span data-audio-player-target="currentTime" 0:00
+        span data-audio-player-target="duration" = timed ? format("%d:%02d", timed / 60, timed % 60) : "0:30"
+- else
+  .notice
+    = icon("music-off", "aria-hidden": true)
+    p = t("songs.no_preview")

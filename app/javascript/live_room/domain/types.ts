@@ -8,6 +8,8 @@ import type {
   ScanMode
 } from "./phases"
 
+export type { RoomMode, RoomSessionStatus } from "./phases"
+
 export interface Player {
   id: string
   displayName: string
@@ -56,6 +58,10 @@ export interface CardPayload {
   /** Relative URL e.g. /q/:token/playback for JSON resolve */
   resolveUrl?: string
   deezerPreviewUrl?: string
+  listenSeconds?: number
+  mixer?: boolean
+  /** The song as separate stems, when it has been split. */
+  layers?: { name: string; url: string; part?: string }[]
   spotifyDeepLink?: string
   artworkUrl?: string
   /** What remote players may see before reveal */

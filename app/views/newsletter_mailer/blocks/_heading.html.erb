@@ -1,0 +1,13 @@
+<% editing = local_assigns.fetch(:editing, false) %>
+<% first = block["level"].to_s != "2" %>
+<% color = email_tone_name(block["color"]) %>
+<tr data-block-id="<%= block["id"] %>">
+  <td class="em-pad" align="<%= email_align(block["align"]) %>" style="padding:<%= first ? "26px 28px 6px" : "20px 28px 2px" %>">
+    <% if block["text"].present? %>
+      <%= content_tag(first ? :h1 : :h2, block["text"], class: "em-heavy em-heading-#{color}#{" em-title" if first}",
+            style: "margin:0;font-family:#{EmailHelper::EMAIL_FONTS["Heavy"]};font-size:#{first ? 32 : 23}px;line-height:#{first ? 1.12 : 1.2};font-weight:900;letter-spacing:-0.02em;color:#{email_tone(color)[:heading]};word-break:break-word") %>
+    <% elsif editing %>
+      <%= email_placeholder(:empty_heading) %>
+    <% end %>
+  </td>
+</tr>

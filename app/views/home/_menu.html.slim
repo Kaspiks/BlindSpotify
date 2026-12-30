@@ -1,0 +1,49 @@
+/ The main menu for signed-in people.
+= render layout: "shared/hall", locals: { own: own_jammer_seed, name: short_name(current_user), class: "home-hall" } do
+  .hall-main
+    h1.sr-only = t("home.index.menu.label")
+    nav.goes aria-label=t("home.index.menu.label")
+      - room = policy(Room)
+      - choices = [([:tv, new_room_path, "device-tv"] if room.use_tv?), ([:phones, new_room_path, "users"] if room.create?), ([:solo, new_game_path, "user"] if policy(Game).create?)].compact
+      - if choices.empty?
+        p.body = t("access.nothing_to_play")
+      - choices.each do |key, path, symbol|
+        = link_to path, class: "hud-panel go go-#{key} #{key == :tv ? "hud-drums" : "hud-dark"}" do
+          = icon(symbol, class: "go-icon", "aria-hidden": true)
+          span.go-text
+            strong.go-name = t("home.index.menu.#{key}.name")
+            span.go-hint = t("home.index.menu.#{key}.text")
+          = icon("chevron-right", class: "go-arrow", "aria-hidden": true)
+    p.hall-note = link_to t("home.film.see"), how_to_play_path, class: "link link-tap"
+  .hall-bar class=("has-resume" if @unfinished_game)
+    = render "home/join"
+    - if @unfinished_game
+      = link_to game_path(@unfinished_game), class: "hud-panel hud-dark resume" do
+        = cover(@unfinished_game.playlist.image_url, seed: @unfinished_game.playlist.id, class: "resume-cover")
+        span.resume-text
+          strong.go-name = t("home.index.resume.action")
+          span.small.truncate = @unfinished_game.playlist.name
+          span.resume-progress
+            span.hud-meter aria-hidden="true" style="--segments:#{@unfinished_game.total_tracks.clamp(2, 16)};--value:#{(@unfinished_game.tracks_played.to_f / [@unfinished_game.total_tracks, 1].max).round(3)}"
+              i
+            span.small = t("home.index.resume.text", current: @unfinished_game.current_track_index + 1, total: @unfinished_game.total_tracks)
+        = icon("player-play", class: "go-arrow", "aria-hidden": true)
+
+section.page.home-recent
+  .page-head
+    h2.title-md = t("home.index.recent.title")
+    - if @recent_playlists.any?
+      = link_to t("home.index.recent.all"), playlists_path, class: "link link-tap"
+  - if @recent_playlists.any?
+    ul.home-shelf
+      - @recent_playlists.each do |playlist|
+        li
+          = link_to playlist_path(playlist), class: "home-shelf-item" do
+            = cover(playlist.image_url, seed: playlist.id)
+            span.title-sm = playlist.name
+            span.small.text-fg-soft = song_count(playlist.tracks.size)
+  - else
+    .empty
+      p = t("home.index.recent.empty")
+      - if policy(Playlist).create?
+        = link_to t("home.index.recent.import"), new_playlist_path, class: "btn btn-primary"

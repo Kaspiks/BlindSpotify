@@ -19,8 +19,10 @@ class TracksController < ApplicationController
   # GET /q/d/:deck_id/:position
   # Resolves dynamic deck slot to track. If user is hosting a room, plays in room and redirects; else renders player.
   def play_by_deck_slot
-    deck = ArucoDeck.find(params[:deck_id])
-    slot = deck.aruco_deck_slots.find_by!(position: params[:position])
+    @deck = ArucoDeck.find(params[:deck_id])
+    return refuse_deck unless Access.for(current_user).deck?(@deck, :play)
+
+    slot = @deck.aruco_deck_slots.find_by!(position: params[:position])
     @track = slot.track
     return if play_in_host_room_if_applicable
 
@@ -35,6 +37,7 @@ class TracksController < ApplicationController
   def preview_stream
     track = Track.find_by(token: params[:token])
     head :not_found and return unless track
+    return send_sound(track.clip) if track.clip.attached?
 
     remote_url = track.fresh_preview_url
     head :not_found and return if remote_url.blank?
@@ -56,6 +59,13 @@ class TracksController < ApplicationController
   rescue Tracks::FetchPreviewBodyService::FetchError => e
     Rails.logger.warn "[TracksController#preview_stream] #{e.message}"
     head :bad_gateway
+  end
+
+  # GET /q/:token/layers/:name
+  # One layer of a split song. The TV plays them together and changes each one when an action card is played.
+  def layer
+    file = Track.find_by(token: params[:token])&.layer(params[:name])
+    file ? send_sound(file) : head(:not_found)
   end
 
   def refresh_preview
@@ -87,6 +97,20 @@ class TracksController < ApplicationController
   end
 
   private
+
+  # The address of a deck can be guessed, so unlike the code of a single song it proves nothing.
+  def refuse_deck
+    return redirect_to root_path, alert: t("controllers.tracks.aruco_off") unless Access.for(current_user).can?("aruco.access")
+    return redirect_to root_path, alert: t("controllers.tracks.deck_not_shared") if user_signed_in?
+
+    redirect_to new_user_session_path, alert: t("controllers.tracks.deck_sign_in")
+  end
+
+  def send_sound(file)
+    send_data file.download, type: file.content_type, disposition: "inline"
+  rescue ActiveStorage::FileNotFoundError
+    head :not_found
+  end
 
   # If user is logged in and has an active host room in session, play this track in that room and redirect.
   # Returns true if redirect was performed, false otherwise.

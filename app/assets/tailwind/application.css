@@ -1,14 +1,22 @@
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
+@import "./characters.css";
+@import "./hud.css";
+@import "./chrome.css";
+@import "./composer.css";
+@import "./access.css";
+@import "./pages.css";
+@import "./film.css";
+@import "./stage.css";
+@import "./phone.css";
+@import "./motion.css";
 
-/* Live Room (esbuild React) and Stimulus — classes here are not in Slim/ERB, so they must be scanned */
+/* The design skills hold thousands of example class names that must not end up in our stylesheet. */
+@source not "../../../.claude";
+
+/* Classes in the live room (React) and in browser scripts are not in Slim files, so they are scanned here. */
 @source "../../javascript/**/*.tsx";
 @source "../../javascript/**/*.jsx";
 @source "../../javascript/controllers/**/*.js";
-
-@theme {
-  --color-slate-750: #293548;
-  --color-slate-850: #172033;
-
-  --color-green-400: #4ade80;
-  --color-green-600: #16a34a;
-}

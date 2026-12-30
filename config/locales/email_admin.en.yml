@@ -1,0 +1,413 @@
+# The email part of the admin area: templates, newsletters, subscribers and the editor.
+en:
+  activerecord:
+    attributes:
+      newsletter_campaign:
+        name: "Name"
+        sender_name: "Sender name"
+        sender_email: "Sender address"
+        time_zone: "Time zone"
+      newsletter_template:
+        name: "Name"
+    errors:
+      models:
+        newsletter_campaign:
+          attributes:
+            base:
+              no_subject: "Write a subject first."
+              no_blocks: "The email is still empty."
+              no_groups: "Choose at least one group, or send it to everybody."
+            sender_email:
+              foreign_domain: "has to end in @%{domain}"
+  presenters:
+    admin:
+      email_templates:
+        index:
+          page_title: "Email templates"
+      newsletters:
+        index:
+          page_title: "Newsletters"
+        show:
+          statuses:
+            draft: "Draft"
+            scheduled: "Scheduled"
+            sending: "Sending"
+            sent: "Sent"
+            failed: "Failed"
+          repeats:
+            daily: "every day"
+            weekly: "every week"
+            monthly: "every month"
+          not_ready:
+            no_subject: "Write a subject first."
+            no_blocks: "The email is still empty."
+            no_groups: "Choose at least one group, or send it to everybody."
+          demo:
+            "off": "This email links to a tester demo that is switched off or deleted."
+            everybody: "This email links to the tester demo. Only people in the groups you chose for it can open it."
+            groups: "This email links to the tester demo, but %{groups} can't open it yet."
+          numbers:
+            sent: "Sent, of %{total}"
+            delivered: "Reached the inbox"
+            opened: "Opened (%{percent}%)"
+            clicked: "Followed a link (%{percent}%)"
+            failed: "Failed or bounced"
+            complained: "Marked as spam"
+      newsletter_subscribers:
+        index:
+          page_title: "Subscribers"
+          states:
+            all: "All"
+            active: "Subscribed"
+            waiting: "Not confirmed"
+            stopped: "Stopped"
+          reasons:
+            left: "Unsubscribed"
+            removed: "Removed by an admin"
+            bounced: "Inbox doesn't exist"
+            complained: "Marked us as spam"
+      email_editor:
+        back:
+          newsletter: "Back to the newsletter"
+          template: "All templates"
+  controllers:
+    admin:
+      email_templates:
+        create:
+          new_name: "New template"
+        destroy:
+          success: "Template deleted."
+        duplicate:
+          success: "This is the copy."
+      newsletters:
+        create:
+          new_name: "Newsletter, %{date}"
+        destroy:
+          success: "Newsletter deleted."
+        duplicate:
+          success: "This is the copy. The original has not changed."
+        test:
+          success: "Test sent to %{email}."
+          failure: "The test wasn't sent: %{reason}"
+        send_now:
+          success: "On its way."
+        schedule:
+          success: "Scheduled."
+        cancel:
+          success: "Cancelled. It's a draft again."
+        stop:
+          success: "Stopped. Nobody else gets it."
+        resume:
+          success: "Sending goes on."
+        keep:
+          success: "Saved as a template. This is the template."
+      newsletter_subscribers:
+        unsubscribe:
+          success: "%{email} won't get newsletters any more."
+        destroy:
+          success: "Address deleted."
+  admin:
+    email_templates:
+      index:
+        lead: "Saved emails to start newsletters from."
+        new: "New template"
+        empty_title: "No templates yet"
+        empty_text: "Start from one of ours, or from an empty page."
+        no_subject: "No subject yet"
+        use: "Use"
+        use_label: "Start a newsletter from %{name}"
+        duplicate: "Copy %{name}"
+        delete: "Delete %{name}"
+        confirm_delete: "Delete the template %{name}? Newsletters made from it stay."
+        columns:
+          name: "Template"
+          changed: "Changed"
+          actions: "Actions"
+      new:
+        title: "New template"
+        lead: "Pick what to start from. You can change everything."
+        back: "All templates"
+    newsletters:
+      copy_of: "Copy of %{name}"
+      test_subject: "[Test] %{subject}"
+      problems:
+        nobody: "Nobody is subscribed, so nothing was sent."
+        nobody_in_groups: "Nobody in the chosen groups is subscribed, so nothing was sent."
+        stopped: "Stopped by an admin before everybody got it."
+        no_key: "The key of the mail service is missing on the server (RESEND_API_KEY)."
+        limit: "The mail service has reached its limit. Sending goes on by itself within the hour, or when the limit resets."
+        unclear: "The server stopped while sending this one, so it may or may not have arrived."
+        broken: "Something went wrong while making this email."
+        some_failed:
+          one: "One email could not be sent."
+          other: "%{count} emails could not be sent."
+      not_possible:
+        not_editable: "This newsletter is already on its way, so it can't be changed."
+        bad_time: "Choose a day and a time."
+        past_time: "That time has already passed. Choose a later one."
+        nobody: "Nobody is subscribed yet, so there is nobody to send it to."
+        nobody_in_groups: "Nobody in the chosen groups is subscribed, so there is nobody to send it to."
+        not_scheduled: "This newsletter isn't scheduled any more."
+        not_sending: "This newsletter isn't being sent any more."
+        not_failed: "Everybody has got this newsletter already."
+        still_sending: "It's being sent. Stop it first, then delete it."
+      index:
+        lead:
+          zero: "Nobody is subscribed yet."
+          one: "One person gets your newsletters."
+          other: "%{count} people get your newsletters."
+        new: "New newsletter"
+        empty_title: "No newsletters yet"
+        empty_text: "Write one, send yourself a test, then send or schedule it."
+        no_subject: "No subject yet"
+        edit: "Edit %{name}"
+        duplicate: "Copy %{name}"
+        delete: "Delete %{name}"
+        confirm_delete: "Delete %{name} and its numbers?"
+        columns:
+          name: "Newsletter"
+          status: "Status"
+          time: "When"
+          sent: "Sent"
+          opened: "Opened"
+          clicked: "Clicked"
+          actions: "Actions"
+      new:
+        title: "New newsletter"
+        lead: "Pick what to start from. You can change everything."
+        back: "All newsletters"
+      show:
+        back: "All newsletters"
+        edit: "Edit"
+        keep: "Save as template"
+        duplicate: "Copy"
+        no_subject: "No subject yet"
+        finish_writing: "Go on writing"
+        planned: "Goes out on %{time} (%{zone}) to everybody who is subscribed then."
+        planned_groups: "Goes out on %{time} (%{zone}) to everybody in the chosen groups who is subscribed then."
+        readers_title: "Who gets it"
+        audiences:
+          everybody: "Everybody who is subscribed"
+          groups: "Only people in the groups you choose"
+        groups: "Groups"
+        readers_groups:
+          zero: "Nobody in these groups is subscribed yet."
+          one: "One person in these groups is subscribed."
+          other: "%{count} people in these groups are subscribed."
+        left_out:
+          one: "One other member won't get it, because they haven't subscribed. They can do that on the newsletter page."
+          other: "%{count} other members won't get it, because they haven't subscribed. They can do that on the newsletter page."
+        demo_settings: "Set up the demos"
+        went_to: "Sent to subscribers in %{groups}."
+        repeats_until: "It repeats until you cancel it. Each time gets its own page with its own numbers."
+        cancel: "Cancel sending"
+        test_title: "Try it first"
+        test_text: "Sends one email with [Test] in the subject."
+        test_email: "Address for the test"
+        test_submit: "Send a test"
+        plan_title: "Schedule"
+        move_title: "Change the time"
+        when: "Day and time"
+        zone: "Time zone:"
+        repeats: "Repeat"
+        repeat_choices:
+          never: "Just once"
+          daily: "Every day"
+          weekly: "Every week"
+          monthly: "Every month"
+        plan: "Schedule"
+        move: "Save the new time"
+        now_title: "Send now"
+        now_text:
+          zero: "Nobody is subscribed yet."
+          one: "One person is subscribed."
+          other: "%{count} people are subscribed."
+        now: "Send now"
+        confirm_now:
+          zero: "Nobody is subscribed yet."
+          one: "Send it to one person now? It can't be taken back."
+          other: "Send it to %{count} people now? It can't be taken back."
+        progress: "%{done} of %{total} done"
+        stop: "Stop sending"
+        confirm_stop: "Stop sending? Emails that already left can't be taken back."
+        resume: "Send to everybody who is still missing"
+        numbers_title: "Numbers"
+        numbers_note: "Opens are an estimate: some email programs load pictures by themselves and others never do."
+        failures_title: "Not delivered"
+        forgotten: "Deleted address"
+        desktop: "Computer"
+        mobile: "Phone"
+        dark: "Dark mode"
+    newsletter_subscribers:
+      index:
+        lead:
+          zero: "Nobody is subscribed yet."
+          one: "One person gets your newsletters. Only they can add themselves, by confirming from their inbox."
+          other: "%{count} people get your newsletters. Only they can add themselves, by confirming from their inbox."
+        empty_title: "No subscribers yet"
+        empty_text: "People subscribe on the home page, on the newsletter page or when they sign up. They confirm from their inbox before they get anything."
+        open_form: "Open the newsletter page"
+        nobody: "Nobody here fits that."
+        filter: "Show"
+        search: "Search"
+        search_label: "Search by email"
+        search_placeholder: "Part of an email address"
+        unsubscribe: "Unsubscribe %{email}"
+        unsubscribe_short: "Unsubscribe"
+        confirm_unsubscribe: "Stop sending newsletters to %{email}?"
+        delete: "Delete %{email}"
+        confirm_delete: "Delete %{email}? We forget the address, so they could sign up again later."
+        pages: "Pages"
+        newer: "Newer"
+        older: "Older"
+        columns:
+          email: "Email"
+          state: "Status"
+          source: "Signed up on"
+          since: "Since"
+          actions: "Actions"
+        sources:
+          home: "Home page"
+          page: "Newsletter page"
+          sign_up: "Creating an account"
+    email_editor:
+      starters:
+        yours: "Your templates"
+        ready: "Ready-made"
+        blank: "Empty page"
+        blank_text: "Build it block by block"
+      show:
+        name: "Name, only for you"
+        undo: "Undo"
+        redo: "Redo"
+        size: "Show it as on a"
+        desktop: "Computer"
+        mobile: "Phone"
+        preview: "Preview"
+        send: "Send or schedule"
+        use: "Start a newsletter"
+        add: "Add"
+        add_hint: "Drag a block into the email, or press it to add it below the chosen one."
+        saved: "Saved blocks"
+        empty_title: "Nothing here yet"
+        empty_text: "Press or drag a block to begin. A banner makes a good start."
+        email: "The email"
+        loading: "Drawing the email"
+        settings: "Settings"
+        details: "About this email"
+        subject: "Subject"
+        preheader: "Preview text"
+        preheader_hint: "Shown after the subject in the inbox."
+        sender_name: "Sender name"
+        sender_email: "Sender address"
+        sender_hint: "Has to end in @%{domain}."
+        tracking: "Count opens and clicks"
+        done: "Done"
+        block_tools: "Block"
+        up: "Move up"
+        down: "Move down"
+        copy: "Copy this block"
+        keep: "Save this block for later"
+        remove: "Remove this block"
+        keep_name: "Name for the saved block"
+        keep_submit: "Save block"
+        pictures: "Pictures"
+        close: "Close"
+        upload: "Upload a picture"
+        upload_hint: "Press here or drop a file"
+        use_picture: "Use %{name}"
+        bad_link: "That isn't a web or email address."
+        changed_elsewhere: "This email was changed in another window. Reload the page to go on."
+        picture_errors:
+          missing: "Choose a picture first."
+          wrong_type: "That file isn't a PNG, JPG or GIF picture."
+          too_large: "That picture is larger than 5 MB."
+      words:
+        saved: "Saved"
+        saving: "Saving"
+        unsaved: "Not saved yet"
+        failed: "Couldn't save. Trying again."
+        offline: "Couldn't reach the server"
+        added: "%{name} added"
+        removed: "%{name} removed. Undo brings it back."
+        moved: "%{name} moved to place %{place} of %{total}"
+        kept: "Block saved"
+        place: "%{name}, block %{place} of %{total}"
+        upload_failed: "The upload didn't work. Try again."
+        delete_saved: "Delete the saved block %{name}"
+        uploading: "Uploading"
+      blocks:
+        heading: "Heading"
+        text: "Text"
+        image: "Picture"
+        banner: "Banner"
+        button: "Button"
+        divider: "Divider"
+        spacer: "Space"
+        feature: "Picture and text"
+        characters: "Characters"
+      tones:
+        drums: "Red"
+        vocals: "Pink"
+        bass: "Yellow"
+        melody: "Blue"
+        guitar: "Green"
+        ink: "Dark"
+        paper: "White"
+      fields:
+        heading: "Heading"
+        text: "Text"
+        title: "Title"
+        under_title: "Text under the title"
+        label_above: "Small label above the title"
+        level: "Size"
+        large: "Large"
+        small: "Small"
+        align: "Position"
+        left: "Left"
+        center: "Middle"
+        right: "Right"
+        colour: "Colour"
+        picture: "Picture"
+        choose_picture: "Choose a picture"
+        no_picture: "Remove"
+        alt: "What the picture shows"
+        alt_hint: "Read out loud, and shown when pictures are blocked."
+        picture_link: "Link, if any"
+        width: "Width"
+        rounded: "Round the corners"
+        button_label: "Words on the button"
+        button_link: "Where the button goes"
+        link: "Link"
+        link_label: "Words of the link"
+        divider: "Kind"
+        line: "Line"
+        bars: "Five slats"
+        line_colour: "Colour of the line"
+        height: "Height"
+        side: "Picture on the"
+        characters_hint: "A row of BlindJam characters."
+        shuffle: "Show others"
+      rich:
+        tools: "Formatting"
+        bold: "Bold"
+        italic: "Italic"
+        underline: "Underline"
+        insertUnorderedList: "Bullet list"
+        insertOrderedList: "Numbered list"
+        justifyLeft: "To the left"
+        justifyCenter: "To the middle"
+        justifyRight: "To the right"
+        link: "Link"
+        link_address: "Address of the link"
+        set_link: "Set link"
+        unlink: "Remove link"
+        clear: "Remove formatting"
+        style: "Kind of text"
+        p: "Normal text"
+        h2: "Heading"
+        h3: "Small heading"
+        font: "Font"
+        size: "Size"
+        colour: "Text colour"
+        colour_name: "%{name} text"

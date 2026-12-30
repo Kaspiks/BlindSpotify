@@ -1,0 +1,213 @@
+# Words on the pages players and hosts use: home, accounts, rooms, songs and cards.
+en:
+  home:
+    film:
+      page_title: "How to play"
+      title: "How to play"
+      intro: "Just over a minute, start to finish. Press a step to jump to it."
+      label: "How BlindJam works, a short film with captions"
+      play: "Show me how"
+      again: "Watch again"
+      from: "From"
+      short: "How to play"
+      see: "New here? See how it works"
+      play_now: "Play a game"
+      join: "Join with a code"
+      host: "Sign in to host"
+      steps:
+        idea: { name: "The idea", text: "A song plays, nobody sees what it is, and you guess." }
+        ways: { name: "Three ways to play", text: "On a TV or laptop with phones, just on phones, or alone." }
+        host: { name: "One person hosts", text: "They sign in on the big screen, pick a playlist and press Play on the TV." }
+        join: { name: "Friends join by phone", text: "They scan the code or type it in here. No account needed." }
+        turn: { name: "Guess the song", text: "Listen, then type the title or the artist on your phone." }
+        steal: { name: "Wrong? Steal it", text: "After a wrong answer, the first one to press Steal gets a guess." }
+        reveal: { name: "The blind opens", text: "It shows the song and who got the points." }
+        cards: { name: "Play a card", text: "Flick one up while a friend is guessing to change what they hear." }
+        more: { name: "Two more games", text: "Timeline: put songs in order. Name the year: say when they came out." }
+        start: { name: "Your turn", text: "Got a code? Type it in." }
+    index:
+      title: "BlindJam: guess the song"
+      headline: "Guess the song before the blind opens"
+      demo:
+        label: "Parts of the demo song"
+        host: "No account needed to join. To host,"
+        hint: "Turn on a part to hear it."
+        full: "That's all five parts. In a real game, somebody has shouted the title by now."
+        shut: "Stop"
+        open_all: "Hear all five"
+        no_sound: "This browser can't play the demo sound."
+        parts:
+          drums: Drums
+          bass: Bass
+          guitar: Guitar
+          melody: Melody
+          vocals: Vocals
+      join:
+        title: "Join a room"
+        label: "Room code"
+        placeholder: "Code"
+        hint: "Six characters, shown on the TV or by the host."
+        submit: "Join"
+      menu:
+        label: "Main menu"
+        tv: { name: "Play on the TV", text: "Everyone answers on their phone" }
+        phones: { name: "Play on phones", text: "No TV needed, share the code" }
+        solo: { name: "Play alone", text: "One playlist, shuffled" }
+      resume:
+        text: "Song %{current} of %{total}"
+        action: "Continue"
+      recent:
+        title: "Your latest playlists"
+        all: "All playlists"
+        empty: "You have no playlists yet. Import one and every game here can use it."
+        import: "Import a playlist"
+      room_view:
+        title: "One screen plays. Every phone answers."
+        text: "Put BlindJam on the TV and it plays the songs, runs the clock and keeps score. Everyone else opens the room on their phone and types the title or the artist. Get it wrong and anyone at the table can steal the point."
+        tv: "TV"
+        turn: "Your turn"
+        steal: "Steal"
+        wait: "Listening"
+      cards:
+        title: "Then somebody takes the drums away."
+        text: "Phones are dealt cards that change what the TV is playing. Use them to help yourself or ruin it for someone else."
+        note: "Taking parts out needs songs that have been split into parts. Speed and volume cards work on every song."
+        list:
+          - { part: drums, name: "Drum break", text: "No drums for 15 seconds" }
+          - { part: vocals, name: "Instrumental only", text: "The singer goes silent" }
+          - { part: bass, name: "Bass overload", text: "All bass, hardly any song" }
+          - { part: melody, name: "Speed up", text: "The song plays much faster" }
+          - { part: guitar, name: "Swap the song", text: "A different song and a fresh clock" }
+      host:
+        title: "Host the next one"
+        text: "Bring a playlist from Deezer, start a room and read out the code. Hosting needs an account. Joining doesn't."
+        text_invited: "Bring a playlist from Deezer, start a room and read out the code. Accounts for hosting are by invitation at the moment. Joining needs none."
+        sign_up: "Create an account"
+        sign_in: "Sign in"
+        sign_in_link: "sign in"
+  controllers:
+    rooms:
+      join_codes:
+        show:
+          blank: "Type the room code first."
+          malformed: "A room code has six letters or numbers. Check it and try again."
+          unknown: "No open room has that code. Check it with the host."
+  accounts:
+    sign_in:
+      page_title: "Sign in"
+      title: "Welcome back"
+      submit: "Sign in"
+      remember: "Keep me signed in on this device"
+      other: "New here?"
+      other_link: "Create an account"
+    sign_up:
+      page_title: "Create an account"
+      title: "Create an account"
+      text: "You need one to host games and import playlists."
+      password_hint: "At least %{count} characters."
+      submit: "Create account"
+      other: "Already have one?"
+      other_link: "Sign in"
+    email: "Email"
+    password: "Password"
+    password_confirmation: "Password again"
+    joining: "Only joining a game?"
+    joining_link: "Enter the room code"
+    dev:
+      page_title: "Development sign-in"
+      title: "Sign in as"
+      text: "Only available in development. No password needed."
+      empty: "There are no users yet. Run `rails db:seed` to create some."
+      admin: "Admin"
+      back: "Back to home"
+  rooms:
+    new:
+      page_title: "New room"
+      title: "Open a room"
+      playlist_label: "Songs from"
+      playlist_hint: "The game picks songs from this playlist at random."
+      no_playlist: "No playlist, we have printed cards"
+      no_playlists_title: "You can only play with printed cards for now"
+      no_playlists_text: "Import a playlist to let the game pick the songs."
+      no_playlists_action: "Import a playlist"
+      tv_name: "Play on the TV"
+      tv_text: "Music and scores on this screen. Needs a playlist."
+      modes: "Want to collect song cards? Pick Timeline or Name the year in the TV lobby."
+      phones_name: "Play on phones"
+      phones_text: "No TV needed, share the code"
+      back: "Back"
+      song_count:
+        one: "1 song"
+        other: "%{count} songs"
+    join_actions:
+      new:
+        page_title: "Join room %{code}"
+        title: "What should we call you?"
+        room: "Room code"
+        name_label: "Your name"
+        name_hint: "Everyone in the room sees this."
+        placeholder: "Alex"
+        submit: "Join the game"
+        back: "Wrong room? Enter another code"
+    play_track_actions:
+      new:
+        title: "Play one song in room %{code}"
+        text: "Use the code from a printed card, or the deck and the card's number."
+        token_label: "Card code"
+        token_hint: "The last part of the link in the card's QR code."
+        or: "Or by deck"
+        deck_label: "Deck number"
+        position_label: "Card number"
+        submit: "Play it for everyone"
+        back: "Back to the room"
+    players:
+      title: "In the room"
+      empty: "Nobody yet. Share the room code."
+      anonymous: "Player"
+    player:
+      nothing: "Nothing is playing. The host scans a card or picks a song."
+  songs:
+    # What the shut blind says, one entry per slat, before, during and after listening.
+    on_the_slats:
+      fresh: "What's this song?"
+      playing: "Say it out loud"
+      heard: "Sure? Open the blind"
+    hidden: "What's this song?"
+    hidden_hint: "Name the title or the artist, then open the blind."
+    listen: "Play the song"
+    controls: "Playback"
+    play_pause: "Play or pause"
+    no_preview: "There is no sound for this song. Skip it or reveal it."
+    reveal: "Open the blind"
+    unknown_title: "Unknown title"
+    unknown_artist: "Unknown artist"
+    from_album: "From %{album}"
+  tracks:
+    play:
+      page_title: "What's this song?"
+      reveal: "Open the blind"
+      done: "Done"
+      scan: "Scan cards on the table"
+      scan_title: "Scan cards"
+      scan_text: "Fit the cards in the picture, flat and well lit. You get their songs sorted by year."
+      capture: "Take the picture"
+      upload: "Use a photo"
+      detecting: "Looking for cards"
+      close: "Close"
+      camera_label: "Camera picture"
+  playlists:
+    show:
+      play_together: "Play together"
+      play_alone: "Play alone"
+    progress:
+      fetching: "Looking the playlist up."
+      failed_help: "Check that the playlist is public and the link still opens, then try again."
+      retry: "Try again"
+      other_link: "Use another link"
+    new:
+      pick_genre: "Pick one"
+      name_label: "Name (optional)"
+      name_hint: "Leave it empty to keep the playlist's own name."
+    track:
+      play: "Play or stop %{title}"
+      no_sound: "No sound for this song"

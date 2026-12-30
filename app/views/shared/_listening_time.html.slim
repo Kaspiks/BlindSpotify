@@ -1,0 +1,10 @@
+/ How long each song plays: a set of keys. `field` is the name it is sent as.
+- chosen = local_assigns[:chosen].presence&.to_i
+- chosen = 30 unless ListeningTime::OPTIONS.include?(chosen)
+fieldset.times
+  legend.field-label = t("song_server.listen")
+  .times-keys
+    - ListeningTime::OPTIONS.each do |seconds|
+      label.times-key
+        = radio_button_tag field, seconds, seconds == chosen, id: "#{input_id}-#{seconds}", class: "times-input", "aria-label": (seconds.zero? ? t("song_server.whole") : t("song_server.seconds", count: seconds)), data: local_assigns[:data]
+        span aria-hidden="true" = seconds.zero? ? t("song_server.whole_short") : t("song_server.seconds_short", count: seconds)

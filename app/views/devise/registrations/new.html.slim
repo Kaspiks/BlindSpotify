@@ -1,36 +1,26 @@
-.min-h-screen.flex.items-center.justify-center.px-4
-  .w-full.max-w-md
-    .text-center.mb-8
-      .w-16.h-16.mx-auto.rounded-2xl.flex.items-center.justify-center.mb-4.bg-green-600
-        = icon(:music, width: 32, height: 32, class: "text-white")
-      h1.text-2xl.font-bold.text-white BlindJam
-      p.text-slate-400.mt-2 Create your account
-
-    .rounded-2xl.border.p-6 class="bg-slate-800/50 border-white/10"
-      - if resource.errors.any?
-        .mb-6.p-4.rounded-lg.bg-red-500/20.border.border-red-500/50
-          ul.text-sm.text-red-300.space-y-1
-            - resource.errors.full_messages.each do |message|
-              li = message
-
-      = form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-6", data: { turbo: false } }) do |f|
-        .space-y-4
-          div
-            = f.label :email, class: "block text-sm font-medium text-slate-300 mb-2"
-            = f.email_field :email, autofocus: true, autocomplete: "email", class: "w-full px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent", placeholder: "you@example.com"
-
-          div
-            = f.label :password, class: "block text-sm font-medium text-slate-300 mb-2"
-            = f.password_field :password, autocomplete: "new-password", class: "w-full px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent", placeholder: "••••••••"
-            p.mt-1.text-xs.text-slate-500 Minimum 6 characters
-
-          div
-            = f.label :password_confirmation, class: "block text-sm font-medium text-slate-300 mb-2"
-            = f.password_field :password_confirmation, autocomplete: "new-password", class: "w-full px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent", placeholder: "••••••••"
-
-        .pt-4
-          = f.submit "Sign up", class: "w-full px-4 py-3 rounded-lg font-medium text-white bg-green-600 hover:bg-green-500 transition-colors cursor-pointer"
-
-      .mt-6.text-center.text-sm.text-slate-400
-        | Already have an account?
-        = link_to "Sign in", new_session_path(resource_name), class: "text-green-400 hover:text-green-300 ml-1"
+- content_for :title, t("accounts.sign_up.page_title")
+- invalid = ->(attribute) { { "aria-invalid": (true if resource.errors[attribute].any?), "aria-describedby": ("#{attribute}-error" if resource.errors[attribute].any?) } }
+div data-controller="name-jammer"
+  = render layout: "devise/door", locals: { door: "up", title: t("accounts.sign_up.title"), text: t("accounts.sign_up.text"), other: t("accounts.sign_up.other"), other_link: t("accounts.sign_up.other_link"), other_path: new_session_path(resource_name), own: resource.nickname, typing: true } do
+    = form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "form", data: { turbo: false } }) do |f|
+      = render "profiles/nickname", f: f, hint: t("accounts.sign_up.nickname_hint"), autofocus: true
+      .field
+        = f.label :email, t("accounts.email"), class: "field-label"
+        = f.email_field :email, required: true, autocomplete: "email", class: "field-input", **invalid[:email]
+        = field_error resource, :email, id: "email-error"
+      .field
+        = f.label :password, t("accounts.password"), class: "field-label"
+        = f.password_field :password, required: true, autocomplete: "new-password", minlength: resource.class.password_length.min, class: "field-input", "aria-invalid": (true if resource.errors[:password].any?), "aria-describedby": "password-hint#{" password-error" if resource.errors[:password].any?}"
+        = field_error resource, :password, id: "password-error"
+        p#password-hint.field-hint = t("accounts.sign_up.password_hint", count: resource.class.password_length.min)
+      .field
+        = f.label :password_confirmation, t("accounts.password_confirmation"), class: "field-label"
+        = f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "field-input", **invalid[:password_confirmation]
+        = field_error resource, :password_confirmation, id: "password_confirmation-error"
+      = render "profiles/about", f: f
+      = label_tag :newsletter, class: "check" do
+        = check_box_tag :newsletter, "1", params[:newsletter] == "1"
+        span = t("accounts.sign_up.newsletter")
+      .field
+        = f.button t("accounts.sign_up.submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg btn-block"
+        p.field-hint = t("accounts.sign_up.verify_note")

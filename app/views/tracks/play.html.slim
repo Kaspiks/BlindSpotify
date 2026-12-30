@@ -1,132 +1,52 @@
-.w-full.max-w-md data-controller="track-reveal deck-scan" data-deck-scan-scan-url-value=deck_scan_path(token: @track.token)
-
-  .bg-slate-800.rounded-2xl.overflow-hidden.relative(
-    data-controller="playback-host"
-    data-playback-host-resolve-url-value=track_playback_path(@track.token)
-    data-playback-host-game-id-value="standalone"
-    data-playback-host-loading-track-value=t("games.track_card.playback.loading_track")
-    data-playback-host-loading-preview-value=t("games.track_card.playback.loading_preview")
-    data-playback-host-opening-spotify-value=t("games.track_card.playback.opening_spotify")
-    data-playback-host-external-hint-value=t("games.track_card.playback.external_hint")
-    data-playback-host-error-resolve-value=t("games.track_card.playback.error_resolve")
-    data-playback-host-error-preview-value=t("games.track_card.playback.error_preview")
-    data-playback-host-error-network-value=t("games.track_card.playback.error_network")
-    data-playback-host-error-spotify-value=t("games.track_card.playback.error_spotify")
-    data-playback-host-resume-message-value=t("games.track_card.playback.resume_message")
-    data-playback-host-manual-hint-value=t("games.track_card.playback.manual_hint")
-  )
-    .hidden.absolute.inset-0.z-30.flex.items-center.justify-center.bg-slate-950/95.rounded-2xl.p-6 data-playback-host-target="transitionOverlay"
-      .max-w-sm.text-center.space-y-3
-        p.text-white.font-semibold data-playback-host-target="transitionMessage"
-        p.text-slate-400.text-sm.leading-relaxed data-playback-host-target="transitionHint"
-
-    .hidden.absolute.top-0.left-0.right-0.z-20.p-4.bg-emerald-950/95.border-b.border-emerald-700/50.rounded-t-2xl data-playback-host-target="resumeBanner"
-      .flex.flex-col.sm:flex-row.sm:items-center.sm:justify-between.gap-3
-        p.text-emerald-100.text-sm.flex-1 data-playback-host-target="resumeMessage"
-        button.text-sm.font-medium.px-3.py-1.5.rounded-lg.bg-emerald-700.text-white.hover:bg-emerald-600 type="button" data-action="click->playback-host#dismissResume"
-          = t("games.track_card.playback.dismiss_resume")
-
-    .aspect-video.relative.bg-slate-800
-      .w-full.h-full.flex.flex-col.items-center.justify-center.gap-4
-        .w-24.h-24.rounded-full.bg-slate-600/50.flex.items-center.justify-center
-          = icon("music", class: "w-12 h-12 text-slate-400")
-
-      .absolute.bottom-0.left-0.right-0.h-16.bg-slate-900/70
-
-    .p-6
-      .hidden.mb-4.p-3.rounded-xl.bg-red-950/40.border.border-red-800/50 data-playback-host-target="errorPanel"
-        p.text-red-200.text-sm data-playback-host-target="errorMessage"
-
-      .text-center.mb-4
-        h2.text-2xl.font-bold.text-slate-400 ???
-        p.text-slate-500 Listen and guess...
-
-      .flex.flex-col.gap-3.mb-6
-        button.w-full.py-3.rounded-xl.bg-green-600.hover:bg-green-500.text-white.font-semibold.transition-colors.inline-flex.items-center.justify-center.gap-2(
-          type="button"
-          data-playback-host-target="listenButton"
-          data-action="click->playback-host#startListening"
-        )
-          = icon("player-play", class: "w-5 h-5")
-          span= t("games.track_card.playback.listen_round")
-        button.w-full.py-2.5.rounded-xl.border.border-slate-600.text-slate-300.hover:bg-slate-700.text-sm.font-medium(
-          type="button"
-          data-playback-host-target="externalOnlyButton"
-          data-action="click->playback-host#openExternalOnly"
-        )
+/ A song opened from a printed card. The answer opens on this page, without a request.
+- content_for :title, t(".page_title")
+- content_for :stage3d, "yes"
+- content_for :mode, "night"
+.round-page data-controller="track-reveal deck-scan" data-deck-scan-scan-url-value=deck_scan_path(token: @track.token, deck: @deck&.id)
+  = tag.div class: "round", data: { **playback_host_data(@track, game_id: "standalone"), controller: "playback-host song-round", song_round_mode_value: "night" } do
+    = render "tracks/blind", track: @track, revealed: false, question: t("songs.hidden"), hint: t("songs.hidden_hint")
+    template data-track-reveal-target="cover"
+      = cover(@track.album_cover_url, seed: @track.id, class: "round-cover")
+    .round-side
+      #revealed-info.hidden data-track-reveal-target="revealedInfo"
+        = render "tracks/answer", track: @track
+      = render "tracks/playback_messages"
+      button.btn.btn-primary.btn-lg.btn-block.round-listen type="button" data-playback-host-target="listenButton" data-action="click->playback-host#startListening"
+        = icon("player-play", "aria-hidden": true)
+        = t("games.track_card.playback.listen_round")
+      = render "tracks/sound", track: @track
+      .round-actions
+        button.btn.btn-lg.btn-block.round-open type="button" data-action="click->track-reveal#reveal" data-track-reveal-target="revealButton"
+          = icon("eye", "aria-hidden": true)
+          = t(".reveal")
+      .round-more
+        = link_to t(".done"), root_path, class: "btn btn-quiet"
+        button.btn.btn-quiet type="button" data-playback-host-target="externalOnlyButton" data-action="click->playback-host#openExternalOnly"
+          = icon("external-link", "aria-hidden": true)
           = t("games.track_card.playback.open_spotify_only")
+        button.btn.btn-quiet type="button" data-action="click->deck-scan#openPanel"
+          = icon("camera", "aria-hidden": true)
+          = t(".scan")
 
-      - if @track.preview_url.present? || @track.preview_url_valid? == false
-        .mb-6 data-controller="audio-player" data-audio-player-refresh-url-value=(refresh_track_preview_path(@track.token) unless @track.preview_url_valid?)
-          audio data-audio-player-target="audio" data-playback-host-target="previewAudio" preload="auto"
-            - if @track.preview_url_valid?
-              source src=track_preview_stream_path(@track.token) type="audio/mpeg"
-
-          .flex.justify-center.mb-4
-            button.w-16.h-16.rounded-full.bg-purple-600.hover:bg-purple-500.text-white.flex.items-center.justify-center.transition-colors(
-              type="button"
-              data-action="click->audio-player#toggle"
-              data-audio-player-target="playButton"
-            )
-              span data-audio-player-target="playIcon"
-                = icon("player-play", class: "w-8 h-8 ml-0.5")
-              span.hidden data-audio-player-target="pauseIcon"
-                = icon("player-pause", class: "w-8 h-8")
-
-          .px-2
-            .h-2.bg-slate-700.rounded-full.cursor-pointer.overflow-hidden data-action="click->audio-player#seek" data-audio-player-target="progressBar"
-              .h-full.bg-purple-500.rounded-full data-audio-player-target="progress" style="width: 0%"
-            .flex.justify-between.text-xs.text-slate-500.mt-2
-              span data-audio-player-target="currentTime" 0:00
-              span data-audio-player-target="duration" 0:30
-
-      - else
-        .text-center.py-6
-          = icon("music-off", class: "w-10 h-10 text-slate-600 mx-auto mb-2")
-          p.text-slate-500.text-sm Preview not available
-
-      .grid.grid-cols-2.gap-3.mt-6
-        button.w-full.py-4.bg-slate-700.hover:bg-slate-600.text-white.font-semibold.rounded-xl.inline-flex.items-center.justify-center.gap-2.transition-colors(
-          type="button"
-          data-action="click->track-reveal#reveal"
-          data-track-reveal-target="revealButton"
-        )
-          = icon("eye", class: "w-5 h-5")
-          span Reveal Track
-        button.w-full.py-4.bg-slate-700.hover:bg-slate-600.text-white.font-semibold.rounded-xl.inline-flex.items-center.justify-center.gap-2.transition-colors(
-          type="button"
-          data-action="click->deck-scan#openPanel"
-        )
-          = icon("qrcode", class: "w-5 h-5")
-          span Scan Deck
-        a.w-full.col-span-2.py-4.bg-purple-600.hover:bg-purple-500.text-white.font-semibold.rounded-xl.inline-flex.items-center.justify-center.gap-2.transition-colors(
-          href="/"
-        )
-          span Done
-          = icon("check", class: "w-5 h-5")
-
-  #revealed-info.hidden.mt-4.bg-slate-800.rounded-2xl.p-6.text-center data-track-reveal-target="revealedInfo"
-    h3.text-xl.font-bold.text-white.mb-1= @track.title
-    p.text-lg.text-slate-300= @track.artist_name
-    - if @track.release_year.present?
-      p.text-purple-400.mt-2.text-lg.font-semibold= @track.release_year
-
-  #deck-scan-panel.hidden.mt-4.bg-slate-800.rounded-2xl.p-4 data-deck-scan-target="panel"
-    .flex.justify-between.items-center.mb-3
-      h3.text-lg.font-semibold.text-white Scan deck
-      button.p-2.rounded-lg.hover:bg-slate-700.text-slate-400(type="button" data-action="click->deck-scan#closePanel")
-        = icon("x", class: "w-5 h-5")
-    .aspect-video.rounded-xl.overflow-hidden.bg-slate-900.mb-3.relative
-      video.w-full.h-full.object-cover(data-deck-scan-target="cameraVideo" autoplay playsinline muted)
-      .absolute.inset-0.flex.items-center.justify-center.hidden.bg-slate-900/80(data-deck-scan-target="loading")
-        span.text-white.font-medium Detecting cards...
-    .flex.flex-col.sm:flex-row.gap-2.mb-3
-      button.w-full.py-3.bg-slate-700.hover:bg-slate-600.text-white.text-sm.font-medium.rounded-lg(data-deck-scan-target="captureBtn" type="button" data-action="click->deck-scan#captureFromCamera")
-        = icon("camera", class: "w-4 h-4 inline mr-2")
-        span Capture
-      label.w-full.py-3.bg-slate-700.hover:bg-slate-600.text-white.text-sm.font-medium.rounded-lg.cursor-pointer.text-center
-        input.hidden(type="file" accept="image/*" data-deck-scan-target="fileInput" data-action="change->deck-scan#onFileSelected")
-        = icon("photo", class: "w-4 h-4 inline mr-2")
-        span Upload photo
-    p.text-sm.text-red-400.hidden(data-deck-scan-target="error")
-    #deck-scan-result.hidden.mt-2.p-3.bg-slate-900/50.rounded-xl.text-left(data-deck-scan-target="result")
+  section#deck-scan-panel.scan.hidden data-deck-scan-target="panel" aria-labelledby="scan-title"
+    .page.scan-inner
+      .scan-head
+        div
+          h2#scan-title.title-md = t(".scan_title")
+          p.text-fg-soft = t(".scan_text")
+        button.btn.btn-icon.btn-quiet type="button" aria-label=t(".close") data-action="click->deck-scan#closePanel"
+          = icon("x", "aria-hidden": true)
+      .scan-view
+        video data-deck-scan-target="cameraVideo" autoplay=true playsinline=true muted=true aria-label=t(".camera_label")
+        .scan-busy.hidden data-deck-scan-target="loading"
+          = slat_loader(label: t(".detecting"))
+      .scan-actions
+        button.btn.btn-primary.btn-lg type="button" data-deck-scan-target="captureBtn" data-action="click->deck-scan#captureFromCamera"
+          = icon("camera", "aria-hidden": true)
+          = t(".capture")
+        label.btn.btn-lg
+          input.sr-only type="file" accept="image/*" data-deck-scan-target="fileInput" data-action="change->deck-scan#onFileSelected"
+          = icon("photo", "aria-hidden": true)
+          = t(".upload")
+      p.notice.notice-bad.hidden role="alert" data-deck-scan-target="error"
+      #deck-scan-result.hidden data-deck-scan-target="result" aria-live="polite"

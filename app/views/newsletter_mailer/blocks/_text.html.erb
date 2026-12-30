@@ -1,0 +1,10 @@
+<% editing = local_assigns.fetch(:editing, false) %>
+<tr data-block-id="<%= block["id"] %>">
+  <td class="em-pad em-plain em-rich em-text" align="<%= email_align(block["align"]) %>" style="padding:8px 28px 4px;font-family:<%= EmailHelper::EMAIL_FONTS["Plain"] %>;font-size:17px;line-height:1.55;color:#0E2226;word-break:break-word">
+    <% if block["html"].present? %>
+      <%= email_rich_text(block["html"]) %>
+    <% elsif editing %>
+      <%= email_placeholder(:empty_text) %>
+    <% end %>
+  </td>
+</tr>

@@ -1,0 +1,6 @@
+<% content_for(:preheader, t("emails.newsletter_confirm.preheader")) %>
+<% content_for(:footer) do %><p style="margin:0 0 6px"><%= t("emails.newsletter_confirm.reason") %></p><% end %>
+<% url = @confirm_url %>
+<%= render "account_mailer/opening", art: "subscribe", tone: "bass", alt: t("emails.newsletter_confirm.art"), title: t("emails.newsletter_confirm.title") %>
+<%= render "account_mailer/action", text: t("emails.newsletter_confirm.text"), label: t("emails.newsletter_confirm.button"), url: url,
+      notes: [t("emails.newsletter_confirm.ignore")] %>

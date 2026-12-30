@@ -1,0 +1,23 @@
+/ The blind over one song, as pictures of the game's stage: shut, moving while the song plays, and open.
+/ `words` replaces what is written on the slats, `missed` makes the Jammer sad once it is open.
+/ While it is shut the page must not contain the cover, title or artist.
+- seed = own_jammer_seed
+.round-blind
+  - %w[shut ajar open].each do |state|
+    picture aria-hidden="true"
+      source media="(min-width: 64rem)" srcset=asset_path("stage/#{state}-d.webp")
+      img.round-still class="round-still-#{state}" src=asset_path("stage/#{state}-m.webp") alt="" decoding="async"
+  .round-set data-controller="jammer-picture"
+    - if revealed
+      = blind(open: true, class: "round-blind-frame", data: { round_blind: true }) do
+        = cover(track&.album_cover_url, seed: track&.id, class: "round-cover")
+    - else
+      = blind(class: "round-blind-frame", data: { round_blind: true })
+      h1.sr-only = question
+      p.sr-only = hint
+      - (local_assigns[:words] || t("songs.on_the_slats")).each do |state, words|
+        p.hud-title.round-words class="round-words-#{state}" aria-hidden="true" = words
+      = peeker(seed, mood: "idle", class: "round-jammer round-jammer-fresh")
+      = peeker(seed, mood: "listening", class: "round-jammer round-jammer-playing")
+      = peeker(seed, mood: "guessing", class: "round-jammer round-jammer-heard")
+    = peeker(seed, mood: (local_assigns[:missed] ? "sad" : "happy"), class: "round-jammer round-jammer-open")

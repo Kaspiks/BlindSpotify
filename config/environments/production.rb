@@ -47,12 +47,22 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  # config.cache_store = :mem_cache_store
+  # Sign-ins are kept on the server, so signing out really ends them, also for a copied cookie.
+  if ENV["REDIS_SESSION_STORE_URL"].present?
+    config.session_store :redis_store, servers: ["#{ENV["REDIS_SESSION_STORE_URL"]}/session"], key: "_blindjam_session",
+                         expire_after: 2.weeks, secure: config.force_ssl, httponly: true, same_site: :lax, threadsafe: true
+  end
 
-  # Use async queue adapter for background jobs (runs in-process threads)
-  # Switch to :solid_queue if you need persistent jobs that survive restarts
+  # Shared by all web processes: the rate limits of the login pages count here.
+  if ENV["REDIS_CACHE_URL"].present?
+    config.cache_store = :redis_cache_store, { url: ENV["REDIS_CACHE_URL"], namespace: "cache" }
+  end
+
+  # Jobs run in threads of the web server and are lost when it restarts. Those that must not get lost (emails,
+  # newsletters) wait in the database instead: see LastingJob.
   config.active_job.queue_adapter = :async
+  # Finished jobs hold links to reset passwords, so they are deleted.
+  config.solid_queue.preserve_finished_jobs = false
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
@@ -66,14 +76,19 @@ Rails.application.configure do
   config.action_controller.default_url_options = default_url_options
   config.action_mailer.default_url_options = default_url_options
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  # Emails go out through Resend, from an address of blindjam.com (docs/email.md).
+  config.action_mailer.raise_delivery_errors = true
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: "smtp.resend.com",
+    port: 587,
+    user_name: "resend",
+    password: ENV["RESEND_API_KEY"],
+    authentication: :plain,
+    enable_starttls: true,
+    open_timeout: 10,
+    read_timeout: 20
+  }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
@@ -91,9 +106,6 @@ Rails.application.configure do
     ENV["APP_HOST"],
     "blindjam.com",
     "www.blindjam.com",
-    /.*\.onrender\.com/,
-    /.*\.herokuapp\.com/,
-    /.*\.ondigitalocean\.app/,
     "localhost"
   ].compact
 
@@ -103,7 +115,6 @@ Rails.application.configure do
   # ActionCable: allow WebSocket connections from the production domain.
   config.action_cable.allowed_request_origins = [
     "https://blindjam.com",
-    "https://www.blindjam.com",
-    %r{https?://localhost(:\d+)?}
+    "https://www.blindjam.com"
   ]
 end

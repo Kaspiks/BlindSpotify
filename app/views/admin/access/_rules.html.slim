@@ -1,0 +1,14 @@
+/ What a group or a person is allowed or blocked directly. Locals: effects { code => effect }, who ("group" or "person").
+.access-rules
+  - Access::Registry.by_area.each do |area, permissions|
+    fieldset.access-area
+      legend.title-sm = t("admin.access.areas.#{area}")
+      .rows
+        - permissions.each do |permission|
+          - id = "effect-#{permission.code.tr(".", "-")}"
+          - choices = AccessRule::EFFECTS.reject { |effect| effect == "override" && !permission.tiered? }.map { |effect| [t("admin.access.effects.#{effect}"), effect] }
+          .row.access-rule
+            .row-main
+              label.access-name for=id = permission.name
+              p.small.text-fg-soft = permission.hint
+            = select_tag "effects[#{permission.code}]", options_for_select([[t("admin.access.effects.none.#{who}"), ""], *choices], effects[permission.code]), id: id, class: "field-input"

@@ -1,0 +1,6 @@
+- content_for :head_actions do
+  = button_to admin_playlist_path(@playlist), method: :delete, class: "btn btn-danger", form: { data: { turbo_confirm: t(".confirm_delete", name: @playlist.name_was) } } do
+    = icon(:trash, width: 20, height: 20, "aria-hidden": true)
+    = t(".delete")
+= render "admin/shared/page_head", title: t(".title", name: @playlist.name_was), back: [@playlist.name_was, admin_playlist_path(@playlist)]
+= render "form"

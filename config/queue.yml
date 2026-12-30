@@ -1,0 +1,16 @@
+# Solid Queue runs the jobs that must survive a restart (app/jobs/lasting_job.rb).
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 100
+  workers:
+    - queues: "*"
+      threads: 2
+      processes: 1
+      polling_interval: 0.5
+
+development:
+  <<: *default
+
+production:
+  <<: *default

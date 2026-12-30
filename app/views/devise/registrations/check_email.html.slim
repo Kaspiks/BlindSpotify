@@ -1,0 +1,5 @@
+/ After signing up. The same words for everybody: this page must not tell whether an account already existed.
+- content_for :title, t("accounts.check_email.page_title")
+= render layout: "devise/door", locals: { door: "up", title: t("accounts.check_email.title"), text: t("accounts.check_email.text"), other: t("accounts.check_email.other"), other_link: t("accounts.check_email.other_link"), other_path: new_user_session_path } do
+  p.text-fg-soft = t("accounts.check_email.missing")
+  = link_to t("accounts.check_email.resend"), new_user_confirmation_path, class: "btn btn-block"

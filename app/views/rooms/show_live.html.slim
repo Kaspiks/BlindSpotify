@@ -1,10 +1,13 @@
 - host_participant = @room.host_id.present? ? @room.room_participants.find_by(participant_id: @room.host_id) : nil
 - host_key = host_participant ? "p_#{host_participant.id}" : (current_user&.id&.to_s.presence || "guest")
-- host_display = host_participant&.name.presence || current_user.try(:email) || "Host"
+- host_display = host_participant&.name.presence || @room.host&.nickname || "Host"
 - self_key = @room_participant.present? ? "p_#{@room_participant.id}" : nil
 - is_host = @room.host?(current_user)
 - has_playlist = @room.playlist_id.present?
 #live-room-root.min-h-screen(
+  data-role=(@room.tv_mode? ? "controller" : "live")
+  data-room-token=@room_token
+  data-tv-url=(is_host && policy(@room).tv? ? room_tv_path(@room.code) : "")
   data-room-code=@room.code
   data-room-id=@room.id.to_s
   data-host-id=host_key
@@ -15,6 +18,7 @@
   data-state-url=room_state_path(@room.code)
   data-csrf-token=form_authenticity_token
   data-share-url=room_share_full_url(@room)
+  data-join-qr=room_join_qr_svg(@room)
   data-back-url=root_path
   data-reveal-url=room_reveal_actions_path(@room)
   data-next-url=room_next_actions_path(@room)

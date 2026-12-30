@@ -50,24 +50,42 @@ module Admin
 
     def data_for_sections
       {
-        nil => general_nav_items,
+        nil => [dashboard_nav_item],
+        access: access_nav_items,
         cards: cards_nav_items,
+        email: email_nav_items,
         configuration: configuration_nav_items
       }
     end
 
-    def general_nav_items
+    def access_nav_items
       [
-        dashboard_nav_item,
         users_nav_item,
-        roles_nav_item
+        nav_item(:groups, "users", @view_context.admin_groups_path),
+        nav_item(:invitations, "link", @view_context.admin_invitations_path),
+        roles_nav_item,
+        nav_item(:tiers, "star", @view_context.admin_tiers_path),
+        nav_item(:access_events, "history", @view_context.admin_access_events_path)
       ]
+    end
+
+    def nav_item(name, icon, path)
+      NavigationItem.new(t_context(".items.#{name}"), icon, path, @controller_name == name.to_s)
     end
 
     def cards_nav_items
       [
         playlists_nav_item,
         aruco_decks_nav_item
+      ]
+    end
+
+    def email_nav_items
+      [
+        email_templates_nav_item,
+        newsletters_nav_item,
+        newsletter_subscribers_nav_item,
+        nav_item(:demos, "music", @view_context.admin_demos_path)
       ]
     end
 
@@ -90,7 +108,7 @@ module Admin
     def users_nav_item
       NavigationItem.new(
         t_context(".items.users"),
-        "users",
+        "user",
         @view_context.admin_users_path,
         @controller_name == "users"
       )
@@ -110,7 +128,7 @@ module Admin
         t_context(".items.playlists"),
         "playlist",
         @view_context.admin_playlists_path,
-        @controller_name == "playlists"
+        @controller_path.start_with?("admin/playlist")
       )
     end
 
@@ -123,6 +141,32 @@ module Admin
       )
     end
 
+    def email_templates_nav_item
+      NavigationItem.new(
+        t_context(".items.email_templates"),
+        "mail",
+        @view_context.admin_email_templates_path,
+        @controller_name == "email_templates"
+      )
+    end
+
+    def newsletters_nav_item
+      NavigationItem.new(
+        t_context(".items.newsletters"),
+        "send",
+        @view_context.admin_newsletters_path,
+        @controller_name == "newsletters"
+      )
+    end
+
+    def newsletter_subscribers_nav_item
+      NavigationItem.new(
+        t_context(".items.newsletter_subscribers"),
+        "heart",
+        @view_context.admin_newsletter_subscribers_path,
+        @controller_name == "newsletter_subscribers"
+      )
+    end
 
     def classification_items_nav_item
       return unless Admin::ClassificationItemPolicy.new(@user, nil).index?
@@ -131,7 +175,7 @@ module Admin
         t_context(".items.classification_items"),
         "category",
         @view_context.admin_classification_items_path,
-        @controller_name == "classification_items"
+        @controller_path.start_with?("admin/classification")
       )
     end
 

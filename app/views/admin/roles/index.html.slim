@@ -1,74 +1,39 @@
 - presenter = @presenter
+- content_for :head_actions do
+  = link_to new_admin_role_path, class: "btn btn-primary" do
+    = icon(:plus, width: 20, height: 20, "aria-hidden": true)
+    = t(".buttons.new_role")
+= render "admin/shared/page_head", title: t(".page_title"), lead: t(".lead")
 
-/ Mobile header
-.lg:hidden.mb-6
-  .flex.items-center.justify-between.mb-4
-    div
-      h1.text-2xl.font-bold.text-white = t('.page_title')
-      p.text-slate-400
-        = pluralize(presenter.roles.count, "role")
-  = link_to new_admin_role_path, class: "inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-white bg-green-600 hover:bg-green-500 transition-colors w-full justify-center" do
-    = icon :plus, width: 20, height: 20
-    span = t('.buttons.new_role')
-
-/ Desktop header
-.hidden.lg:flex.items-center.justify-between.mb-8
-  div
-    h1.text-2xl.font-bold.text-white = t('.page_title')
-    p.text-slate-400
-      = pluralize(presenter.roles.count, "role")
-
-  = link_to new_admin_role_path, class: "inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-white bg-green-600 hover:bg-green-500 transition-colors" do
-    = icon :plus, width: 20, height: 20
-    span = t('.buttons.new_role')
-
-/ Mobile card layout
-.lg:hidden.space-y-4
-  - presenter.roles.each do |role|
-    = link_to admin_role_path(role), class: "block rounded-2xl border p-4 hover:bg-white/5 transition-colors bg-slate-800/50 border-white/10"
-      .flex.items-center.justify-between.mb-3
-        h3.text-white.font-medium = role.name
-        .flex.items-center.gap-1
-          = link_to edit_admin_role_path(role), class: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors", data: { turbo: false } do
-            = icon :edit, width: 18, height: 18
-      .flex.items-center.gap-4.text-sm.text-slate-400
-        .flex.items-center.gap-1
-          = icon(:shield, width: 14, height: 14)
-          span = "#{role.permissions.count} permissions"
-        .flex.items-center.gap-1
-          = icon(:users, width: 14, height: 14)
-          span = "#{role.users.count} users"
-
-  - if presenter.roles.empty?
-    .rounded-2xl.border.p-8.text-center class="bg-slate-800/50 border-white/10"
-      p.text-slate-500 = t('.empty_state')
-
-/ Desktop table layout
-.hidden.lg:block.rounded-2xl.border.overflow-hidden class="bg-slate-800/50 border-white/10"
-  table.w-full
+- if presenter.roles.empty?
+  = render "admin/shared/empty", title: t(".empty_state"), text: t(".empty_text")
+- else
+  table.table.table-stack
     thead
-      tr.border-b class="border-white/10"
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.name')
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.permissions')
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.users')
-        th.px-6.py-4.text-right.text-sm.font-medium.text-slate-400 = t('.columns.actions')
-
+      tr
+        th scope="col" = t(".columns.name")
+        th.num scope="col" = t(".columns.permissions")
+        th.num scope="col" = t(".columns.users")
+        th scope="col"
+          span.sr-only = t(".columns.actions")
     tbody
       - presenter.roles.each do |role|
-        tr.border-b.last:border-0 class="border-white/10 hover:bg-white/5"
-          td.px-6.py-4
-            = link_to admin_role_path(role), class: "text-white hover:text-green-400 transition-colors" do
-              = role.name
-          td.px-6.py-4.text-slate-400 = role.permissions.count
-          td.px-6.py-4.text-slate-400 = role.users.count
-          td.px-6.py-4.text-right
-            .flex.items-center.justify-end.gap-2
-              = link_to admin_role_path(role), class: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" do
-                = icon :eye, width: 18, height: 18
-              = link_to edit_admin_role_path(role), class: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" do
-                = icon :edit, width: 18, height: 18
-
-      - if presenter.roles.empty?
         tr
-          td.px-6.py-8.text-center.text-slate-500 colspan="4"
-            = t('.empty_state')
+          td.is-main
+            = link_to admin_role_path(role), class: "cell-link"
+              span.min-w-0
+                strong.cell-title = role.name.upcase_first
+                span.small = role.description
+                - if role.is_default?
+                  span.tag = t(".default")
+                - if role.for_groups?
+                  span.tag = t(".for_groups")
+          td.num data-label=t(".columns.permissions") = role.permissions.size
+          td.num data-label=t(".columns.users") = role.users.size
+          td.is-actions
+            .row-actions
+              = link_to edit_admin_role_path(role), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".edit_role", role: role.name) do
+                = icon(:edit, "aria-hidden": true)
+              - unless role.is_default?
+                = button_to admin_role_path(role), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".delete_role", role: role.name), form: { data: { turbo_confirm: t(".confirm_delete", role: role.name) } } do
+                  = icon(:trash, "aria-hidden": true)

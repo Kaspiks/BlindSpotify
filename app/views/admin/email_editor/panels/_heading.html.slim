@@ -1,0 +1,4 @@
+= render "admin/email_editor/fields/text", name: "text", label: t("admin.email_editor.fields.heading"), rows: 2
+= render "admin/email_editor/fields/choice", name: "level", label: t("admin.email_editor.fields.level"), options: [["1", t("admin.email_editor.fields.large")], ["2", t("admin.email_editor.fields.small")]]
+= render "admin/email_editor/fields/align"
+= render "admin/email_editor/fields/tone", name: "color", label: t("admin.email_editor.fields.colour"), tones: editor.tones(%w[ink drums vocals bass melody guitar])

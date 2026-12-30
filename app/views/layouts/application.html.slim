@@ -1,47 +1,25 @@
+/ Normal pages. A view can set:
+/   content_for :mode, "night"   the ground for the whole page (see DESIGN.md)
+/   content_for :playing, "yes"  a song is playing: hide the navigation, keep one way out
+/   content_for :exit { link }   replaces the default way out while playing
+- mode = content_for(:mode).presence || "night"
+- playing = content_for?(:playing)
 doctype html
-html
+html lang="en" data-controller="page-turn slat-press"
   head
-    title = content_for(:title) || "BlindJam"
-    meta name="viewport" content="width=device-width,initial-scale=1"
-    meta name="apple-mobile-web-app-capable" content="yes"
-    meta name="mobile-web-app-capable" content="yes"
-    = csrf_meta_tags
-    = csp_meta_tag
-
+    = render "shared/head", mode: mode, title: "BlindJam"
+    - if content_for?(:stage3d)
+      meta name="stage3d" content=asset_path("stage3d.js")
     = yield :head
-
-    link rel="icon" href="/icon.svg" type="image/svg+xml"
-    link rel="apple-touch-icon" href="/icon.svg"
-
-    = stylesheet_link_tag "tailwind"
     = javascript_importmap_tags
-
-    css:
-      .iconset { display: none; }
-      .icon {
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        fill: none;
-      }
-      .icon--sm { stroke-width: 2.5; }
-      .icon--lg { stroke-width: 1.5; }
-      .icon--bold { stroke-width: 2.5; }
-      .icon--filled { fill: currentColor; stroke: none; }
-
-  / Solid background — multi-stop gradients are costly to composite on Android WebView while scrolling.
-  body.min-h-screen.bg-slate-900
+  body.frame class=[mode, ("has-tabbar" if user_signed_in? && !playing)]
     = render_svg_icons
-    = render 'shared/navbar'
-
-    - if flash[:notice]
-      .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.pt-4
-        .p-4.rounded-lg.text-sm class="bg-emerald-500/20 text-emerald-200 border border-emerald-500/30"
-          = flash[:notice]
-    - if flash[:alert]
-      .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.pt-4
-        .p-4.rounded-lg.text-sm class="bg-red-500/20 text-red-200 border border-red-500/30"
-          = flash[:alert]
-
-    = yield
+    a.skip-link href="#main" = t("shared.navigation.skip")
+    - if playing
+      = render "shared/exit_bar"
+    - else
+      = render "shared/navbar"
+    = render "shared/flash"
+    main#main.frame-main tabindex="-1" = yield
+    - if user_signed_in? && !playing
+      = render "shared/tabbar"

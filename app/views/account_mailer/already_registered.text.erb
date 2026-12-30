@@ -1,0 +1,12 @@
+<% content_for(:footer, t("emails.already_registered.reason")) %>
+<%= t("emails.already_registered.title") %>
+
+<%= t("emails.already_registered.text") %>
+
+<%= t("emails.already_registered.button") %>:
+<%= new_user_session_url %>
+
+<%= t("emails.already_registered.forgot") %> <%= t("emails.already_registered.forgot_link") %>:
+<%= new_user_password_url %>
+
+<%= t("emails.already_registered.ignore") %>

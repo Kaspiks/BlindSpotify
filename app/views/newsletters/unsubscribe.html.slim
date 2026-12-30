@@ -1,0 +1,6 @@
+/ Opening the link changes nothing, because mail scanners open links too. The button does it.
+- content_for :title, t("newsletters.unsubscribe.page_title")
+= render layout: "newsletters/door", locals: { title: t("newsletters.unsubscribe.title"), text: t("newsletters.unsubscribe.text") } do
+  = form_with url: newsletter_unsubscription_path, method: :post, class: "form", data: { turbo: false } do |f|
+    = f.hidden_field :token, value: @token
+    = f.button t("newsletters.unsubscribe.submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg btn-block"

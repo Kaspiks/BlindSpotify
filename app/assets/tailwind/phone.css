@@ -1,0 +1,2806 @@
+/* The phone in a TV game (.phone) and the live room without a TV (.live). See DESIGN.md for colours and shared classes. */
+@layer components {
+  body:has(> #live-room-root > .phone),
+  body:has(> #live-room-root > .live) {
+    overscroll-behavior: none;
+  }
+
+  [data-stem="drums"] {
+    --stem: var(--color-drums);
+  }
+  [data-stem="bass"] {
+    --stem: var(--color-bass);
+  }
+  [data-stem="guitar"] {
+    --stem: var(--color-guitar);
+  }
+  [data-stem="melody"] {
+    --stem: var(--color-melody);
+  }
+  [data-stem="vocals"] {
+    --stem: var(--color-vocals);
+  }
+
+  .state-title {
+    overflow-wrap: anywhere;
+  }
+  .state-title[data-fit="slim"] {
+    font-stretch: 100%;
+    font-size: min(clamp(1.75rem, 1.25rem + 2.6vw, 4rem), 138cqw / var(--n));
+  }
+  .state-title[data-fit="narrow"] {
+    font-stretch: 70%;
+    font-size: min(clamp(1.875rem, 1.25rem + 3vw, 4rem), 200cqw / var(--n));
+    letter-spacing: -0.01em;
+  }
+  /* On a narrow phone the longest word sets the size, so no word is broken. */
+  .phone-say-words > .title-lg:not([data-fit]) {
+    font-size: min(clamp(1.875rem, 1.25rem + 2.6vw, 3.25rem), 120cqw / var(--n));
+  }
+  .state-title:focus {
+    outline: none;
+  }
+  .result-words {
+    container-type: inline-size;
+  }
+  .result-words > [data-fit] {
+    overflow-wrap: anywhere;
+  }
+  .result-words > [data-fit="slim"] {
+    font-stretch: 100%;
+    font-size: min(1.75rem, 138cqw / var(--n));
+  }
+  .result-words > [data-fit="narrow"] {
+    font-stretch: 70%;
+    font-size: min(1.875rem, 200cqw / var(--n));
+  }
+  /* A long wrong guess must not push the key off the screen. */
+  .steal-wrong > .state-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+
+  /* ---------- Headrail: what the blind hangs from ---------- */
+  .headrail {
+    padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0
+      max(1rem, env(safe-area-inset-left));
+  }
+  .headrail-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.75rem;
+    padding-block: 0.375rem;
+  }
+  .headrail-face {
+    display: grid;
+    flex: none;
+    place-items: end center;
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0.1875rem 0.1875rem 0;
+    overflow: hidden;
+    transform: skewX(-6deg);
+    background: var(--color-ink-raised);
+    box-shadow: inset 0 0 0 2px var(--color-ink-line);
+  }
+  .headrail-face > * {
+    transform: skewX(6deg);
+  }
+  .headrail-face > .buddy {
+    width: 2.875rem;
+  }
+  .headrail-time {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 105%;
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .headrail-time > span,
+  .live-clock-time > span {
+    display: inline-block;
+    transform-origin: 100% 60%;
+  }
+  .headrail[data-urgent] .headrail-time {
+    color: var(--bad);
+  }
+  /* Skewed plate with a hard edge under it. The number on it stays straight. */
+  .headrail-score {
+    position: relative;
+    z-index: 0;
+    flex: none;
+    display: grid;
+    justify-items: center;
+    min-width: 3.625rem;
+    padding: 0.4375rem 0.625rem;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 115%;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .headrail-score::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: skewX(-7deg);
+    background: linear-gradient(#fff 0 46%, #dfe9e4 46%);
+    box-shadow: 0 4px 0 var(--color-drums);
+  }
+  .headrail-score > .small {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  /* Energy: five segments that run out one by one. */
+  .time-slats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    height: 0.875rem;
+  }
+  .time-slats > span {
+    overflow: hidden;
+    transform: skewX(-24deg);
+    background: var(--color-ink-raised);
+    box-shadow: inset 0 0 0 1px var(--color-ink-line);
+  }
+  .time-slats > span > i {
+    display: block;
+    height: 100%;
+    transform-origin: 0 50%;
+    background: linear-gradient(
+      color-mix(in srgb, var(--stem) 55%, white) 0 34%,
+      var(--stem) 34% 78%,
+      color-mix(in srgb, var(--stem) 70%, var(--color-ink)) 78%
+    );
+    transition: transform 1s linear;
+  }
+  .time-slats[data-idle] > span > i {
+    transition: none;
+  }
+  .phone > .headrail {
+    padding-bottom: 0.625rem;
+    border-bottom: 4px solid var(--light);
+    box-shadow: 0 4px 0 #071517;
+  }
+
+  /* ---------- Phone ---------- */
+  .phone {
+    overflow-x: clip;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+  }
+
+  /* ---------- The stage: stills of the TV's 3D stage, lit in the colour of the state ---------- */
+  :is(.phone, .live-round) {
+    --light: var(--color-ink-raised);
+    --stage: url("/stage/phone-closed.webp");
+  }
+  [data-light="bass"] {
+    --light: var(--color-bass);
+    --stage: url("/stage/phone-turn.webp");
+    --action: var(--light);
+    --action-hover: #ffd765;
+  }
+  [data-light="drums"] {
+    --light: var(--color-drums);
+    --stage: url("/stage/phone-steal.webp");
+  }
+  [data-light="guitar"] {
+    --light: var(--color-guitar);
+    --stage: url("/stage/phone-right.webp");
+    --action: var(--light);
+    --action-hover: #5fdba7;
+  }
+  [data-light="vocals"] {
+    --light: var(--color-vocals);
+    --stage: url("/stage/phone-lobby.webp");
+    --action: var(--light);
+    --action-hover: #ffb6d9;
+  }
+  [data-light="daylight"] {
+    --light: #fff;
+    --stage: url("/stage/phone-open.webp");
+  }
+  .phone:is([data-phase="lobby"], [data-phase="finished"]) {
+    --stage: url("/stage/phone-lobby.webp");
+  }
+
+  .scene {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--color-ink);
+  }
+  .scene-stage {
+    position: absolute;
+    inset: 0;
+    background: var(--stage) 50% 0 / cover no-repeat;
+  }
+  /* Down where the cards and lists are, the stage goes dark. */
+  .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 40%, rgb(14 34 38 / 0.72) 62%);
+  }
+  .phone:is([data-phase="their_turn"], [data-phase="missed"], [data-phase="their_steal"]) > .scene::after {
+    background: rgb(14 34 38 / 0.5);
+  }
+  /* The lights breathe. */
+  .scene-glow {
+    position: absolute;
+    left: -25%;
+    right: -25%;
+    top: 12%;
+    height: 40%;
+    opacity: 0.22;
+    background: radial-gradient(closest-side, var(--light), transparent);
+  }
+
+  /* ---------- Call plate: what is going on, in the colour of the lights ---------- */
+  .phone-say,
+  .phone-main > .phone-say-words,
+  .live-call,
+  .stage-call {
+    position: relative;
+    isolation: isolate;
+    padding: 0.875rem 1.125rem 1rem;
+  }
+  .phone-say::before,
+  .phone-main > .phone-say-words::before,
+  .live-call::before,
+  .stage-call::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: skewX(-3deg);
+    border: 3px solid #071517;
+    border-radius: 0.5rem;
+    background: var(--light);
+    box-shadow:
+      inset 0 3px 0 rgb(255 255 255 / 0.32),
+      inset 0 -6px 0 rgb(14 34 38 / 0.2),
+      0 6px 0 #071517;
+  }
+  [data-light="ink"] :is(.phone-say, .phone-say-words, .live-call, .stage-call)::before {
+    border-color: var(--edge);
+    box-shadow:
+      inset 0 -6px 0 rgb(7 21 23 / 0.4),
+      0 6px 0 #071517;
+  }
+  [data-light]:not([data-light="ink"]) :is(.phone-say, .phone-main > .phone-say-words, .live-call, .stage-call) {
+    --fg: var(--color-ink);
+    --fg-soft: #20393d;
+    color: var(--color-ink);
+  }
+  [data-light="drums"] :is(.phone-say, .live-call, .stage-call) {
+    --fg-soft: var(--color-ink);
+  }
+
+  /* ---------- Characters ---------- */
+  .phone .buddy,
+  .live .buddy {
+    height: auto;
+  }
+  .buddy {
+    width: 5rem;
+  }
+  .row-buddy {
+    width: 2.5rem;
+    margin-block: -0.125rem;
+  }
+  /* The screen itself already says "You're in", and the clock and score must stay in view. Errors still show. */
+  body:has(.phone, .live) .flash-float .flash-good {
+    display: none;
+  }
+  .phone > .headrail {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .phone-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
+    padding: 1.5rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+  }
+  .phone-say {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .phone-say-words {
+    container-type: inline-size;
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 0.75rem;
+  }
+  .phone-main > .phone-say-words {
+    flex: none;
+  }
+  .phone-say-buddy {
+    width: 6.5rem;
+    margin: -1.75rem -0.5rem -0.25rem 0;
+    align-self: flex-end;
+  }
+  .phone[data-phase="won"] .phone-say-buddy {
+    width: 9rem;
+  }
+  .phone[data-phase="won"] .points-won {
+    font-size: min(38cqw, 7rem);
+    white-space: nowrap;
+  }
+
+  /* It stands on the floor of the stage, which starts at 43% of the picture. */
+  .phone-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    min-height: calc(47dvh - 7.5rem);
+  }
+  .phone-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    bottom: -0.5rem;
+    width: 13rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: rgb(7 21 23 / 0.6);
+  }
+  .phone[data-phase="lobby"] .phone-hero {
+    min-height: calc(39dvh - 7.5rem);
+  }
+  .phone[data-phase="lobby"] .phone-hero-buddy {
+    width: clamp(6.5rem, 20dvh, 11rem);
+  }
+  .phone[data-phase="lobby"] .scene-stage {
+    inset: -8dvh 0 0;
+  }
+  .phone-hero-buddy {
+    position: relative;
+    z-index: 1;
+    width: clamp(8rem, 26dvh, 13rem);
+  }
+  .phone-foot {
+    margin-top: auto;
+    padding-block: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* ---------- The tester demo (demo/DemoPage.tsx): one song, its parts and the action cards ---------- */
+  .demo {
+    overflow: clip;
+  }
+  .demo .phone-main {
+    max-width: 40rem;
+  }
+  .demo-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .demo-top > :is(.song-card, .demo-cover) {
+    --card-w: 7.5rem;
+  }
+  .demo-cover {
+    width: 7.5rem;
+    aspect-ratio: 1;
+  }
+  .demo-words {
+    display: grid;
+    gap: 0.5rem;
+    container-type: inline-size;
+  }
+  .demo-note {
+    padding-top: 0.5rem;
+    border-top: 2px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  /* The mixer of the start page puts its words beside the keys; here the names need the width. */
+  .demo .demo-mixer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo-mixer .mixer-part {
+    min-height: 4.25rem;
+    font-size: clamp(0.8125rem, 3.2vw, 0.9375rem);
+  }
+  .demo-mixer[data-still] .mixer-level > i {
+    animation-play-state: paused;
+  }
+  .demo-more {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .demo .dock-pair {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .demo .dock-pair > .btn {
+    padding-inline: 1.25rem;
+    white-space: nowrap;
+  }
+
+  /* The one big button, always within reach of a thumb. */
+  .dock {
+    border-top: 4px solid var(--light, var(--color-ink-line));
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    gap: 0.75rem;
+    margin-top: auto;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--ground);
+  }
+  .phone-main > .dock,
+  .phone-main .hand > .dock {
+    margin-bottom: calc(-1 * max(1rem, env(safe-area-inset-bottom)));
+  }
+
+  .guess-panel {
+    display: grid;
+    gap: 1.25rem;
+  }
+  /* The console you type in: a dark panel, lit fields. */
+  .guess-form {
+    padding: 1rem;
+    border: 3px solid #071517;
+    border-radius: 0.5rem;
+    background: var(--color-ink-raised);
+    box-shadow:
+      inset 0 0 0 2px var(--color-ink-line),
+      0 6px 0 #071517;
+  }
+  .guess-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6.75rem;
+    gap: 0.875rem 0.625rem;
+  }
+  /* Not possible yet, but still to be read. */
+  :is(.phone, .live) .btn:disabled {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--line);
+    color: var(--fg);
+    opacity: 1;
+  }
+  .guess-form-send {
+    grid-column: 1 / -1;
+  }
+  .guess-form .field {
+    gap: 0.375rem;
+  }
+  .guess-form .field-label {
+    font-size: 0.9375rem;
+  }
+  .guess-form .field-input {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-ink);
+    caret-color: var(--color-ink);
+    min-height: 3.5rem;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+  .played-card {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    padding: 0.25rem 1rem 0.25rem 0.25rem;
+    transform: rotate(-1.5deg);
+    border-radius: 4px;
+    background: var(--color-ink);
+    box-shadow:
+      0 0 0 2px var(--stem),
+      0 5px 0 2px color-mix(in srgb, var(--stem) 55%, var(--color-ink));
+    color: #f3f7f4;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .played-card > .card-art {
+    width: 3.5rem;
+    height: 2.5rem;
+    flex: none;
+  }
+
+  /* ---------- Action cards ---------- */
+  .hand {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .hand-head {
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.375rem;
+    background: #0a1b1e;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.125rem 1rem;
+    margin-bottom: 1.125rem;
+  }
+  /* The hand is a fan: each card shows a strip as wide as the space allows, the last one all of itself. */
+  .hand {
+    position: relative;
+  }
+  .trick-groups {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-bottom: 0.375rem;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background: #0a1b1e;
+  }
+  .trick-groups button {
+    min-height: 3rem;
+    padding: 0.125rem;
+    border-radius: 0.375rem;
+    box-shadow: inset 0 -4px 0 var(--stem);
+    color: #dbe6e3;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    transition:
+      background-color 120ms linear,
+      color 120ms linear;
+  }
+  .trick-groups button[aria-pressed="true"] {
+    background: var(--stem);
+    color: var(--color-ink);
+  }
+  .trick-amount {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 1rem;
+    font-weight: 700;
+  }
+  .trick-amount output {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .trick-amount input {
+    grid-column: 1 / -1;
+    appearance: none;
+    width: 100%;
+    height: 3rem;
+    margin: 0;
+    background: none;
+    touch-action: pan-y;
+  }
+  .trick-amount input::-webkit-slider-runnable-track {
+    height: 1.25rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--stem) var(--fill), var(--color-ink-line) var(--fill));
+  }
+  .trick-amount input::-moz-range-track {
+    height: 1.25rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--stem) var(--fill), var(--color-ink-line) var(--fill));
+  }
+  .trick-amount input::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.25rem;
+    height: 2.5rem;
+    margin-top: -0.75rem;
+    border: 3px solid var(--color-ink);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: inset 0 -5px 0 #b9c9c6;
+  }
+  .trick-amount input::-moz-range-thumb {
+    width: 2.25rem;
+    height: 2.5rem;
+    border: 3px solid var(--color-ink);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: inset 0 -5px 0 #b9c9c6;
+  }
+  .trick-amount input:focus-visible {
+    outline: 3px solid var(--fg);
+    outline-offset: 2px;
+  }
+  .hand[data-held] {
+    z-index: 8;
+  }
+  .hand-table {
+    --cw: 8.25rem;
+    position: relative;
+    container-type: inline-size;
+    margin-top: 0.75rem;
+  }
+  .hand-cards {
+    --strip: calc((100cqw - var(--cw)) / max(1, var(--count) - 1));
+    display: flex;
+    padding-bottom: 1.5rem;
+  }
+  .card-slot {
+    --x: calc(var(--i) - (var(--count) - 1) / 2);
+    position: relative;
+    display: grid;
+    flex: none;
+    width: var(--strip);
+    perspective: 700px;
+    rotate: calc(var(--x) * 3deg);
+    translate: 0 calc(max(var(--x), -1 * var(--x)) * 0.5rem);
+    transition:
+      rotate 180ms var(--ease-out),
+      translate 180ms var(--ease-out);
+  }
+  .card-slot:last-child {
+    width: var(--cw);
+  }
+  .card-slot > .play-card {
+    width: var(--cw);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Up belongs to the card, down still scrolls the page. The second line is for browsers that know the difference. */
+  .card-slot > .is-ready,
+  .card-slot > .is-armed {
+    touch-action: none;
+    touch-action: pan-up;
+  }
+  .card-slot[data-picked] {
+    z-index: 5;
+    rotate: 0deg;
+    translate: 0 -0.75rem;
+  }
+  /* Where a flicked card is played. It only shows while a card is in the air. */
+  .hand-line {
+    position: absolute;
+    inset: auto 0 calc(100% + 0.25rem);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-height: 4.5rem;
+    border: 3px dashed var(--color-ink-line);
+    border-radius: 0.5rem;
+    background: #0a1b1e;
+    color: var(--fg-soft);
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-size: 1.125rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms linear;
+  }
+  /* With the mixer everybody has the same cards, so they lie open instead of in a fan. */
+  .hand[data-grid] .hand-cards {
+    --cw: calc(50cqw - 0.5rem);
+    flex-wrap: wrap;
+    gap: 1.125rem 1rem;
+  }
+  .hand[data-grid] .card-slot {
+    width: var(--cw);
+    rotate: 0deg;
+    translate: none;
+  }
+  .hand[data-grid] .play-card {
+    min-height: 8.75rem;
+  }
+  .hand[data-grid] .play-card-name {
+    max-width: 100%;
+    font-size: 1.0625rem;
+    font-stretch: 88%;
+  }
+  .hand[data-held] .hand-line {
+    opacity: 1;
+  }
+  .hand[data-held="past"] .hand-line {
+    border: 3px solid #071517;
+    background: var(--color-bass);
+    color: var(--color-ink);
+  }
+
+  /* A real card: a printed face, a back, and an edge. The button lifts, the body inside tilts and flips. */
+  .play-card {
+    display: grid;
+    min-height: 10.75rem;
+    text-align: left;
+    touch-action: manipulation;
+    transition: transform var(--t-move) var(--ease-out);
+  }
+  .card-body {
+    position: relative;
+    display: grid;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 180ms var(--ease-out);
+  }
+  .card-side,
+  .card-back {
+    grid-area: 1 / 1;
+    display: grid;
+    backface-visibility: hidden;
+  }
+  .card-front {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0.375rem 0.375rem 0.625rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--stem) 60%, white) 0 16%,
+      var(--stem) 16% 62%,
+      color-mix(in srgb, var(--stem) 82%, var(--color-ink)) 62%
+    );
+    box-shadow:
+      0 0 0 3px #071517,
+      0 7px 0 3px color-mix(in srgb, var(--stem) 45%, #071517);
+    color: var(--color-ink);
+  }
+  .card-art {
+    position: relative;
+    display: block;
+    height: 5.25rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--stem) 30%, #0a1b1e);
+  }
+  .card-art > svg {
+    position: absolute;
+    inset: 6% 0;
+    width: 100%;
+    height: 88%;
+  }
+  /* Light from behind the drawing, as from behind the blind. */
+  .card-art-light {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16rem;
+    height: 16rem;
+    margin: -8rem 0 0 -8rem;
+    opacity: 0.5;
+    background: repeating-conic-gradient(var(--stem) 0 10deg, transparent 10deg 24deg);
+  }
+  .play-card-name {
+    margin: -0.625rem 0 0 -0.375rem;
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    max-width: calc(100% + 0.25rem);
+    padding: 0.3125rem 0.75rem 0.3125rem 0.75rem;
+    transform: rotate(-2deg);
+    background: #071517;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-stretch: 92%;
+    font-size: 1.0625rem;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .hand-cards .play-card-name {
+    max-width: calc(var(--strip) + 0.375rem);
+    padding-inline: 0.4375rem 0.25rem;
+    font-size: 0.8125rem;
+    font-stretch: 82%;
+  }
+  .hand-cards :is(.card-slot:last-child, [data-picked]) .play-card-name {
+    max-width: calc(100% + 0.25rem);
+    font-size: 1rem;
+  }
+  .hand-cards .play-card-state {
+    margin-left: 0.25rem;
+    padding-inline: 0.3125rem;
+    font-size: 0.8125rem;
+  }
+  .hand[data-held="past"] .card-slot[data-past] .play-card-state {
+    background: var(--color-bass);
+  }
+  .hand-cards .play-card-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .play-card-text {
+    margin: 0.4375rem 0.375rem 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .play-card-state {
+    align-self: start;
+    margin: auto 0 0 0.375rem;
+    padding: 0.125rem 0.5rem;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .play-card.is-armed .play-card-state {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .card-slot > .play-card.is-armed {
+    transform: scale(1.03);
+  }
+  .play-card.is-armed .card-front {
+    box-shadow:
+      0 0 0 3px #071517,
+      0 0 0 7px #fff,
+      0 12px 0 5px #071517;
+  }
+  /* It is on its way to the TV. */
+  .play-card[data-flying] > .card-body {
+    opacity: 0.18;
+  }
+  .play-card.is-used,
+  .play-card.is-off {
+    cursor: default;
+  }
+  /* Not now: it goes grey, its reason stays readable. */
+  .play-card.is-off .card-front {
+    background: #2b464c;
+    box-shadow:
+      0 0 0 3px #071517,
+      0 5px 0 3px #0a1b1e;
+    color: #dbe6e3;
+  }
+  .play-card.is-off .card-art {
+    opacity: 0.5;
+  }
+  .play-card.is-off .play-card-state {
+    background: #071517;
+    color: var(--color-bass);
+  }
+  .play-card.is-used .card-body {
+    transform: rotateY(180deg);
+    transition-duration: 480ms;
+  }
+  .card-back {
+    position: relative;
+    transform: rotateY(180deg);
+    overflow: hidden;
+    place-items: center;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    background: #0a1b1e;
+    box-shadow:
+      0 0 0 3px #071517,
+      0 4px 0 3px #071517;
+  }
+  .card-back-slats {
+    position: absolute;
+    inset: 0.5rem;
+    display: grid;
+    grid-template-rows: repeat(5, 1fr);
+    gap: 4px;
+    opacity: 0.32;
+  }
+  .card-back-slats > span {
+    background: var(--stem);
+  }
+  .hand-cards .card-back {
+    place-items: center start;
+  }
+  .card-back-say {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    padding: 0.625rem;
+    background: #071517;
+    color: #f3f7f4;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .card-back-say > .play-card-state {
+    align-self: center;
+    margin: 0;
+  }
+
+  /* The played card hits the table and flies off to the TV. */
+  .card-slam {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .card-slam > * {
+    grid-area: 1 / 1;
+  }
+  .card-slam-card {
+    display: grid;
+    width: 13rem;
+  }
+  .card-slam-card .card-art {
+    height: 10rem;
+  }
+  .card-slam-card .play-card-name {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .card-slam-ring {
+    width: 18rem;
+    height: 18rem;
+    background: repeating-conic-gradient(#fff 0 5deg, transparent 5deg 24deg);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .dock-play {
+    background: var(--ground);
+  }
+  /* A sheet can be pulled down by its grip. */
+  .sheet {
+    z-index: 6;
+    padding-top: 0;
+  }
+  .sheet::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 12rem;
+    background: inherit;
+  }
+  .sheet-grip {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 1.75rem;
+    margin-bottom: -0.5rem;
+    cursor: grab;
+    touch-action: none;
+  }
+  .sheet-grip::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem 0 -0.25rem;
+  }
+  .sheet-grip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0.625rem;
+    width: 3.5rem;
+    height: 0.375rem;
+    margin-left: -1.75rem;
+    border-radius: 1rem;
+    background: var(--line);
+  }
+  .sheet-dialog > .sheet-grip {
+    display: none;
+  }
+  /* The song is locked in with one button, a card is played with the other: one at a time. */
+  .phone-main:has(.dock-play) > .dock:not(.dock-play) {
+    display: none;
+  }
+  .stem-choice {
+    display: grid;
+    gap: 0.5rem;
+  }
+  /* One group for each part of the song, as wide as its number of keys, so the rows always fill up. */
+  .stem-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-height: 44dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .stem-part {
+    display: flex;
+    flex: var(--n) 1 calc(var(--n) * 5rem);
+    gap: 2px;
+  }
+  .stem-part > button {
+    box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--stem) 65%, var(--color-ink));
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 3.25rem;
+    background: var(--stem);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .stem-picker[data-picked] button:not([aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--stem) 35%, var(--color-ink));
+    color: #fff;
+  }
+  .stem-part > button[aria-pressed="true"] {
+    outline: 2px solid white;
+    outline-offset: -3px;
+  }
+  .stem-part > button:focus-visible {
+    outline: 3px dashed var(--color-ink);
+    outline-offset: -4px;
+  }
+
+  /* ---------- Card games: Timeline and Name the year ---------- */
+  .headrail-tokens {
+    --token: 1.875rem;
+    gap: 0.25rem;
+    margin-right: -0.25rem;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.25rem;
+  }
+  .mode-told {
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.375rem;
+    background: #0a1b1e;
+  }
+  .modes {
+    display: grid;
+    gap: 0.625rem;
+    padding: 0.625rem;
+    border-radius: 0.5rem;
+    background: #0a1b1e;
+  }
+  .mode-list {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.1fr;
+    gap: 0.375rem;
+  }
+  .mode-choice,
+  .mode-target > label {
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    min-height: 3.25rem;
+    border: 3px solid var(--color-ink-line);
+    border-radius: 0.375rem;
+    background: var(--color-ink-raised);
+    font-family: var(--font-display);
+    text-align: center;
+  }
+  .mode-choice {
+    padding: 0.25rem;
+    font-weight: 850;
+    font-stretch: 92%;
+    font-size: 1rem;
+    line-height: 1.1;
+  }
+  .mode-text {
+    padding-inline: 0.25rem;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .mode-target {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 3.5rem);
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .mode-target > span {
+    padding-left: 0.25rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .mode-target > label {
+    min-height: 3rem;
+    font-weight: 900;
+    font-size: 1.25rem;
+  }
+  :is(.mode-choice, .mode-target > label):has(:checked) {
+    border-color: #071517;
+    background: var(--color-bass);
+    color: var(--color-ink);
+  }
+  :is(.mode-choice, .mode-target > label):has(:focus-visible) {
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+  }
+
+  .table-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding-block: 0.875rem;
+    border-block: 3px solid #071517;
+    background: var(--color-ink-raised);
+    box-shadow:
+      inset 0 2px 0 var(--color-ink-line),
+      0 5px 0 #071517;
+  }
+  .table-panel > :not(.row-scroll) {
+    margin-inline: 1rem;
+  }
+  .row-title {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .row-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .row-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .row-scroll:focus-visible {
+    outline-offset: -3px;
+  }
+  .row-line {
+    position: relative;
+    height: calc(var(--card-w) * 1.4 + 1.25rem);
+    margin-inline: auto;
+    padding-top: 0.25rem;
+  }
+  .row-scroll:has(.is-won, .row-mark, .row-tag) > .row-line {
+    height: calc(var(--card-w) * 1.4 + 2.25rem);
+  }
+  .row-line .song-card {
+    --card-w: inherit;
+  }
+  .row-card,
+  .row-held {
+    position: absolute;
+    left: 0;
+    top: 0.375rem;
+  }
+  .row-none {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    color: var(--fg-soft);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .row-held {
+    z-index: 3;
+  }
+  .row-held[data-free] {
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .row-held[data-free] .song-card {
+    box-shadow:
+      0 0 0 3px #071517,
+      0 0 0 7px var(--light);
+    border-radius: 0.4rem;
+  }
+  .row-held[data-free]:active {
+    cursor: grabbing;
+  }
+  .row-held[data-free]:active .song-card {
+    scale: 1.07;
+  }
+  .row-held .song-card {
+    transition: scale 140ms var(--ease-out);
+  }
+  .row-held:focus-visible {
+    outline-offset: 9px;
+  }
+  .row-tag {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    max-width: 6.5rem;
+    padding: 0.125rem 0.5rem;
+    transform: translate(-50%, -45%);
+    overflow: hidden;
+    border: 2px solid #071517;
+    border-radius: 0.25rem;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* A gap is narrow, the place to touch is not. */
+  .row-gap {
+    position: absolute;
+    z-index: 2;
+    top: 0.375rem;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: calc(var(--card-w) * 1.4);
+    margin-left: -1.5rem;
+  }
+  .row-gap > i {
+    width: 0.375rem;
+    height: 62%;
+    border-radius: 1rem;
+    background: var(--color-ink-line);
+  }
+  @media (hover: hover) {
+    .row-gap:hover > i {
+      background: var(--fg);
+    }
+  }
+  .row-mark {
+    align-content: center;
+    width: 4rem;
+    margin-left: -2rem;
+  }
+  .row-mark > b {
+    max-width: 4.5rem;
+    padding: 0 0.375rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row-words {
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .loose {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .loose > .row-words {
+    flex: 1;
+    text-align: left;
+  }
+  .loose-token {
+    position: relative;
+    z-index: 4;
+    flex: none;
+    touch-action: none;
+    cursor: grab;
+  }
+  .loose-token[data-placed] {
+    opacity: 0.45;
+  }
+  .hand ~ .table-panel {
+    margin-top: 0;
+  }
+
+  .bonus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .bonus:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr) 6.75rem;
+  }
+  .bonus .field {
+    gap: 0.375rem;
+  }
+  .bonus .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9375rem;
+  }
+  .bonus .field-input {
+    min-height: 3rem;
+    border-color: #fff;
+    background: #fff;
+    color: var(--color-ink);
+    caret-color: var(--color-ink);
+    font-weight: 600;
+  }
+  .bonus .field-input::placeholder {
+    color: #46595c;
+    font-weight: 500;
+  }
+  .gain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .shop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+  .shop-offer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.625rem;
+    border: 3px solid var(--edge);
+    border-radius: 0.5rem;
+    background: var(--color-ink-raised);
+    box-shadow: 0 5px 0 #071517;
+    text-align: left;
+    line-height: 1.15;
+  }
+  .shop-offer .token-count {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.125rem;
+  }
+  .shop-offer > span:last-child {
+    display: grid;
+    min-width: 0;
+  }
+  .shop-offer small {
+    color: var(--fg-soft);
+    font-size: 0.875rem;
+  }
+  .shop-offer:disabled {
+    border-color: var(--color-ink-line);
+    background: #0a1b1e;
+    box-shadow: none;
+    color: var(--fg-soft);
+  }
+  .shop-offer:disabled > .token {
+    opacity: 0.55;
+  }
+
+  .year-dial {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    margin-inline: 0 !important;
+  }
+  .year-type {
+    justify-self: center;
+  }
+  .year-type > input {
+    width: 3.7em;
+    padding: 0;
+    border: 0;
+    border-bottom: 4px solid var(--color-ink-line);
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 120%;
+    font-size: clamp(3.25rem, 18vw, 4.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--light);
+  }
+  .year-type > input::placeholder {
+    color: var(--color-ink-line);
+  }
+  .year-type > input:focus {
+    outline: none;
+    border-bottom-color: var(--light);
+  }
+  .year-window {
+    position: relative;
+    border-block: 3px solid #071517;
+    background: #0a1b1e;
+  }
+  /* The needle. */
+  .year-window::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -0.375rem;
+    bottom: -0.375rem;
+    width: 0.375rem;
+    margin-left: -0.1875rem;
+    border-radius: 1rem;
+    background: var(--light);
+    box-shadow: 0 0 0 2px #071517;
+    pointer-events: none;
+  }
+  .year-ruler {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    cursor: grab;
+  }
+  .year-ruler[data-held] {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .year-ruler::-webkit-scrollbar {
+    display: none;
+  }
+  .year-ruler:focus-visible {
+    outline-offset: -3px;
+  }
+  .year-ticks {
+    display: flex;
+    width: max-content;
+    padding-inline: calc(50% - 8px);
+  }
+  .year-ticks > span {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 4.75rem;
+    scroll-snap-align: center;
+  }
+  .year-ticks > span::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    bottom: 0;
+    width: 2px;
+    height: 0.875rem;
+    background: var(--color-ink-line);
+  }
+  .year-ticks > span[data-five]::before {
+    height: 1.375rem;
+    background: var(--fg-soft);
+  }
+  .year-ticks > span[data-ten]::before {
+    left: 6px;
+    width: 4px;
+    height: 1.875rem;
+    background: #fff;
+  }
+  .year-ticks b {
+    position: absolute;
+    left: 50%;
+    top: 0.75rem;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-size: 1.0625rem;
+    line-height: 1;
+  }
+  .year-decades {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-inline: 1rem;
+  }
+  .year-decades > button {
+    min-width: 0;
+    min-height: 3rem;
+    border-radius: 0.25rem;
+    background: #0a1b1e;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .year-decades > button[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--color-ink);
+  }
+
+  .said {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .said > li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+  }
+  .said > li > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .said > li > b {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.75rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .answer.answer-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+    padding-bottom: 1.75rem;
+  }
+  .answer-card > .song-card {
+    --card-w: 7.75rem;
+  }
+  .checks {
+    display: grid;
+    gap: 0.5rem;
+    line-height: 1.3;
+  }
+  .checks > li {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .checks > li > .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.0625rem;
+    stroke-width: 3;
+    color: var(--bad);
+  }
+  .checks > li[data-ok] > .icon {
+    color: var(--good);
+  }
+  .checks > li[data-ok] {
+    font-weight: 700;
+  }
+  .checks > .checks-tokens {
+    align-items: center;
+    margin-top: 0.25rem;
+    font-weight: 700;
+  }
+  .checks-tokens .token-count {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.5rem;
+  }
+  .standings-note .token-count {
+    font-size: 1rem;
+  }
+
+  /* ---------- Steal ---------- */
+  /* A key as big as the screen allows. The face goes down into its base. */
+  .steal-target {
+    position: relative;
+    display: grid;
+    flex: 1;
+    min-height: 14rem;
+    width: 100%;
+    padding-bottom: 0.875rem;
+    border-radius: 0.75rem;
+    background: #071517;
+    color: #fff;
+  }
+  .phone .steal-target {
+    margin-top: 4.5rem;
+  }
+  .steal-target {
+    touch-action: none;
+  }
+  .steal-slide {
+    display: grid;
+  }
+  .steal-face {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-drums);
+    box-shadow:
+      inset 0 0 0 3px #071517,
+      inset 0 0.625rem 0 rgb(255 255 255 / 0.35),
+      inset 0 -0.5rem 0 rgb(14 34 38 / 0.25);
+    color: var(--color-ink);
+    transition: transform 80ms var(--ease-out);
+  }
+  .steal-face::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 45%;
+    width: 70rem;
+    height: 70rem;
+    margin: -35rem 0 0 -35rem;
+    opacity: 0.16;
+    background: repeating-conic-gradient(var(--color-ink) 0 7deg, transparent 7deg 18deg);
+  }
+  .steal-word {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 125%;
+    font-size: clamp(3.25rem, 20vw, 6.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    transform: rotate(-4deg);
+    color: #fff;
+    -webkit-text-stroke: 0.16em #071517;
+    paint-order: stroke fill;
+    text-shadow: 0 0.12em 0 #071517;
+  }
+  .steal-face > small {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .steal-target:is(:active, .is-pressed) > .steal-face {
+    transform: translateY(0.75rem);
+  }
+  .steal-target:disabled {
+    opacity: 0.8;
+  }
+  .steal-buddy {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 1.25rem);
+    width: 7rem;
+    margin-left: -3.5rem;
+  }
+
+  /* ---------- Reveal ---------- */
+  .points-won {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 125%;
+    font-size: clamp(5rem, 34vw, 9rem);
+    line-height: 0.82;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .answer {
+    padding: 1rem;
+    border: 3px solid var(--edge);
+    border-radius: 0.5rem;
+    background: var(--color-ink-raised);
+    box-shadow: 0 6px 0 #071517;
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    align-items: end;
+    gap: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .answer-cover {
+    aspect-ratio: 1;
+    transform: rotate(-3deg);
+    box-shadow:
+      0 0 0 3px #071517,
+      5px 7px 0 3px #071517;
+  }
+  .answer-cover .cover {
+    aspect-ratio: auto;
+    width: 100%;
+    height: 100%;
+  }
+  .answer-year {
+    margin-bottom: 0.375rem;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 115%;
+    font-size: 2.25rem;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Players and scores ---------- */
+  .others {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  /* A leaning plate behind each row; what is on it stays straight. */
+  .others > li,
+  .standings > li {
+    position: relative;
+    z-index: 0;
+  }
+  .others > li::before,
+  .standings > li::before {
+    content: "";
+    position: absolute;
+    inset: 0 0.1875rem;
+    z-index: -1;
+    transform: skewX(-8deg);
+    background: var(--raised);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--raised) 80%, var(--color-ink));
+  }
+  .others > li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.375rem 0.75rem;
+  }
+  .others > li[data-away] > .buddy {
+    opacity: 0.45;
+  }
+  .phone-details > summary {
+    padding-inline: 0.875rem;
+    border-radius: 0.375rem;
+    background: #0a1b1e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3rem;
+    font-weight: 700;
+    list-style: none;
+  }
+  .phone-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .phone-details[open] > summary > .icon {
+    transform: rotate(180deg);
+  }
+
+  .standings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .standings > li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 1rem;
+  }
+  .standings > li[data-active] {
+    color: var(--ground);
+  }
+  .standings > li[data-active]::before {
+    background: var(--fg);
+    box-shadow: 0 3px 0 var(--color-drums);
+  }
+  .standings-away {
+    color: var(--fg-soft);
+  }
+  .standings > li[data-active] :is(.standings-note, .standings-away) {
+    color: inherit;
+  }
+  .standings > li > :not(.standings-bar) {
+    position: relative;
+  }
+  .standings-place {
+    width: 1.25rem;
+    flex: none;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .standings-name {
+    min-width: 0;
+    flex: 1;
+    font-weight: 700;
+    overflow-wrap: break-word;
+    line-height: 1.2;
+  }
+  .standings-note {
+    display: inline-block;
+    margin-left: 0.5rem;
+    color: var(--fg-soft);
+    font-weight: 500;
+  }
+  .standings-score {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-size: 1.375rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .standings-final > li {
+    min-height: 3.75rem;
+  }
+  .standings-final > li:first-child {
+    min-height: 5.5rem;
+  }
+  .standings-final > li:first-child .standings-name {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 118%;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .standings-final > li:first-child .standings-score {
+    font-size: 2.25rem;
+  }
+  .standings-final > li {
+    color: #fff;
+  }
+  .standings-final > li:first-child:has(> .standings-bar) {
+    color: var(--color-ink);
+  }
+  .standings-final .standings-note {
+    color: inherit;
+  }
+  .standings-final > li:first-child > .row-buddy {
+    width: 4rem;
+  }
+  /* Energy along the bottom edge; only the leader's row is filled. */
+  .standings-bar {
+    position: absolute;
+    inset: auto 0.1875rem 0;
+    height: 0.375rem;
+    z-index: -1;
+    transform-origin: 0 50%;
+    background: var(--stem);
+  }
+  .standings-final > li:first-child > .standings-bar {
+    inset: 0;
+    height: auto;
+    clip-path: polygon(0.4rem 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
+    background: linear-gradient(color-mix(in srgb, var(--stem) 70%, white) 0 14%, var(--stem) 14%);
+  }
+
+  /* ---------- Live room ---------- */
+  .live {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+  }
+  .live-rail {
+    padding-bottom: 0.5rem;
+  }
+  .live-rail .headrail-row {
+    max-width: 100rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .live-rail-mark {
+    font-size: 1.25rem;
+  }
+  .live-rail > .meter {
+    height: 0.5rem;
+  }
+
+  .live-lobby {
+    display: grid;
+    flex: 1;
+  }
+  .live-invite {
+    position: relative;
+    border-bottom: 4px solid var(--color-ink-line);
+    background:
+      linear-gradient(rgb(14 34 38 / 0.25), rgb(14 34 38 / 0.6) 70%),
+      url("/stage/phone-lobby.webp") 50% 12% / cover;
+  }
+  .live-invite .code-tiles > span {
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 5px 0 #071517;
+    border-radius: 3px;
+  }
+  .live-invite > :is(.state-title, .live-address) {
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    background: #0a1b1e;
+  }
+  .live-seats .row-buddy {
+    width: 3.25rem;
+  }
+  .live-invite {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: 2rem 1rem;
+  }
+  .live-code {
+    font-size: clamp(2.5rem, 13vw, 3.5rem);
+  }
+  .live-qr {
+    width: min(100%, 15rem);
+    padding: 0.875rem;
+    border-radius: 0.375rem;
+    background: #fff;
+    box-shadow: 0 6px 0 #071517;
+  }
+  .live-qr > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .live-address {
+    overflow-wrap: anywhere;
+  }
+  .live-seats > .dock {
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+  .live-seats {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2rem 1rem 1rem;
+  }
+  .live-playlist {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .live-round {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  /* The still is framed so that the blind hangs in the middle and everybody has floor to stand on. */
+  .live-stage {
+    position: relative;
+    display: flex;
+    height: clamp(17rem, 42dvh, 28rem);
+    overflow: hidden;
+    container-type: size;
+    background:
+      linear-gradient(transparent 70%, rgb(7 21 23 / 0.55)),
+      var(--stage) 50% 15% / 100% auto no-repeat var(--color-ink);
+  }
+  .live-stage[data-revealed] {
+    height: auto;
+    container-type: normal;
+  }
+  .live-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 -20%;
+    opacity: 0.12;
+    pointer-events: none;
+    background: radial-gradient(closest-side, var(--light), transparent);
+  }
+  .live-stage > .live-blind {
+    background: none;
+  }
+  .live-stage:not([data-revealed]) > .live-blind {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+  .live-round[data-phase="steal_open"] {
+    --stage: url("/stage/phone-steal.webp");
+  }
+  .live-round[data-phase="steal_locked"] {
+    --stage: url("/stage/phone-steal.webp");
+  }
+  .crew {
+    position: absolute;
+    inset: auto 3cqw 3cqh;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1.5cqw;
+    pointer-events: none;
+  }
+  .crew-buddy {
+    flex: 0 1 auto;
+    min-width: 0;
+    width: min(26cqh, 15cqw);
+    transform-origin: 50% 100%;
+    transition: transform var(--t-move) var(--ease-out);
+  }
+  .crew-buddy.is-up {
+    transform: translateY(-1cqh) scale(1.38);
+    z-index: 1;
+    margin-inline: 1.5cqw;
+  }
+  .crew[data-many] {
+    gap: 0;
+  }
+  .crew[data-many] > .crew-buddy {
+    width: min(20cqh, 9cqw);
+  }
+  .live-blind {
+    width: 100%;
+    height: 100%;
+  }
+  /* The call: who is up. The plate is as wide as its words. */
+  .stage-call {
+    position: absolute;
+    z-index: 1;
+    left: 4cqw;
+    top: 5cqh;
+    max-width: 92cqw;
+    padding: 0.3em 0.6em 0.38em;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 118%;
+    font-size: min(12cqh, 9cqw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .stage-call > span {
+    display: inline;
+  }
+  .stage-call > span[data-long] {
+    display: block;
+    font-stretch: 70%;
+    font-size: min(1em, 150cqw / var(--n));
+    letter-spacing: -0.01em;
+  }
+
+  .live-answer {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    min-height: 100%;
+    padding: 1.5rem 1rem;
+  }
+  .live-answer-cover {
+    transform: rotate(-3deg);
+    box-shadow:
+      0 0 0 4px #071517,
+      6px 9px 0 4px #071517;
+  }
+  .live-answer-words {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 3px solid var(--edge);
+    border-radius: 0.5rem;
+    background: var(--color-ink-raised);
+    box-shadow: 0 6px 0 #071517;
+    container-type: inline-size;
+    overflow-wrap: break-word;
+  }
+  .live-answer-words > .state-title {
+    font-size: clamp(1.125rem, 11cqw, 3rem);
+    line-height: 1.05;
+  }
+  .live-answer-year {
+    color: var(--color-bass);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 120%;
+    font-size: clamp(2rem, 25cqw, 8rem);
+    line-height: 0.85;
+    white-space: nowrap;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .audio-rail {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4rem;
+    padding-right: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .audio-rail-play {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    background: var(--fg);
+    color: var(--ground);
+  }
+  .audio-rail[data-blocked] .audio-rail-play {
+    background: var(--color-bass);
+    color: var(--color-ink);
+  }
+  .audio-rail-seek {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .audio-rail-seek::-webkit-slider-runnable-track {
+    height: 0.625rem;
+    background: linear-gradient(var(--fg), var(--fg)) 0 0 / calc(var(--at) * 100%) 100% no-repeat var(--color-ink-line);
+  }
+  .audio-rail-seek::-moz-range-track {
+    height: 0.625rem;
+    background: var(--color-ink-line);
+  }
+  .audio-rail-seek::-moz-range-progress {
+    height: 0.625rem;
+    background: var(--fg);
+  }
+  .audio-rail-seek::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.625rem;
+    height: 1.75rem;
+    margin-top: -0.5625rem;
+    background: var(--fg);
+  }
+  .audio-rail-seek::-moz-range-thumb {
+    width: 0.625rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--fg);
+  }
+
+  .live-panel {
+    position: relative;
+    background: var(--ground);
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding: 1.5rem 1rem;
+    border-top: 4px solid var(--light);
+  }
+  .live-panel .guess-form {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .live-clock > .live-call {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.625rem 0.75rem;
+  }
+  .live-panel .steal-word {
+    font-size: clamp(3.25rem, 18vw, 5rem);
+  }
+  .live-panel > .result-say {
+    padding-right: 7.5rem;
+  }
+  .result-buddy {
+    position: absolute;
+    right: -0.25rem;
+    bottom: 0;
+    width: 8rem;
+  }
+  .live-panel .points-won {
+    font-size: 5rem;
+    margin-bottom: 0.75rem;
+  }
+  .live-scores {
+    padding: 1.5rem 1rem 2rem;
+  }
+  .live-clock {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .live-clock-time {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 110%;
+    font-size: 3rem;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-light="ink"] .live-clock[data-urgent] .live-clock-time {
+    color: var(--bad);
+  }
+  .live-panel .time-slats {
+    height: 1.125rem;
+  }
+
+  .live[data-status="finished"] {
+    background:
+      linear-gradient(rgb(14 34 38 / 0.2), var(--color-ink)) 0 0 / 100% 178vw no-repeat,
+      url("/stage/phone-lobby.webp") 50% 0 / 100% auto no-repeat var(--color-ink);
+  }
+  .live-finished-say {
+    padding: 1.25rem;
+    border: 3px solid var(--edge);
+    border-radius: 0.5rem;
+    background: var(--color-ink-raised);
+    box-shadow: 0 6px 0 #071517;
+  }
+  .live-finished {
+    display: grid;
+    gap: 2rem;
+    width: 100%;
+    max-width: 76rem;
+    margin: auto;
+    padding: 2rem 1rem;
+  }
+  .live-finished-board {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+  }
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 4px;
+    max-width: 30rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .podium-block {
+    display: grid;
+    justify-items: center;
+  }
+  .podium-block[data-slot="left"] {
+    grid-column: 1;
+  }
+  .podium-block[data-slot="middle"] {
+    grid-column: 2;
+  }
+  .podium-block[data-slot="right"] {
+    grid-column: 3;
+  }
+  .podium-block > span:last-child {
+    display: grid;
+    place-items: start center;
+    width: 100%;
+    height: 3.5rem;
+    padding-top: 0.75rem;
+    border-top: 0.625rem solid #fff;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 2px var(--color-ink);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+  .podium-block[data-place="1"] > span:last-child {
+    height: 6rem;
+    border-top-color: var(--color-bass);
+    font-size: 2.75rem;
+  }
+  .podium-buddy {
+    width: clamp(4.5rem, 20vw, 7rem);
+  }
+  .podium-block[data-place="1"] > .podium-buddy {
+    width: clamp(6.5rem, 30vw, 11rem);
+  }
+  .live-finished-say {
+    display: grid;
+    gap: 1rem;
+  }
+  .live-finished-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .toasts {
+    position: fixed;
+    z-index: 50;
+    inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+    display: grid;
+    gap: 3px;
+    max-width: 28rem;
+    margin-inline: auto;
+    pointer-events: none;
+  }
+  .toasts > .toast {
+    pointer-events: auto;
+    padding-right: 0.25rem;
+    background: var(--color-bass);
+    color: var(--color-ink);
+  }
+  .toasts > .toast[data-tone="error"] {
+    background: var(--color-drums);
+  }
+  .toast-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-block: -0.5rem;
+  }
+
+  @media (max-width: 24rem) {
+    .phone-main {
+      gap: 1.25rem;
+      padding-top: 1.125rem;
+    }
+    .guess-form {
+      grid-template-columns: minmax(0, 1fr) 6rem;
+    }
+    .hand-table {
+      --cw: 7.25rem;
+    }
+    .play-card {
+      min-height: 10rem;
+    }
+    .hand-cards .play-card-name {
+      font-size: 0.8125rem;
+    }
+    .hand[data-grid] .play-card {
+      min-height: 7.5rem;
+    }
+    .hand[data-grid] .card-art {
+      height: 4rem;
+    }
+    .hand[data-grid] .play-card-name {
+      font-size: 0.9375rem;
+    }
+    .headrail:has(.headrail-tokens) .headrail-face {
+      display: none;
+    }
+    .headrail-tokens {
+      --token: 1.625rem;
+    }
+    /* Side by side, so the place to drag to stays in view. */
+    .dock-pair {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .dock-pair > .btn {
+      padding-inline: 0.75rem;
+      font-size: 1rem;
+      line-height: 1.15;
+    }
+    .shop-offer {
+      gap: 0.375rem;
+      padding-inline: 0.5rem;
+      font-size: 0.9375rem;
+    }
+    .answer.answer-card {
+      gap: 0.875rem;
+      padding-inline: 0.75rem;
+    }
+    .answer-card > .song-card {
+      --card-w: 6.25rem;
+    }
+    .year-decades {
+      gap: 1px;
+      margin-inline: 0;
+    }
+    .bonus:has(> :nth-child(2)) {
+      grid-template-columns: minmax(0, 1fr) 5.75rem;
+    }
+    .card-art {
+      height: 4.5rem;
+    }
+    .row-buddy,
+    .live-seats .row-buddy {
+      width: 2rem;
+    }
+    .standings > li {
+      gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+    .standings-final > li:first-child > .row-buddy {
+      width: 3rem;
+    }
+    .standings-final > li:first-child .standings-name {
+      font-size: 1rem;
+    }
+    .standings-place {
+      width: 0.875rem;
+    }
+    .phone-hero-buddy {
+      width: clamp(6rem, 20dvh, 9rem);
+    }
+    .headrail-face {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .headrail-face > .buddy {
+      width: 2.5rem;
+    }
+    .phone-say-buddy {
+      width: 5rem;
+    }
+    .phone[data-phase="won"] .phone-say-buddy {
+      width: 7rem;
+    }
+    .headrail-row {
+      gap: 0.625rem;
+    }
+    .headrail-time {
+      font-size: 1.5rem;
+    }
+    .live-rail-copy > span {
+      display: none;
+    }
+    .stem-part > button {
+      font-size: 0.8125rem;
+    }
+    .stem-part > button > .icon {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .live-lobby .live-qr {
+      width: 11rem;
+    }
+  }
+  /* On a phone the dialog comes up from the bottom, where a thumb can pull it down again. */
+  @media (max-width: 40rem) {
+    .sheet-dialog {
+      width: 100%;
+      max-width: 100%;
+      margin-bottom: 0;
+      padding-top: 0;
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+      border-radius: 0.75rem 0.75rem 0 0;
+    }
+    .sheet-dialog > .sheet-grip {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .live-rail {
+      padding-inline: 2rem;
+    }
+    .live-lobby {
+      grid-template-columns: minmax(0, 1.15fr) minmax(26rem, 1fr);
+    }
+    .live-invite {
+      padding: 3rem clamp(2rem, 6vw, 6rem);
+    }
+    .live-code {
+      font-size: clamp(3.5rem, 6vw, 6rem);
+    }
+    .live-qr {
+      width: 17rem;
+    }
+    .live-seats {
+      justify-content: center;
+      padding: 3rem clamp(2rem, 5vw, 5rem);
+    }
+
+    .live-round {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(24rem, 30vw, 31rem);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    .live-stage,
+    .live-stage[data-revealed] {
+      grid-area: 1 / 1 / 3 / 2;
+      height: auto;
+      min-height: 30rem;
+    }
+    .live[data-status="finished"] {
+      background:
+        linear-gradient(rgb(14 34 38 / 0.2), rgb(14 34 38 / 0.55)),
+        url("/stage/room-finish.webp") 50% 50% / cover;
+    }
+    .live-round > .audio-rail {
+      grid-area: 3 / 1;
+    }
+    .live-panel {
+      grid-area: 1 / 2;
+      z-index: 3;
+      margin-left: -2.5rem;
+      padding: 2.5rem 2.25rem 3rem 4.75rem;
+      min-height: 24rem;
+      border-top: 0;
+      clip-path: polygon(2.5rem 0, 100% 0, 100% 100%, 0 100%);
+    }
+    /* The slanted edge of the panel is a strip of the same light. */
+    .live-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--light);
+      clip-path: polygon(2.5rem 0, 3.125rem 0, 0.625rem 100%, 0 100%);
+    }
+    .live-scores {
+      grid-area: 2 / 2 / 4 / 3;
+      z-index: 2;
+      margin-left: -2.5rem;
+      padding: 2rem 2.25rem 2rem 4.75rem;
+      background: var(--ground);
+    }
+    .live-round > .audio-rail {
+      padding-right: 3.75rem;
+    }
+    .live-answer-words {
+      padding: 1.75rem;
+    }
+    .live-answer {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(2rem, 4vw, 4.5rem);
+      padding: clamp(2rem, 5vw, 5rem);
+    }
+    .live-answer-words {
+      gap: 0.875rem;
+    }
+    .live-blind,
+    .live-blind > .blind-content {
+      height: 100%;
+    }
+
+    .live-finished .standings-final > li {
+      min-height: 4.5rem;
+      padding-inline: 1.5rem;
+      font-size: 1.1875rem;
+    }
+    .live-finished .standings-final > li:first-child {
+      min-height: 7rem;
+    }
+    .live-finished {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 5rem;
+      padding: 3rem 2rem;
+    }
+  }
+
+  /* A short phone: the choice of game stays above the button. */
+  @media (max-height: 44rem) {
+    .phone[data-phase="lobby"] .phone-hero {
+      min-height: 4rem;
+    }
+    .mode-target {
+      grid-template-columns: minmax(0, 1fr) repeat(3, 3rem);
+    }
+    .phone[data-phase="lobby"] .phone-hero-buddy {
+      width: 5rem;
+    }
+    .phone[data-phase="lobby"] .state-title {
+      font-size: 1.75rem;
+    }
+    .phone[data-phase="lobby"] .phone-say-words {
+      gap: 0.375rem;
+    }
+  }
+
+  /* The keyboard is open: only what is needed to type and send. */
+  @media (max-height: 30rem) {
+    /* Out of sight, but still the heading of the page. */
+    .phone:is([data-phase="my_turn"], [data-phase="my_steal"]) .phone-say {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .phone-main:has(.bonus) > .dock {
+      position: static;
+    }
+    /* Sideways, with 20 seconds to answer: the row or the year has to be in view. */
+    .phone[data-phase="challenge"] .state-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .phone[data-phase="challenge"] .phone-say {
+      padding-block: 0.375rem 0.625rem;
+    }
+    .phone[data-phase="challenge"] .phone-say-buddy {
+      display: none;
+    }
+    .dock:has(> .btn + .btn) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .headrail-face {
+      display: none;
+    }
+    .phone-main {
+      padding-top: 0.75rem;
+      gap: 0.75rem;
+    }
+    .guess-panel {
+      gap: 0.625rem;
+    }
+    .phone .steal-target {
+      margin-top: 1rem;
+    }
+    .steal-buddy {
+      display: none;
+    }
+  }
+
+  /* ---------- Impact ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .state-title,
+    .points-won {
+      transform-origin: 0 60%;
+      animation: ph-slam 240ms cubic-bezier(0.3, 0, 0.2, 1) both;
+    }
+    .stage-call {
+      animation: ph-slam 260ms cubic-bezier(0.3, 0, 0.2, 1) both;
+      transform-origin: 0 50%;
+    }
+    .phone:is([data-phase="steal_open"], [data-phase="won"], [data-phase="missed"], [data-phase="winner"])
+      > .phone-main {
+      animation: ph-shake 320ms linear 200ms;
+    }
+    .live-round:is([data-phase="steal_open"], [data-phase="resolved"]) > .live-stage {
+      animation: ph-shake 340ms linear 180ms;
+    }
+    .beat {
+      animation: ph-beat 420ms var(--ease-out);
+    }
+    .scene-glow {
+      animation: ph-glow 1.6s ease-in-out infinite alternate;
+    }
+    :is([data-phase="steal_open"], [data-phase="my_steal"]) > .scene > .scene-glow {
+      animation-duration: 420ms;
+    }
+    .live-stage[data-playing]::before {
+      animation: ph-glow 480ms ease-in-out infinite alternate;
+    }
+    .phone-hero-buddy,
+    .crew-buddy {
+      animation: ph-land 520ms cubic-bezier(0.5, 0, 0.75, 0) both;
+    }
+    .phone-say-buddy,
+    .result-buddy,
+    .podium-buddy {
+      animation: ph-land 420ms cubic-bezier(0.5, 0, 0.75, 0) both;
+    }
+    .steal-buddy {
+      animation: ph-peek 420ms var(--ease-out) 200ms both;
+    }
+    .played-card {
+      animation: ph-table 380ms cubic-bezier(0.4, 0, 0.7, 0.4) both;
+    }
+    .card-slam-card {
+      animation: ph-play 1.15s linear both;
+    }
+    .card-slam-ring {
+      animation: ph-ring 480ms var(--ease-out) 280ms both;
+    }
+    .phone-main:has(.card-slam) > .guess-panel {
+      animation: ph-shake 260ms linear 290ms;
+    }
+    .answer-cover,
+    .live-answer-cover {
+      animation: ph-cover 460ms cubic-bezier(0.3, 0, 0.3, 1) 260ms both;
+    }
+    [data-page-hidden] .scene-glow,
+    [data-page-hidden] .live-stage::before {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-slam {
+      display: none;
+    }
+    .time-slats > span > i,
+    .card-body,
+    .play-card {
+      transition: none;
+    }
+  }
+}
+
+@keyframes ph-slam {
+  from {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes ph-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(-6px, 4px);
+  }
+  35% {
+    transform: translate(5px, -3px);
+  }
+  55% {
+    transform: translate(-3px, 2px);
+  }
+  78% {
+    transform: translate(2px, -1px);
+  }
+}
+@keyframes ph-beat {
+  from {
+    transform: scale(1.3);
+  }
+}
+@keyframes ph-glow {
+  from {
+    opacity: 0.05;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+/* Falls, squashes, stands up. */
+@keyframes ph-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-120%) scale(0.94, 1.08);
+  }
+  20% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(0) scale(1.14, 0.84);
+    animation-timing-function: ease-out;
+  }
+}
+@keyframes ph-peek {
+  from {
+    transform: translateY(75%);
+  }
+}
+@keyframes ph-table {
+  0% {
+    opacity: 0;
+    transform: translateY(-3rem) rotate(9deg) scale(1.7);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes ph-play {
+  0% {
+    opacity: 0;
+    transform: translateY(38vh) rotate(-16deg) scale(0.7);
+    animation-timing-function: ease-out;
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(-4vh) rotate(7deg) scale(1.35);
+    animation-timing-function: ease-in;
+  }
+  25% {
+    transform: rotate(-3deg) scale(1);
+  }
+  66% {
+    transform: rotate(-3deg) scale(1);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-110vh) rotate(5deg) scale(0.75);
+  }
+}
+@keyframes ph-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes ph-cover {
+  from {
+    opacity: 0;
+    transform: translate(30%, -40%) rotate(22deg) scale(1.8);
+  }
+  40% {
+    opacity: 1;
+  }
+}

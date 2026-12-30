@@ -1,0 +1,17 @@
+/ Which game, and how many cards win it. Plain radio buttons; the texts follow through :has() in pages.css.
+.modes.solo-modes
+  fieldset.mode-list
+    legend.sr-only = t(".legend")
+    - SoloModes::MODES.each do |mode|
+      label.mode-choice
+        = radio_button_tag "game[mode]", mode, game.mode == mode, id: "mode-#{mode}", class: "sr-only"
+        b = t("games.modes.#{mode}.name")
+  - SoloModes::MODES.each do |mode|
+    p.mode-text class="mode-text-#{mode}" = t("games.modes.#{mode}.text")
+  fieldset.mode-target
+    legend.sr-only = t(".target")
+    span aria-hidden="true" = t(".target")
+    - SoloModes::TARGETS.each do |target|
+      label
+        = radio_button_tag "game[target]", target, game.target == target, id: "target-#{target}", class: "sr-only"
+        b = target

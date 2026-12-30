@@ -1,0 +1,37 @@
+- roles = Role.for_groups.ordered
+= form_with model: [:admin, @group], class: "admin-form is-wide" do |f|
+  = render "admin/shared/errors", record: @group
+  .field
+    = f.label :name, t(".name"), class: "field-label"
+    = f.text_field :name, class: "field-input", required: true, maxlength: 80, autocomplete: "off"
+  .field
+    = f.label :description, t(".description"), class: "field-label"
+    = f.text_area :description, rows: 3, class: "field-input", maxlength: 1000, "aria-describedby": "group-description-hint"
+    p#group-description-hint.field-hint = t(".description_hint")
+  .field
+    = f.label :image, t(".image"), class: "field-label"
+    - if @group.persisted? && @group.image.attached?
+      = group_picture(@group, class: "admin-cover-lg")
+      label.check
+        = check_box_tag :remove_image, "1", false
+        span = t(".remove_image")
+    = f.file_field :image, accept: Group::IMAGE_TYPES.join(","), class: "field-input", "aria-describedby": "group-image-hint"
+    p#group-image-hint.field-hint = t(".image_hint")
+  fieldset
+    legend.field-label = t(".joining")
+    - Group::JOINING.each do |joining|
+      label.check
+        = f.radio_button :joining, joining
+        span
+          span.block = t("admin.groups.joining.#{joining}.name")
+          span.field-hint = t("admin.groups.joining.#{joining}.text")
+  .field
+    = f.label :joining_role_id, t(".role"), class: "field-label"
+    = f.select :joining_role_id, roles.map { |role| [role.name.upcase_first, role.id] }, { include_blank: t("admin.groups.no_role") }, class: "field-input", "aria-describedby": "group-role-hint"
+    p#group-role-hint.field-hint = t(".role_hint")
+  details.access-more open=(@effects || @group.effects.any?)
+    summary.title-sm = t(".rules")
+    p.body = t(".rules_text")
+    = render "admin/access/rules", effects: @effects&.permit!&.to_h || @group.effects, who: "group"
+  div
+    = f.button (@group.persisted? ? t(".save") : t(".create")), type: :submit, name: nil, class: "btn btn-primary"

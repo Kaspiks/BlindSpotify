@@ -1,0 +1,31 @@
+<%# Two halves that sit side by side while there is room and stack when there is not, also where media queries are ignored.
+    dir="rtl" puts the picture on the right on a wide screen and still first on a phone. %>
+<% editing = local_assigns.fetch(:editing, false) %>
+<% right = block["side"] == "right" %>
+<% picture = email_image(block["src"], width: 250, alt: block["alt"], style: "color:#46595C") %>
+<% picture ||= email_placeholder(:empty_feature) if editing %>
+<% link = email_url(block["url"]) if block["label"].present? %>
+<% words_width = picture ? 288 : EmailHelper::TEXT_WIDTH %>
+<tr data-block-id="<%= block["id"] %>">
+  <td class="em-pad" align="left" dir="<%= right && picture ? "rtl" : "ltr" %>" style="padding:16px 28px;font-size:0">
+    <!--[if mso]><table role="presentation" width="538" cellpadding="0" cellspacing="0" border="0"><tr><![endif]-->
+    <% if picture %>
+      <!--[if mso]><td width="250" valign="middle"><![endif]-->
+      <div class="em-side em-soft" dir="ltr" style="display:inline-block;width:100%;max-width:250px;vertical-align:middle"><%= picture %></div>
+      <!--[if mso]></td><![endif]-->
+    <% end %>
+    <!--[if mso]><td width="<%= words_width %>" valign="middle"><![endif]-->
+    <div class="em-side" dir="ltr" style="display:inline-block;width:100%;max-width:<%= words_width %>px;vertical-align:middle">
+      <div class="em-side-words em-plain em-rich em-text" style="padding:<%= picture ? (right ? "0 24px 0 0" : "0 0 0 24px") : "0" %>;font-family:<%= EmailHelper::EMAIL_FONTS["Plain"] %>;font-size:16px;line-height:1.5;color:#0E2226;text-align:left;word-break:break-word">
+        <% if block["title"].present? %>
+          <h2 class="em-heavy" style="margin:0 0 8px;font-family:<%= EmailHelper::EMAIL_FONTS["Heavy"] %>;font-size:21px;line-height:1.2;font-weight:900;letter-spacing:-0.01em"><%= block["title"] %></h2>
+        <% end %>
+        <%= email_rich_text(block["html"]) if block["html"].present? %>
+        <% if link %>
+          <a href="<%= link %>" class="em-text" style="display:inline-block;padding:10px 0;font-size:16px;line-height:24px;font-weight:800;color:#0E2226;text-decoration:underline"><%= block["label"] %></a>
+        <% end %>
+      </div>
+    </div>
+    <!--[if mso]></td></tr></table><![endif]-->
+  </td>
+</tr>

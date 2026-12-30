@@ -1,0 +1,3 @@
+- content_for :title, t("newsletters.show.page_title")
+= render layout: "newsletters/door", locals: { title: t("newsletters.show.title"), text: t("newsletters.show.text") } do
+  = render "shared/newsletter_form", source: "newsletter", email: @email, error: @error, button: "btn btn-primary"

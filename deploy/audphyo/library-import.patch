@@ -1,0 +1,142 @@
+--- a/playlist_import.py
++++ b/playlist_import.py
+@@ -20,6 +20,7 @@
+ import argparse
+ import base64
+ import json
++import os
+ import re
+ import shutil
+ import subprocess
+@@ -238,11 +239,25 @@
+     return re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name).strip(". ")[:150] + ".mp3"
+ 
+ 
++def library_files(directory: Path) -> dict[str, Path | None]:
++    """Index the owner's Audphyo inbox, excluding symlinks and ambiguous names."""
++    files = {}
++    if directory.is_dir() and not directory.is_symlink() and not directory.parent.is_symlink():
++        for path in directory.iterdir():
++            if path.suffix.lower() == ".mp3" and not path.is_symlink() and path.is_file():
++                key = unicodedata.normalize("NFC", path.name).casefold()
++                files[key] = None if key in files else path
++    return files
++
++
+ def run_import(url: str, out: Path, *, limit: int | None = None, client_id: str = "", secret: str = "",
+-               cookies: str = "", on_update=None) -> dict:
++               cookies: str = "", on_update=None, library: Path | None = None) -> dict:
+     """Imports a playlist into `out`. `on_update(state)` is called after every change, for progress reporting.
+     A track that fails never stops the others."""
+-    _check_cookies(cookies)
++    if library is None:
++        _check_cookies(cookies)
++    else:
++        recordings = library_files(library)
+     state: dict = {"status": "reading playlist", "tracks": []}
+     notify = on_update or (lambda s: None)
+     notify(state)
+@@ -255,6 +270,19 @@
+     out.mkdir(parents=True, exist_ok=True)
+     for t in state["tracks"]:
+         try:
++            if library is not None:
++                # The inbox and temporary jobs share /data. Removing the job preserves the original.
++                path = recordings.get(unicodedata.normalize("NFC", safe_name(t)).casefold())
++                if path is None:
++                    raise RuntimeError("No matching recording in the library")
++                dest = out / f"{t['n']:03d}.mp3"
++                os.link(path, dest, follow_symlinks=False)
++                if dest.is_symlink() or not dest.is_file():
++                    dest.unlink()
++                    raise RuntimeError("Invalid recording")
++                t.update(status="done", file=dest.name, filename=safe_name(t), bytes=dest.stat().st_size)
++                notify(state)
++                continue
+             t["status"] = "searching"
+             notify(state)
+             ranked = ranked_matches(t, search_youtube(t, cookies=cookies))
+@@ -278,7 +306,8 @@
+         except Exception as e:
+             t.update(status="error", error=str(e))
+         notify(state)
+-        time.sleep(1)  # be gentle: bursts of requests are what trigger YouTube's bot check
++        if library is None:
++            time.sleep(1)  # be gentle: bursts of requests are what trigger YouTube's bot check
+     ok = sum(t["status"] == "done" for t in state["tracks"])
+     state.update(status="done", done=ok, failed=len(state["tracks"]) - ok)
+     notify(state)
+--- a/relay/relay.py
++++ b/relay/relay.py
+@@ -314,7 +314,7 @@
+         self.root.mkdir(parents=True, exist_ok=True)
+         self.jobs: dict[str, dict] = {}
+         self.lock = threading.Lock()
+-        self.work: queue.Queue[tuple[str, str, int | None]] = queue.Queue()
++        self.work: queue.Queue[tuple[str, str, int | None, Path | None]] = queue.Queue()
+         self.active: str | None = None
+         # Job IDs are kept in memory, so files left behind by a restart can no longer be collected.
+         for path in self.root.iterdir():
+@@ -322,11 +322,11 @@
+                 shutil.rmtree(path, ignore_errors=True)
+         threading.Thread(target=self._worker, daemon=True).start()
+ 
+-    def submit(self, url: str, limit: int | None) -> str:
++    def submit(self, url: str, limit: int | None, library: Path | None = None) -> str:
+         job_id = uuid.uuid4().hex
+         with self.lock:
+             self.jobs[job_id] = {"state": {"status": "queued", "tracks": []}, "touched": time.monotonic()}
+-        self.work.put((job_id, url, limit))
++        self.work.put((job_id, url, limit, library))
+         return job_id
+ 
+     def _publish(self, job_id: str, state: dict) -> None:
+@@ -338,7 +338,7 @@
+ 
+     def _worker(self) -> None:
+         while True:
+-            job_id, url, limit = self.work.get()
++            job_id, url, limit, library = self.work.get()
+             with self.lock:
+                 if job_id not in self.jobs:
+                     continue
+@@ -350,7 +350,7 @@
+                 result = playlist_import.run_import(
+                     url, self.root / job_id, limit=limit, client_id=os.environ.get("SPOTIFY_CLIENT_ID", ""),
+                     secret=os.environ.get("SPOTIFY_CLIENT_SECRET", ""), cookies=cookies,
+-                    on_update=lambda state: self._publish(job_id, state),
++                    on_update=lambda state: self._publish(job_id, state), library=library,
+                 )
+                 log(f"import {job_id[:8]}: {result['done']} downloaded, {result['failed']} failed")
+             except ImportCancelled:
+@@ -703,7 +703,7 @@
+             rt = r.runtime
+             return self.reply(200, {"relay": "audphyo", "runtime": rt.state, "detail": rt.detail, "gpu": r.cfg.gpu,
+                                     "idle_minutes": r.cfg.idle_minutes, "jobs": len(r.jobs),
+-                                    "import": not playlist_import.tools_missing()})
++                                    "import": not playlist_import.tools_missing(), "library_import": True})
+         if not self.authorised():
+             return self.reply(401, {"error": "bad or missing token"})
+         if m and m.group(2) is None:
+@@ -818,13 +818,19 @@
+             body = json.loads(self.rfile.read(length))
+             url, limit = body["url"], body.get("limit")
+             playlist_import.parse_spotify_url(url)
++            library = None
++            if "library_owner" in body:
++                owner = body["library_owner"]
++                if type(owner) is not int or owner < 1:
++                    raise ValueError("invalid library owner")
++                library = self.relay.playlists.root.parent / "recordings" / str(owner)
+             if limit is not None and (type(limit) is not int or limit < 1):
+                 raise ValueError("limit must be a positive integer")
+         except (KeyError, TypeError, ValueError) as e:
+             return self.reply(400, {"error": f'send {{"url": "<spotify playlist link>"}}: {e}'[:400]})
+-        if missing := playlist_import.tools_missing():
++        if library is None and (missing := playlist_import.tools_missing()):
+             return self.reply(501, {"error": f"playlist import needs {', '.join(missing)} on the server"})
+-        job_id = self.relay.playlists.submit(url, limit)
++        job_id = self.relay.playlists.submit(url, limit, library)
+         self.reply(202, {"job": job_id, "status": "queued"})
+ 
+ 

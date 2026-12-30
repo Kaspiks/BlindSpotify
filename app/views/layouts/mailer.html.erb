@@ -1,13 +1,72 @@
+<%# Everything that matters is inline. The style tag only adds phones, dark mode and hover. %>
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title><%= @subject.presence || "BlindJam" %></title>
+    <!--[if mso]>
+    <xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
+    <style>.em-plain, .em-plain p, .em-plain li { font-family: Arial, sans-serif; } .em-heavy { font-family: "Arial Black", Arial, sans-serif; }</style>
+    <![endif]-->
     <style>
-      /* Email styles need to be inline */
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
+      body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+      a:hover { text-decoration-thickness: 2px !important; }
+      @media (max-width: 599px) {
+        .em-pad { padding-left: 20px !important; padding-right: 20px !important; }
+        .em-title { font-size: 28px !important; }
+        .em-btn { width: 100% !important; }
+        .em-side { max-width: 100% !important; }
+        .em-side img { max-width: 100% !important; }
+        .em-side-words { padding: 16px 0 0 !important; }
+      }
+      @media (prefers-color-scheme: dark) {
+        .em-ground { background-color: #0E2226 !important; }
+        .em-card { background-color: #183238 !important; }
+        .em-frame { background-color: #183238 !important; border-color: #587C84 !important; }
+        .em-text, .em-rich * { color: #F3F7F4 !important; }
+        .em-soft { color: #A9BFBF !important; }
+        .em-key-ink { border-color: #587C84 !important; }
+        .em-tone .em-key-ink { border-color: #0E2226 !important; }
+        .em-line-ink { background-color: #587C84 !important; }
+<% EmailHelper::EMAIL_TONES.each do |name, tone| %>        .em-heading-<%= name %> { color: <%= tone[:heading_dark] %> !important; }
+<% end %>      }
     </style>
   </head>
-
-  <body>
-    <%= yield %>
+  <body class="em-ground" style="margin:0;padding:0;background-color:#EDF2EE">
+    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EDF2EE;opacity:0"><%= yield :preheader %><%= raw("&#847;&zwnj;&nbsp;" * 60) %></div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="em-ground" bgcolor="#EDF2EE" style="background-color:#EDF2EE">
+      <tr>
+        <td align="center" style="padding:20px 10px 32px">
+          <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto">
+            <tr>
+              <td align="left" style="padding:0 0 12px">
+                <a href="<%= email_url("/") %>" class="em-text" style="display:inline-block;font-family:<%= EmailHelper::EMAIL_FONTS["Heavy"] %>;font-size:22px;font-weight:900;color:#0E2226;text-decoration:none"><img src="<%= email_image_url("logo.png") %>" alt="BlindJam" width="190" height="52" style="display:block;border:0"></a>
+              </td>
+            </tr>
+            <tr>
+              <td class="em-frame" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:3px solid #0E2226;border-bottom-width:9px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <%= yield %>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td class="em-soft em-plain" align="left" style="padding:22px 4px 0;font-family:<%= EmailHelper::EMAIL_FONTS["Plain"] %>;font-size:14px;line-height:1.5;color:#46595C">
+                <%= yield :footer %>
+                <p style="margin:0"><%= t("emails.layout.tagline") %> <a href="<%= email_url("/") %>" class="em-soft" style="color:#46595C;text-decoration:underline"><%= email_url("/").sub(%r{\Ahttps?://}, "").chomp("/") %></a></p>
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

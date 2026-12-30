@@ -3,9 +3,19 @@
 class Track < ApplicationRecord
   belongs_to :playlist, counter_cache: true
 
+  has_many :stems, class_name: "TrackStem", dependent: :destroy
+  has_one_attached :full_song
+  has_many_attached :full_layers
   has_one_attached :qr_code_image
+  # Only the clip and its mixed layers are served to players.
+  has_one_attached :clip
+  has_one_attached :excerpt
+  has_many_attached :layers
 
-  validates :deezer_id, presence: true
+  STEMS_STATUSES = %w[none waiting splitting ready failed].freeze
+
+  validates :deezer_id, presence: true, unless: -> { clip.attached? }
+  validates :stems_status, inclusion: { in: STEMS_STATUSES }
   validates :title, presence: true
   validates :artist_name, presence: true
   validates :token, presence: true, uniqueness: true
@@ -25,6 +35,70 @@ class Track < ApplicationRecord
 
   def display_name
     "#{artist_name} - #{title}"
+  end
+
+  # Uses the clip wherever a Deezer preview would play. Unlike those, it never expires.
+  def attach_clip(path)
+    clip.attach(io: StringIO.new(File.binread(path)), filename: "clip.mp3", content_type: "audio/mpeg")
+    play_clip
+  end
+
+  # The same recording, split before. The files are shared, not copied: Active Storage keeps one until nobody uses it.
+  def share_sound_of(other)
+    self.full_song = other.full_song.blob
+    self.clip = other.clip.blob
+    self.layers = other.layers.map(&:blob)
+    self.full_layers = other.full_layers.map(&:blob)
+    other.stems.includes(audio_attachment: :blob).each do |stem|
+      stems.build(stem.slice(:name, :separator_model, :sample_rate)).audio = stem.audio.blob
+    end
+    assign_attributes(other.slice(:stems_status, :stems_warnings, :clip_start_seconds))
+    play_clip
+  end
+
+  def play_clip
+    generate_token
+    self.preview_url = Rails.application.routes.url_helpers.track_preview_stream_path(token)
+    self.preview_url_expires_at = 100.years.from_now
+  end
+
+  # paths: { "drums" => "/tmp/…/drums.mp3", … }
+  def attach_layers(paths)
+    self.layers = paths.map do |name, path|
+      { io: StringIO.new(File.binread(path)), filename: "#{name}.mp3", content_type: "audio/mpeg" }
+    end
+  end
+
+  def separation_source
+    playlist.full_song_import? ? full_song : excerpt
+  end
+
+  def round_audio(seconds, name = nil)
+    if name.present?
+      return unless stems_status == "ready" && TrackStem::NAMES.include?(name)
+
+      full_layers.find { |file| file.filename.base == "part-#{name}" }
+    else
+      file = seconds == SongServer::Audio::CLIP_SECONDS ? clip : full_song
+      file if file.attached?
+    end
+  end
+
+  def round_parts
+    return {} unless stems_status == "ready"
+
+    available = full_layers.map { |file| file.filename.base.delete_prefix("part-") }
+    SongServer::Audio::LAYERS.transform_values { |parts| parts & available }.reject { |_, parts| parts.empty? }
+  end
+
+  def layer(name)
+    layers.find { |file| file.filename.base == name }
+  end
+
+  def layer_names
+    return [] unless stems_status == "ready"
+
+    SongServer::Audio::LAYERS.keys & layers.map { |file| file.filename.base }
   end
 
   def fresh_preview_url
@@ -135,27 +209,32 @@ end
 #
 # Table name: tracks
 #
-#  id                                   :bigint           not null, primary key
-#  album_cover_url                      :string
-#  album_name                           :string
-#  artist_name                          :string           not null
-#  duration_seconds                     :integer
-#  isrc(ISRC information for the track) :string
-#  position                             :integer          not null
-#  preview_url                          :string
-#  preview_url_expires_at               :datetime
-#  qr_code_digest                       :string
-#  qr_generated                         :boolean          default(FALSE), not null
-#  release_year                         :integer
-#  title                                :string           not null
-#  token                                :string           not null
-#  created_at                           :datetime         not null
-#  updated_at                           :datetime         not null
-#  deezer_album_id                      :string
-#  deezer_id                            :string           not null
-#  external_web_url                     :string
-#  playlist_id                          :bigint           not null
-#  spotify_uri                          :string
+#  id                                                      :bigint           not null, primary key
+#  album_cover_url                                         :string
+#  album_name                                              :string
+#  artist_name                                             :string           not null
+#  clip_start_seconds                                      :integer
+#  duration_seconds                                        :integer
+#  external_web_url                                        :string
+#  isrc(ISRC information for the track)                    :string
+#  position                                                :integer          not null
+#  preview_url                                             :string
+#  preview_url_expires_at                                  :datetime
+#  qr_code_digest                                          :string
+#  qr_generated                                            :boolean          default(FALSE), not null
+#  release_year                                            :integer
+#  spotify_uri                                             :string
+#  stems_error                                             :string
+#  stems_job(Separation job id on the song server)         :string
+#  stems_status(none, waiting, splitting, ready or failed) :string           default("none"), not null
+#  stems_warnings                                          :text
+#  title                                                   :string           not null
+#  token                                                   :string           not null
+#  created_at                                              :datetime         not null
+#  updated_at                                              :datetime         not null
+#  deezer_album_id                                         :string
+#  deezer_id                                               :string
+#  playlist_id                                             :bigint           not null
 #
 # Indexes
 #

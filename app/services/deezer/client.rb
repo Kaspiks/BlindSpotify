@@ -58,6 +58,10 @@ module Deezer
       response["data"] || []
     end
 
+    def search_tracks(query, limit: 10)
+      get("/search/track", { q: query, limit: limit })["data"] || []
+    end
+
     def album(album_id)
       response = get("/album/#{album_id}")
       raise NotFoundError, "Album not found" if response["error"]

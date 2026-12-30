@@ -74,7 +74,47 @@ const includedIcons = [
   "category-2",
   "list-details",
   "tag",
+  "device-tv",
+  "device-mobile",
+  "bolt",
+  "microphone",
+  "microphone-2",
+  "guitar-pick",
+  "volume",
+  "volume-off",
+  "player-skip-forward",
+  "player-stop",
+  "player-track-next",
+  "wave-sine",
+  "scissors",
+  "clock-play",
+  "crown",
+  "hand-grab",
+  "door-enter",
+  "dots",
+  "info-square",
+  "keyboard",
+  "rotate",
+  "arrows-shuffle",
+  "playlist-add",
+  "user-plus",
+  "user-minus",
+  "send",
+  "world",
+  "wifi-off",
+  "cards",
+  "dice",
+  "snowflake",
+  "piano",
+  "circle",
+  "flame",
+  "chevrons-right",
 ];
+
+// Drawn here because Tabler has none.
+const customIcons = {
+  "drum": '<path d="M4 9c0 -2 3.6 -3 8 -3s8 1 8 3s-3.6 3 -8 3s-8 -1 -8 -3" /><path d="M4 9v8c0 2 3.6 3 8 3s8 -1 8 -3v-8" /><path d="M8 12v7.5" /><path d="M16 12v7.5" /><path d="M13 9l6 -6" />',
+};
 
 // Paths to Tabler SVGs
 const tablerOutlinePath = path.join(
@@ -141,6 +181,11 @@ includedIcons.forEach(iconName => {
     .replace(/\s(stroke-linecap)="[^"]*"/g, '')
     .replace(/\s(stroke-linejoin)="[^"]*"/g, '');
 
+  spriteContent += `  <symbol id="${iconName}" viewBox="0 0 24 24">${iconContent}</symbol>\n`;
+  iconsAdded++;
+});
+
+Object.entries(customIcons).forEach(([iconName, iconContent]) => {
   spriteContent += `  <symbol id="${iconName}" viewBox="0 0 24 24">${iconContent}</symbol>\n`;
   iconsAdded++;
 });

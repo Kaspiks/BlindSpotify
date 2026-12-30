@@ -1,0 +1,48 @@
+- presenter = @presenter
+- content_for :head_actions do
+  = link_to new_admin_group_path, class: "btn btn-primary" do
+    = icon(:plus, width: 20, height: 20, "aria-hidden": true)
+    = t(".new")
+= render "admin/shared/page_head", title: presenter.page_title, lead: t(".lead")
+- if presenter.none?
+  = render "admin/shared/empty", title: t(".empty_title"), text: t(".empty_text"), action: [t(".new"), new_admin_group_path]
+- else
+  .subscriber-tools
+    = render "admin/shared/filters", filters: presenter.filters, current: presenter.state, path: ->(state) { admin_groups_path({ state: state, q: presenter.query.presence }.compact) }
+    = render layout: "admin/shared/search", locals: { url: admin_groups_path, query: presenter.query, label: t(".search") } do
+      - if presenter.state
+        = hidden_field_tag :state, presenter.state, id: nil
+  - if presenter.groups.empty?
+    = render "admin/shared/empty", title: t(".nothing_found")
+  - else
+    table.table.table-stack.is-tight
+      thead
+        tr
+          th scope="col" = t(".columns.name")
+          th scope="col" = t(".columns.joining")
+          th.num scope="col" = t(".columns.members")
+          th.num scope="col" = t(".columns.playlists")
+          th.num scope="col" = t(".columns.decks")
+          th scope="col"
+            span.sr-only = t(".columns.actions")
+      tbody
+        - presenter.groups.each do |group|
+          tr
+            td.is-main
+              = link_to admin_group_path(group), class: "cell-link"
+                = group_picture(group, class: "admin-cover")
+                span.min-w-0
+                  strong.cell-title = group.name
+                  - if group.description.present?
+                    span.small = group.description.truncate(80)
+            td data-label=t(".columns.joining") = t("admin.groups.joining.#{group.joining}.name")
+            td.num.is-named data-label=t(".columns.members") = presenter.members[group.id]
+            td.num.is-named data-label=t(".columns.playlists") = presenter.shares([group.id, "Playlist"])
+            td.num.is-named data-label=t(".columns.decks") = presenter.shares([group.id, "ArucoDeck"])
+            td.is-actions
+              .row-actions
+                = link_to edit_admin_group_path(group), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".edit", name: group.name) do
+                  = icon(:edit, "aria-hidden": true)
+                = button_to duplicate_admin_group_path(group), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".duplicate", name: group.name) do
+                  = icon(:copy, "aria-hidden": true)
+    = render "admin/shared/pages", presenter: presenter, path: ->(page) { admin_groups_path({ state: presenter.state, q: presenter.query.presence, page: page }.compact) }

@@ -19,6 +19,7 @@ module Admin
     def create
       @role = Role.new(role_params)
       if @role.save
+        AccessEvent.record("role_made", by: current_user, name: @role.name)
         redirect_to admin_roles_path, notice: t_context(".success")
       else
         render :new, status: :unprocessable_entity
@@ -29,7 +30,10 @@ module Admin
     end
 
     def update
-      if @role.update(role_params)
+      # Together: when something is wrong, the ticks of the form are not saved either.
+      saved = Role.transaction { @role.update(role_params) || raise(ActiveRecord::Rollback) }
+      if saved
+        AccessEvent.record("role_changed", by: current_user, name: @role.name)
         redirect_to admin_role_path(@role), notice: t_context(".success")
       else
         render :edit, status: :unprocessable_entity
@@ -37,11 +41,11 @@ module Admin
     end
 
     def destroy
-      if @role.users.any?
-        redirect_to admin_roles_path, alert: t_context(".cannot_delete")
+      if @role.destroy
+        AccessEvent.record("role_deleted", by: current_user, name: @role.name)
+        redirect_to admin_roles_path, notice: t_context(".success"), status: :see_other
       else
-        @role.destroy
-        redirect_to admin_roles_path, notice: t_context(".success")
+        redirect_to admin_roles_path, alert: @role.errors.full_messages.to_sentence, status: :see_other
       end
     end
 
@@ -52,7 +56,7 @@ module Admin
     end
 
     def role_params
-      params.require(:role).permit(:name, :description, permission_ids: [])
+      params.require(:role).permit(:name, :description, :is_default, :for_groups, permission_ids: [])
     end
 
     def build_index_presenter

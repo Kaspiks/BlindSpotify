@@ -1,56 +1,78 @@
-import { useState } from "react"
+import { m, useDragControls, useMotionValue } from "motion/react"
+import { useEffect, useRef, useState } from "react"
 import { liveRoomActions } from "../../../stores/liveRoomActions"
 import { useUiStore } from "../../../stores/uiStore"
 import { getSessionPlayerId } from "../../../stores/sessionContext"
+import { Icon } from "../../../ui/Icon"
 
 type Props = {
   origin: string
 }
 
+/** Puts a printed card on the table by the link in its QR code. */
 export function QrScanDrawer({ origin }: Props) {
   const open = useUiStore((s) => s.qrDrawerOpen)
   const close = useUiStore((s) => s.closeQrDrawer)
   const [raw, setRaw] = useState("")
+  const dialog = useRef<HTMLDialogElement>(null)
 
-  if (!open) return null
+  const controls = useDragControls()
+  const y = useMotionValue(0)
+
+  useEffect(() => {
+    const el = dialog.current
+    if (!el) return
+    y.jump(0)
+    if (open && !el.open) el.showModal()
+    if (!open && el.open) el.close()
+  }, [open, y])
 
   const selfId = getSessionPlayerId()
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col justify-end bg-black/50">
-      <div className="rounded-t-2xl bg-slate-800 p-5 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Scan or paste QR</h3>
-          <button
-            type="button"
-            className="text-slate-400 hover:text-white"
-            onClick={close}
-            aria-label="Close"
-          >
-            ✕
+    <m.dialog
+      ref={dialog}
+      className="dialog day sheet-dialog"
+      aria-labelledby="card-dialog-title"
+      onClose={close}
+      style={{ y }}
+      drag="y"
+      dragListener={false}
+      dragControls={controls}
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0.04, bottom: 0.95 }}
+      onDragEnd={(_, { offset, velocity }) => {
+        if (offset.y > 90 || (velocity.y > 450 && offset.y > 12)) close()
+      }}
+    >
+      <span className="sheet-grip" aria-hidden="true" onPointerDown={(e) => controls.start(e)} />
+      <form
+        className="grid gap-5"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!raw.trim()) return
+          if (selfId) void liveRoomActions.handleQrScan(raw.trim(), selfId, origin)
+          setRaw("")
+          close()
+        }}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="card-dialog-title" className="title-md">
+            Put a card on the table
+          </h2>
+          <button type="button" className="btn btn-quiet btn-icon" onClick={close} aria-label="Close">
+            <Icon name="x" />
           </button>
         </div>
-        <p className="mb-2 text-sm text-slate-400">
-          Paste a track URL (<code className="text-xs">/q/…</code>) or raw token.
-        </p>
-        <textarea
-          className="mb-3 min-h-[88px] w-full rounded-lg border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-white"
-          placeholder="https://…/q/abcd1234"
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
-        />
-        <button
-          type="button"
-          className="w-full rounded-xl bg-purple-600 py-3 font-semibold text-white hover:bg-purple-500 disabled:opacity-50"
-          disabled={!raw.trim() || !selfId}
-          onClick={() => {
-            if (selfId) void liveRoomActions.handleQrScan(raw.trim(), selfId, origin)
-            setRaw("")
-          }}
-        >
-          Apply
+        <label className="field">
+          <span className="field-label">Link from the card</span>
+          <textarea className="field-input" value={raw} autoCapitalize="none" spellCheck={false} onChange={(e) => setRaw(e.target.value)} />
+          <span className="field-hint">Scan the QR code with your camera app, copy the link and paste it here. The code after /q/ works too.</span>
+        </label>
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={!raw.trim() || !selfId}>
+          Play this card
         </button>
-      </div>
-    </div>
+      </form>
+    </m.dialog>
   )
 }

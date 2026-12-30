@@ -1,95 +1,55 @@
 - presenter = @presenter
+= render "admin/shared/page_head", title: t(".page_title"), lead: t(".lead", count: presenter.total)
+.subscriber-tools
+  = form_with url: admin_users_path, method: :get, class: "user-filters", role: "search", data: { controller: "send-on-change", action: "change->send-on-change#send" } do |f|
+    = f.search_field :q, value: presenter.query, class: "field-input user-query", placeholder: t(".search"), "aria-label": t(".search")
+    - presenter.choices.each do |key, choices|
+      - if choices.any?
+        = f.select key, choices, { include_blank: t(".filters.#{key}"), selected: presenter.chosen[key.to_s] }, class: "field-input", "aria-label": t(".filters.#{key}")
+    = f.button t("admin.shared.search"), type: :submit, name: nil, class: "btn btn-quiet"
+  - if presenter.filtered?
+    p = link_to t(".clear"), admin_users_path, class: "link link-tap"
 
-.flex.items-center.justify-between.mb-8
-  div
-    h1.text-2xl.font-bold.text-white = t('.page_title')
-    p.text-slate-400
-      = pluralize(presenter.users.count, "user")
-
-/ Mobile card layout
-.lg:hidden.space-y-4
-  - presenter.users.each do |user|
-    .rounded-2xl.border.p-4 class="bg-slate-800/50 border-white/10"
-      .flex.items-start.gap-3
-        - if user.image_url.present?
-          img.w-12.h-12.rounded-full.flex-shrink-0 src=user.image_url alt=user.display_name
-        - else
-          .w-12.h-12.rounded-full.flex.items-center.justify-center.flex-shrink-0 class="bg-slate-700"
-            = icon(:user, width: 20, height: 20, class: "text-slate-400")
-        .flex-1.min-w-0
-          .flex.items-start.justify-between.gap-2
-            div.min-w-0
-              .text-white.font-medium.truncate = user.display_name
-              .text-sm.text-slate-500.truncate = user.email
-            .flex.items-center.gap-1.flex-shrink-0
-              = link_to admin_user_path(user), class: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" do
-                = icon :eye, width: 18, height: 18
-              = link_to edit_admin_user_path(user), class: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" do
-                = icon :edit, width: 18, height: 18
-          .flex.flex-wrap.items-center.gap-2.mt-3
-            span.px-2.py-1.text-xs.rounded-full class="bg-slate-700 text-slate-300" = user.role_name
-            - if user.deezer?
-              span.px-2.py-1.text-xs.rounded-full class="bg-amber-500/20 text-amber-400" Deezer
-            - elsif user.spotify?
-              span.px-2.py-1.text-xs.rounded-full class="bg-green-500/20 text-green-400" Spotify
-            - if user.admin?
-              span.px-2.py-1.text-xs.rounded-full class="bg-red-500/20 text-red-400" Admin
-          .text-xs.text-slate-500.mt-2
-            = "Joined #{user.created_at.strftime("%b %d, %Y")}"
-
-  - if presenter.users.empty?
-    .rounded-2xl.border.p-8.text-center class="bg-slate-800/50 border-white/10"
-      p.text-slate-500 = t('.empty_state')
-
-/ Desktop table layout
-.hidden.lg:block.rounded-2xl.border.overflow-hidden class="bg-slate-800/50 border-white/10"
-  table.w-full
+- if presenter.users.empty?
+  = render "admin/shared/empty", title: presenter.filtered? ? t(".nothing_found") : t(".empty_state")
+- else
+  table.table.table-stack.is-tight
     thead
-      tr.border-b class="border-white/10"
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.user')
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.role')
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.provider')
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.status')
-        th.px-6.py-4.text-left.text-sm.font-medium.text-slate-400 = t('.columns.joined')
-        th.px-6.py-4.text-right.text-sm.font-medium.text-slate-400 = t('.columns.actions')
-
+      tr
+        th scope="col" = t(".columns.user")
+        th scope="col" = t(".columns.role")
+        th scope="col" = t(".columns.tier")
+        th scope="col" = t(".columns.groups")
+        th scope="col" = t(".columns.joined")
+        th scope="col"
+          span.sr-only = t(".columns.actions")
     tbody
+      - default_role, default_tier = Role.default, Tier.default
       - presenter.users.each do |user|
-        tr.border-b.last:border-0 class="border-white/10 hover:bg-white/5"
-          td.px-6.py-4
-            .flex.items-center.gap-3
-              - if user.image_url.present?
-                img.w-8.h-8.rounded-full src=user.image_url alt=user.display_name
-              - else
-                .w-8.h-8.rounded-full.flex.items-center.justify-center class="bg-slate-700"
-                  = icon(:user, width: 16, height: 16, class: "text-slate-400")
-              div
-                .text-white = user.display_name
-                .text-xs.text-slate-500 = user.email
-          td.px-6.py-4.text-slate-400 = user.role_name
-          td.px-6.py-4
-            - if user.deezer?
-              span.px-2.py-1.text-xs.rounded-full class="bg-amber-500/20 text-amber-400" Deezer
-            - elsif user.spotify?
-              span.px-2.py-1.text-xs.rounded-full class="bg-green-500/20 text-green-400" Spotify
-            - else
-              span.text-slate-500 = user.provider&.titleize || "-"
-          td.px-6.py-4
-            - if user.admin?
-              span.px-2.py-1.text-xs.rounded-full class="bg-red-500/20 text-red-400" Admin
-            - else
-              span.px-2.py-1.text-xs.rounded-full class="bg-slate-500/20 text-slate-400" User
-          td.px-6.py-4.text-slate-400 = user.created_at.strftime("%b %d, %Y")
-          td.px-6.py-4.text-right
-            .flex.items-center.justify-end.gap-2
-              = link_to admin_user_path(user), class: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" do
-                = icon :eye, width: 18, height: 18
-              = link_to edit_admin_user_path(user), class: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" do
-                = icon :edit, width: 18, height: 18
-              = link_to admin_user_path(user), method: :delete, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors" do
-                = icon :trash, width: 18, height: 18
-
-      - if presenter.users.empty?
         tr
-          td.px-6.py-8.text-center.text-slate-500 colspan="6"
-            = t('.empty_state')
+          td.is-main
+            = link_to admin_user_path(user), class: "cell-link"
+              = render "shared/avatar", user: user
+              span.min-w-0
+                strong.cell-title = user.display_name
+                - if user.email != user.display_name
+                  span.small = user.email
+          td data-label=t(".columns.role")
+            span.tag-list
+              - if user.admin?
+                span.tag.tag-busy = t(".admin")
+              - else
+                span = (user.role || default_role)&.name&.upcase_first
+              - if user.suspended?
+                span.tag.tag-bad = t("admin.users.suspended")
+          td data-label=t(".columns.tier") = (user.current_tier || default_tier)&.name
+          td data-label=t(".columns.groups") = user.groups.reject(&:archived?).map(&:name).sort.join(", ").presence || t(".no_groups")
+          td.is-named data-label=t(".columns.joined") = user.created_at.strftime("%-d %b %Y")
+          td.is-actions
+            .row-actions
+              = link_to edit_admin_user_path(user), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".edit_user", user: user.display_name) do
+                = icon(:edit, "aria-hidden": true)
+              - unless user == current_user
+                = button_to admin_user_path(user), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".delete_user", user: user.display_name), form: { data: { turbo_confirm: t(".confirm_delete", user: user.display_name) } } do
+                  = icon(:trash, "aria-hidden": true)
+  = render "admin/shared/pages", presenter: presenter, path: ->(page) { admin_users_path(presenter.params.merge(page: page)) }

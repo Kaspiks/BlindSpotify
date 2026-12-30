@@ -24,27 +24,32 @@ end
 #
 # Table name: tracks
 #
-#  id                                   :bigint           not null, primary key
-#  album_cover_url                      :string
-#  album_name                           :string
-#  artist_name                          :string           not null
-#  duration_seconds                     :integer
-#  external_web_url                     :string
-#  isrc(ISRC information for the track) :string
-#  position                             :integer          not null
-#  preview_url                          :string
-#  preview_url_expires_at               :datetime
-#  qr_code_digest                       :string
-#  qr_generated                         :boolean          default(FALSE), not null
-#  release_year                         :integer
-#  spotify_uri                          :string
-#  title                                :string           not null
-#  token                                :string           not null
-#  created_at                           :datetime         not null
-#  updated_at                           :datetime         not null
-#  deezer_album_id                      :string
-#  deezer_id                            :string           not null
-#  playlist_id                          :bigint           not null
+#  id                                                      :bigint           not null, primary key
+#  album_cover_url                                         :string
+#  album_name                                              :string
+#  artist_name                                             :string           not null
+#  clip_start_seconds                                      :integer
+#  duration_seconds                                        :integer
+#  external_web_url                                        :string
+#  isrc(ISRC information for the track)                    :string
+#  position                                                :integer          not null
+#  preview_url                                             :string
+#  preview_url_expires_at                                  :datetime
+#  qr_code_digest                                          :string
+#  qr_generated                                            :boolean          default(FALSE), not null
+#  release_year                                            :integer
+#  spotify_uri                                             :string
+#  stems_error                                             :string
+#  stems_job(Separation job id on the song server)         :string
+#  stems_status(none, waiting, splitting, ready or failed) :string           default("none"), not null
+#  stems_warnings                                          :text
+#  title                                                   :string           not null
+#  token                                                   :string           not null
+#  created_at                                              :datetime         not null
+#  updated_at                                              :datetime         not null
+#  deezer_album_id                                         :string
+#  deezer_id                                               :string
+#  playlist_id                                             :bigint           not null
 #
 # Indexes
 #

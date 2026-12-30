@@ -1,0 +1,15 @@
+/ Several songs are open: testers choose one. The page says nothing about which songs they are.
+- content_for :title, t(".title")
+- content_for :mode, "night"
+= render layout: "shared/hall", locals: { own: own_jammer_seed, mates: %w[title-bass title-guitar], live: false, class: "door-hall" } do
+  .hall-main
+    h1.title-lg = t("demos.index.heading")
+    p.body.text-fg-soft = t("demos.index.text")
+    ol.demo-picks
+      - @demos.each.with_index(1) do |demo, number|
+        li
+          = link_to demo_path(demo), class: "btn btn-primary btn-lg btn-block", "aria-describedby": ("demo-note-#{demo.id}" if demo.note.present?) do
+            = icon("player-play", width: 24, height: 24, "aria-hidden": true)
+            = t("demos.index.song", number: number)
+          - if demo.note.present?
+            p.body id="demo-note-#{demo.id}" = demo.note

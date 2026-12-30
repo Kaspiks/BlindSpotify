@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e2226">
+<title>Something broke on our side | BlindJam</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;background:#0e2226;color:#f3f7f4;font:500 1.125rem/1.5 "Familjen Grotesk",system-ui,sans-serif}
+/* The blind is stuck: one slat hangs loose. */
+.blind{display:flex;flex:1 1 40%;flex-direction:column;min-height:14rem;overflow:hidden}
+.blind i{flex:1}
+.blind i:nth-child(1){background:#ff6242}
+.blind i:nth-child(2){background:#ff9bcb}
+.blind i:nth-child(3){background:#ffc52e}
+.blind i:nth-child(4){flex:none;width:110%;height:20%;background:#6fc3ff;transform:rotate(5deg) translateY(30%);transform-origin:0 0}
+.blind i:nth-child(5){background:#35c98a;z-index:-1}
+main{flex:none;padding:clamp(2rem,6vw,4rem) clamp(1rem,6vw,5rem) calc(clamp(2rem,6vw,4rem) + env(safe-area-inset-bottom));background:#0e2226;z-index:1}
+h1{max-width:16ch;font:900 clamp(2rem,1.2rem + 4vw,4.25rem)/1 "Arial Black",system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+p{max-width:52ch;margin-top:1rem;color:#a9bfbf}
+a{display:inline-flex;align-items:center;min-height:3.25rem;margin-top:1.75rem;padding:0 1.5rem;border-radius:2px;background:#ff6242;color:#0e2226;font-weight:700;text-decoration:none}
+a:hover{background:#ff7a5e}
+a:focus-visible{outline:3px solid #f3f7f4;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="blind" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+<h1>Something broke on our side</h1>
+<p>Give it a minute and try again. Your playlists and scores are safe.</p>
+<a href="/">Go to the start</a>
+</main>
+</body>
+</html>

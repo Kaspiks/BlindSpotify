@@ -1,0 +1,23 @@
+/ Making invitation links, and the ones that work now. Locals: invitations, make_path, stop_path (a lambda), once (ticked at first)
+- text = "invitations.links"
+= form_with url: make_path, class: "form" do |f|
+  .field
+    = f.label :name, t("#{text}.name"), class: "field-label"
+    = f.text_field :name, class: "field-input", maxlength: 80, autocomplete: "off", "aria-describedby": "invite-name-hint"
+    p#invite-name-hint.field-hint = t("#{text}.name_hint")
+  label.check
+    = f.check_box :once, { include_hidden: false, checked: local_assigns[:once] }, "1"
+    span = t("#{text}.once")
+  div
+    = f.button t("#{text}.make"), type: :submit, name: nil, class: "btn btn-primary"
+- if invitations.any?
+  ul.rows
+    - invitations.each do |invitation|
+      li.row
+        .song-text
+          p.song-title = invitation.name || t("#{text}.unnamed")
+          p.small.text-fg-soft = [t("access.uses", count: invitation.uses_count), (t("#{text}.until", date: l(invitation.expires_at.to_date, format: :long)) if invitation.expires_at)].compact.join(", ")
+        .row-actions
+          = copy_link_button invitation_url(invitation.token), t("#{text}.copy")
+          = button_to stop_path.call(invitation), method: :delete, class: "btn btn-sm btn-quiet is-danger", form: { data: { turbo_confirm: t("#{text}.confirm_stop") } } do
+            = t("#{text}.stop")

@@ -1,0 +1,31 @@
+# The how-to-play film
+
+77 seconds, two shapes: `public/films/how-to-play-wide-N.mp4` (2560 x 1440) and `how-to-play-tall-N.mp4` (1080 x 1920, for
+phones), both 60 pictures a second. The captions are part of the picture, so they also show without sound and in full
+screen. `app/views/shared/_film.html.slim` shows it on the front page and at
+`/how-to-play`.
+
+## Replacing it
+
+1. Give the new files the next number and set `FILM_VERSION` in `app/helpers/how_to_play_helper.rb`. Browsers keep the old
+   files for a year.
+2. Set `FILM_STEPS` to the second each scene starts. The texts are in `config/locales/player.en.yml` under `home.film.steps`.
+3. New covers go to `app/assets/images/how-to-play-wide.webp` and `how-to-play-tall.webp`.
+
+The films are in `public`, not in the assets, because jumping to a step needs a server that can send part of a file.
+
+## Music
+
+Everybody can open the public films, so they only play the BlindJam tune (the one from `jam_demo_controller.js`), the
+game's own sounds, and music and speech made for the film. A commercial song would need a licence.
+
+Testers may get the same film with a real song. It goes to `private/films/how-to-play-wide-testers.mp4` and
+`how-to-play-tall-testers.mp4`. Git ignores that folder. `HowToPlayController#film` sends it only to people with the
+permission `demo.play`. Without those files testers see the public film.
+
+## How it was made
+
+The game was recorded in a browser with made-up songs, artists and players (the TV in 4K). A small Remotion project shows
+those recordings on a drawn TV and phone. One camera moves to the part the voice is talking about, a yellow frame marks it,
+and a guess flies from the phone to the TV. The five slats close and open where the place changes. The voice, the music
+under the menus and the sound of the slats come from ElevenLabs. The project and the recordings are not in this repository.

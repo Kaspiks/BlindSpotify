@@ -21,7 +21,11 @@ export default class extends Controller {
   }
 
   openPanel() {
-    if (this.hasPanelTarget) this.panelTarget.classList.remove("hidden")
+    if (this.hasPanelTarget) {
+      this.panelTarget.classList.remove("hidden")
+      // It opens under the buttons, which on a phone is below the screen.
+      this.panelTarget.scrollIntoView({ block: "start" })
+    }
     this.startCamera()
   }
 
@@ -40,6 +44,7 @@ export default class extends Controller {
     } catch (e) {
       console.warn("Camera not available:", e)
       if (this.hasCaptureBtnTarget) this.captureBtnTarget.classList.add("hidden")
+      this.showError("The camera is off or not allowed. You can use a photo.")
     }
   }
 
@@ -95,14 +100,14 @@ export default class extends Controller {
       this.setLoading(false)
 
       if (!res.ok) {
-        this.showError(data.error || "Scan failed")
+        this.showError(data.error || "The scan did not work. Try another picture.")
         return
       }
 
       this.renderTracks(data.tracks || [])
     } catch (e) {
       this.setLoading(false)
-      this.showError(e.message || "Network error")
+      this.showError("The connection dropped. Try again.")
     }
   }
 
@@ -136,16 +141,16 @@ export default class extends Controller {
 
     let html = ""
     years.forEach((year) => {
-      html += `<div class="mb-4"><h4 class="text-purple-400 font-semibold mb-2">${escapeHtml(year)}</h4><ul class="space-y-1 text-slate-300 text-sm">`
+      html += `<h3 class="title-md mt-6 mb-2">${escapeHtml(year)}</h3><ul class="rows">`
       byYear[year].forEach((t) => {
-        html += `<h1>${escapeHtml(t.position)}</h1>`
-        html += `<li>${escapeHtml(t.artist_name)} – ${escapeHtml(t.title)}</li>`
+        html += `<li class="row"><strong class="title-sm tabular-nums">${escapeHtml(t.position)}</strong>`
+        html += `<span class="min-w-0"><strong class="block">${escapeHtml(t.title)}</strong><span class="small text-fg-soft">${escapeHtml(t.artist_name)}</span></span></li>`
       })
-      html += "</ul></div>"
+      html += "</ul>"
     })
-
-    this.resultTarget.innerHTML = html || "<p class=\"text-slate-500\">No cards detected. Try better lighting or hold cards flat.</p>"
+    this.resultTarget.innerHTML = html || '<p class="notice">No cards found. Lay them flat, add light and try again.</p>'
     this.resultTarget.classList.remove("hidden")
+    this.resultTarget.scrollIntoView({ block: "nearest" })
   }
 }
 

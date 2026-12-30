@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 class Game < ApplicationRecord
+  include ListeningTime
+  include SoloModes
+
   belongs_to :user
-  belongs_to :playlist, dependent: :destroy
+  belongs_to :playlist
 
   enum :status, { active: "active", completed: "completed", abandoned: "abandoned" }
 
@@ -23,19 +26,15 @@ class Game < ApplicationRecord
 
     self.current_track_index += 1
     self.tracks_played += 1
+    self.round = nil
 
-    if current_track_index >= track_order.size
+    if won? || current_track_index >= track_order.size
       complete!
     else
       save!
     end
 
     current_track
-  end
-
-  def reveal_current!
-    self.tracks_revealed += 1
-    save!
   end
 
   def complete!
@@ -68,7 +67,7 @@ class Game < ApplicationRecord
 
   def initialize_game
     self.started_at = Time.current
-    self.track_order = playlist.tracks.pluck(:id).shuffle if track_order.blank?
+    deal_songs if track_order.blank?
   end
 end
 
@@ -76,18 +75,24 @@ end
 #
 # Table name: games
 #
-#  id                  :bigint           not null, primary key
-#  completed_at        :datetime
-#  current_track_index :integer          default(0)
-#  started_at          :datetime
-#  status              :string           default("active"), not null
-#  track_order         :jsonb
-#  tracks_played       :integer          default(0)
-#  tracks_revealed     :integer          default(0)
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  playlist_id         :bigint           not null
-#  user_id             :bigint           not null
+#  id                                                           :bigint           not null, primary key
+#  cards(Ids of the songs won as cards)                         :jsonb            not null
+#  completed_at                                                 :datetime
+#  current_track_index                                          :integer          default(0)
+#  listen_seconds(0 plays the whole song)                       :integer          default(30), not null
+#  mode(classic, timeline or year)                              :string           default("classic"), not null
+#  named_right                                                  :integer          default(0), not null
+#  round(The answer to the current song once its blind is open) :jsonb
+#  started_at                                                   :datetime
+#  status                                                       :string           default("active"), not null
+#  target(Cards that win a timeline or year game)               :integer          default(7), not null
+#  track_order                                                  :jsonb
+#  tracks_played                                                :integer          default(0)
+#  tracks_revealed                                              :integer          default(0)
+#  created_at                                                   :datetime         not null
+#  updated_at                                                   :datetime         not null
+#  playlist_id                                                  :bigint           not null
+#  user_id                                                      :bigint           not null
 #
 # Indexes
 #

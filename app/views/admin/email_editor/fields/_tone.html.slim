@@ -1,0 +1,10 @@
+/ Locals: name, label, tones: [[value, label, colour]]
+fieldset.times
+  legend.field-label = label
+  .composer-tones
+    - tones.each do |value, text, colour|
+      label.times-key
+        input.times-input type="radio" value=value data-field=name
+        span.composer-tone
+          i style="background:#{colour}"
+          = text

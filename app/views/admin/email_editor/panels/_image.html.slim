@@ -1,0 +1,7 @@
+= render "admin/email_editor/fields/picture"
+= render "admin/email_editor/fields/text", name: "link", label: t("admin.email_editor.fields.picture_link"), link: true
+= render "admin/email_editor/fields/range", name: "width", label: t("admin.email_editor.fields.width"), min: 25, max: 100, step: 5, unit: "%"
+= render "admin/email_editor/fields/align"
+label.check
+  input type="checkbox" data-field="rounded"
+  span = t("admin.email_editor.fields.rounded")

@@ -40,12 +40,11 @@ module Rooms
 
       def resolve_track
         if track_id.present?
-          Track.find_by(id: track_id)
+          Track.where(playlist_id: [object.playlist_id, *Access.for(object.host).playlists(:play).ids]).find_by(id: track_id)
         elsif track_token.present?
           Track.find_by(token: track_token)
         elsif deck_id.present? && position.present?
-          deck = ArucoDeck.find_by(id: deck_id)
-          deck&.slot_at(position.to_i)
+          object.song_on_card(deck_id, position)
         end
       end
     end

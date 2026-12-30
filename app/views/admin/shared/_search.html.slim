@@ -1,0 +1,6 @@
+/ Locals: url, query, label. Extra fields go in the block.
+= form_with url: url, method: :get, class: "inline-form", role: "search" do |f|
+  .inline-form-field
+    = f.search_field :q, value: query, class: "field-input", placeholder: label, "aria-label": label
+  = yield
+  = f.button t("admin.shared.search"), type: :submit, name: nil, class: "btn btn-quiet"

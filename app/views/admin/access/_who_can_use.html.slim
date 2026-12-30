@@ -1,0 +1,25 @@
+/ On the page of a playlist or deck. Locals: item, scope ("playlist" or "aruco_deck")
+- shares = item.content_shares.includes(:grantee).order(:grantee_type, :id).select(&:grantee)
+- groups = Group.active.where.not(id: shares.select { |share| share.grantee_type == "Group" }.map(&:grantee_id)).ordered.pluck(:name, :id)
+section#who.admin-section
+  h2.title-sm = t("admin.access.who.title")
+  p.body = t("admin.access.who.#{scope}")
+  = form_with url: [:admin, item], method: :patch, class: "who-open", data: { controller: "send-on-change", action: "change->send-on-change#send" } do |f|
+    label.check
+      = f.check_box "#{scope}[shared]", { checked: item.shared?, id: "item-shared" }, "1", "0"
+      span = t("admin.access.who.everybody_#{scope}")
+    noscript
+      = f.button t("admin.access.shares.save"), type: :submit, name: nil, class: "btn btn-sm"
+  - if shares.any?
+    = render "admin/access/shares", shares: shares, show: :grantee
+  - if groups.any?
+    = form_with url: admin_content_shares_path, class: "share-form" do |f|
+      = f.hidden_field :item, value: "#{item.class.name}-#{item.id}", id: nil
+      .field
+        = f.label :grantee, t("admin.access.who.add_group"), class: "field-label"
+        = f.select :grantee, groups.map { |name, id| [name, "Group-#{id}"] }, { include_blank: t("admin.access.who.pick_group") }, class: "field-input", required: true
+      = render "admin/access/new_rights"
+      div
+        = f.button t("admin.access.shares.add"), type: :submit, name: nil, class: "btn"
+  - elsif Group.active.none?
+    p.body = link_to t("admin.access.who.make_group"), new_admin_group_path, class: "link"

@@ -21,13 +21,16 @@ end
 #
 # Table name: roles
 #
-#  id          :bigint           not null, primary key
-#  description :text
-#  name        :string           not null
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
+#  id                                                              :bigint           not null, primary key
+#  description                                                     :text
+#  for_groups(Can be given to a member of a group, for that group) :boolean          default(FALSE), not null
+#  is_default(What people without a role of their own may do)      :boolean          default(FALSE), not null
+#  name                                                            :string           not null
+#  created_at                                                      :datetime         not null
+#  updated_at                                                      :datetime         not null
 #
 # Indexes
 #
-#  index_roles_on_name  (name) UNIQUE
+#  index_roles_on_is_default  (is_default) UNIQUE WHERE is_default
+#  index_roles_on_name        (name) UNIQUE
 #

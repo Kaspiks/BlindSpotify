@@ -1,0 +1,260 @@
+--- a/relay.py
++++ b/relay.py
+@@ -47,6 +47,7 @@
+ if not (HERE / "playlist_import.py").is_file():
+     sys.path.insert(0, str(HERE.parent))  # running from the workspace instead of the deployed image
+ import playlist_import
++from colab_direct import DirectTransport
+ 
+ # Starting the runtime: a one-line probe first (does the kernel run code at all?), then the setup with a limit on
+ # silence. The setup prints at least every 15 s while models load; pip is quiet but took under 3 min (Nov 2026).
+@@ -75,8 +76,7 @@
+         self.cfg = cfg
+         self.state = "stopped"          # stopped | starting | ready | stopping | failed
+         self.detail = ""
+-        self.url: str | None = None
+-        self.token: str | None = None
++        self.direct = DirectTransport(self)
+         self.lock = threading.Lock()
+         self.started_at: float | None = None
+ 
+@@ -87,17 +87,22 @@
+     def ensure_ready(self) -> None:
+         """Blocks until the runtime answers, starting it if needed. Raises on failure."""
+         with self.lock:
+-            if self.state == "ready" and self.healthy():
++            if self.state == "ready":
+                 return
+-            self.state, self.detail, self.url = "starting", "allocating a GPU", None
++            if self.state == "failed":
++                self._stop_locked("cleaning up before retry")
++                if self.state != "stopped":
++                    raise RuntimeError("Could not release the previous runtime")
++            self.state, self.detail = "starting", "allocating a GPU"
+             t0 = time.time()
+             try:
+                 self._start()
+                 self.state, self.detail, self.started_at = "ready", "", time.time()
+-                log(f"runtime ready in {time.time() - t0:.0f} s at {self.url}")
++                log(f"runtime ready in {time.time() - t0:.0f} s (direct Colab CLI)")
+             except Exception as e:
+                 self.state, self.detail = "failed", str(e)[:300]
+                 log("runtime start failed:", e)
++                self._stop_locked("failed startup")
+                 raise
+ 
+     def _start(self) -> None:
+@@ -124,10 +129,7 @@
+         r = self.colab("upload", "-s", name, str(self.cfg.server_py), "/content/server.py", timeout=300)
+         if r.returncode != 0:
+             raise RuntimeError(f"colab upload failed: {(r.stderr or r.stdout).strip()[-300:]}")
+-        # The setup script gets this start's token and model choice baked in (colab exec takes no arguments).
+-        self.token = secrets.token_urlsafe(24)
+-        setup = (HERE / "colab_setup.py").read_text()
+-        setup = setup.replace("__TOKEN__", self.token).replace("__ARGS__", json.dumps(self.cfg.server_args))
++        setup = (HERE / "direct_setup.py").read_text().replace("__ARGS__", json.dumps(self.cfg.server_args))
+         with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
+             f.write(setup)
+             setup_path = f.name
+@@ -147,15 +149,8 @@
+                 log(f"setup did not start on the runtime (attempt {attempt}): {out.strip()[-200:]}")
+         finally:
+             os.unlink(setup_path)
+-        m = re.search(r"AUDPHYO_BACKEND_URL=(\S+)", out)
+-        if r.returncode != 0 or not m:
+-            raise RuntimeError("setup on the runtime failed: " + out.strip()[-400:])
+-        self.url = m.group(1).rstrip("/")
+-        for _ in range(30):
+-            if self.healthy():
+-                return
+-            time.sleep(2)
+-        raise RuntimeError(f"the runtime's server does not answer at {self.url}")
++        if r.returncode != 0 or "AUDPHYO_DIRECT_READY" not in out:
++            raise RuntimeError("setup on the runtime failed: the direct worker did not become ready")
+ 
+     def probe_kernel(self) -> None:
+         """Checks that the runtime's kernel runs code and answers, before the long setup is sent. A kernel that does
+@@ -181,26 +176,6 @@
+         finally:
+             os.unlink(f.name)
+ 
+-    def healthy(self) -> bool:
+-        if not self.url:
+-            return False
+-        try:
+-            with urllib.request.urlopen(self.url + "/health", timeout=10) as r:
+-                return r.status == 200
+-        except Exception:
+-            return False
+-
+-    def keep_alive(self) -> None:
+-        """Colab reclaims runtimes whose kernel is idle; a tiny cell every few minutes while in use prevents it."""
+-        if self.state != "ready":
+-            return
+-        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
+-            f.write("print('audphyo keep-alive')\n")
+-        try:
+-            self.colab("exec", "-s", self.cfg.session, "-f", f.name, "--timeout", "60", timeout=120)
+-        finally:
+-            os.unlink(f.name)
+-
+     def stop(self, why: str) -> None:
+         with self.lock:
+             self._stop_locked(why)
+@@ -211,21 +186,18 @@
+         self.state, self.detail = "stopping", why
+         log("stopping runtime:", why)
+         try:
+-            r = self.colab("stop", "-s", self.cfg.session, timeout=300)
++            with self.direct.lock:
++                r = self.colab("stop", "-s", self.cfg.session, timeout=300)
+             if r.returncode != 0 and "not found" not in (r.stderr + r.stdout).lower():
+                 raise RuntimeError(f"colab stop exited {r.returncode}")
+         except (OSError, RuntimeError, subprocess.TimeoutExpired) as e:
+             self.state, self.detail = "failed", "Colab stop failed, retrying"
+             log("colab stop:", e)
+             return
+-        self.state, self.detail, self.url, self.token, self.started_at = "stopped", "", None, None, None
+-
+-    def request(self, method: str, path: str, data: bytes | None = None, headers: dict | None = None, timeout=120):
+-        if not self.url:
+-            raise RuntimeError("the GPU runtime is not running")
+-        req = urllib.request.Request(self.url + path, data=data, method=method,
+-                                     headers={"Authorization": f"Bearer {self.token}", **(headers or {})})
+-        return urllib.request.urlopen(req, timeout=timeout)
++        self.state, self.detail, self.started_at = "stopped", "", None
++
++    def request(self, method, path, data=None, headers=None, timeout=120):
++        return self.direct.request(method, path, data, headers, timeout)
+ 
+ 
+ class Drive:
+@@ -552,20 +524,28 @@
+                 continue
+             try:
+                 self.runtime.ensure_ready()
++                if job_id not in self.jobs:
++                    continue
+                 job["status"] = "forwarding"
+                 self.push_drive()
+-                data = Path(job["file"]).read_bytes()
++                data = Path(job["file"])
++                size = data.stat().st_size
+                 headers = {"Content-Type": "audio/flac", "X-Audphyo-Title": job.get("title", "")}
+                 with self.runtime.request("POST", "/separate?async=1", data, headers, timeout=600) as r:
+                     reply = json.load(r)
++                if not re.fullmatch(r"[a-f0-9]{32}", reply.get("job", "")):
++                    raise RuntimeError("invalid Colab job ID")
++                job["poll_lock"] = threading.Lock()
+                 job["backend"], job["status"] = reply["job"], "forwarded"
+-                log(f"job {job_id[:8]} → runtime job {reply['job'][:8]} ({len(data) / 1e6:.1f} MB)")
++                log(f"job {job_id[:8]} → runtime job {reply['job'][:8]} ({size / 1e6:.1f} MB)")
+             except Exception as e:
+                 job["status"], job["error"] = "error", f"could not start or reach the GPU: {e}"[:400]
+                 log(f"job {job_id[:8]} failed:", e)
+             finally:
+                 Path(job["file"]).unlink(missing_ok=True)
+                 self.touch(job)
++                if job_id not in self.jobs or job["status"] == "error":
++                    self.stop_if_idle()
+ 
+     def push_drive(self, force: bool = False) -> None:
+         """Gives the runtime's server a fresh Drive token (they last an hour; jobs can queue longer)."""
+@@ -579,10 +559,28 @@
+             grant = json.dumps(self.drive.grant()).encode()
+             self.runtime.request("POST", "/drive", grant, {"Content-Type": "application/json"}, timeout=30).close()
+             self.drive_pushed = time.time()
+-        except Exception as e:  # the stems then come through the tunnels, as without Drive
++        except Exception as e:  # the stems then come through the CLI
+             log("could not set up Google Drive on the runtime:", e)
+ 
+     def poll_runtime(self, job: dict) -> dict:
++        if job.get("result"):
++            return job["result"]
++        # The monitor and phones can ask at the same time. Only one kernel
++        # operation per interval, without delaying a second status request.
++        lock = job.setdefault("poll_lock", threading.Lock())
++        if not lock.acquire(blocking=False):
++            return job.get("progress", {"status": "running"})
++        try:
++            if time.monotonic() < job.get("next_poll", 0):
++                return job.get("result") or job["progress"]
++            state = self._fetch_status(job)
++            job["progress"] = state
++            job["next_poll"] = time.monotonic() + 6
++            return state
++        finally:
++            lock.release()
++
++    def _fetch_status(self, job: dict) -> dict:
+         """The runtime's view of a forwarded job. A finished one is kept (with its Drive file ids), so the app can
+         collect it later, also after the GPU has stopped: iOS pauses the app in the background for minutes."""
+         if job.get("result"):
+@@ -599,7 +597,6 @@
+         return body
+ 
+     def _monitor(self) -> None:
+-        last_ping = time.time()
+         idle = self.cfg.idle_minutes * 60
+         while True:
+             time.sleep(30)
+@@ -639,9 +636,6 @@
+                 else:
+                     if busy:
+                         threading.Thread(target=self.push_drive, daemon=True).start()
+-                    if now - last_ping > 240:
+-                        last_ping = now
+-                        threading.Thread(target=self.runtime.keep_alive, daemon=True).start()
+             elif self.runtime.state == "failed" and not busy:
+                 self.runtime.stop("cleaning up after a failed start")
+ 
+@@ -680,10 +674,10 @@
+         except urllib.error.HTTPError as e:
+             return e.code, {"error": e.read()[:300].decode(errors="replace")}
+         except Exception as e:
+-            # The runtime went away (reclaimed or stopped) before the job finished: it cannot finish.
++            # The monitor gives a transient CLI failure a chance to recover.
++            if self.runtime.state == "ready":
++                return 503, {"error": "Colab status temporarily unavailable"}
+             job["status"], job["error"] = "error", f"the GPU runtime stopped: {e}"[:300]
+-            if self.runtime.state == "ready":
+-                self.runtime.state = "failed"
+             return 200, {"status": "error", "error": job["error"]}
+ 
+ 
+@@ -723,7 +717,7 @@
+         r = self.relay
+         if path == "/health":
+             rt = r.runtime
+-            return self.reply(200, {"relay": "audphyo", "runtime": rt.state, "detail": rt.detail, "gpu": r.cfg.gpu,
++            return self.reply(200, {"relay": "audphyo", "transport": "colab-cli", "runtime": rt.state, "detail": rt.detail, "gpu": r.cfg.gpu,
+                                     "idle_minutes": r.cfg.idle_minutes, "jobs": len(r.jobs),
+                                     "import": not playlist_import.tools_missing()})
+         if not self.authorised():
+@@ -786,12 +780,16 @@
+                     job = None
+                 else:
+                     self.relay.jobs.pop(job_id, None)
+-            if job and job.get("backend"):
++            if job and job.get("file"):
++                Path(job["file"]).unlink(missing_ok=True)
++            if job and job.get("backend") and self.relay.runtime.state == "ready":
+                 try:
+                     self.relay.runtime.request("DELETE", f"/jobs/{job['backend']}", timeout=30).close()
+                 except Exception:
+                     pass
+             self.relay.touch()
++            if job:
++                self.relay.stop_if_idle()
+         self.reply(200, {"deleted": True})
+ 
+     def do_POST(self) -> None:
+@@ -866,7 +864,7 @@
+     ap.add_argument("--server-py", default=os.environ.get("RELAY_SERVER_PY", str(HERE / "server.py")))
+     ap.add_argument("--drive-project", default=os.environ.get("RELAY_DRIVE_PROJECT", ""),
+                     help="Google Cloud project with the Drive API enabled: stems are then saved to Google Drive and the "
+-                         "app downloads them from there (empty: stems only go through the tunnels)")
++                         "app downloads them from there (empty: stems use the CLI)")
+     ap.add_argument("--drive-folder", default=os.environ.get("RELAY_DRIVE_FOLDER", "audphyo stems"))
+     ap.add_argument("--data", default=os.environ.get("RELAY_DATA", "/data"))
+     cfg = ap.parse_args()

@@ -1,0 +1,4 @@
+= render "admin/email_editor/fields/text", name: "label", label: t("admin.email_editor.fields.button_label")
+= render "admin/email_editor/fields/text", name: "url", label: t("admin.email_editor.fields.button_link"), link: true
+= render "admin/email_editor/fields/tone", name: "tone", label: t("admin.email_editor.fields.colour"), tones: editor.tones
+= render "admin/email_editor/fields/align"

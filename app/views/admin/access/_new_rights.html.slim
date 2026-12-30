@@ -1,0 +1,6 @@
+/ The three ticks when something new is shared.
+.share-rights role="group" aria-label=t("admin.access.shares.rights")
+  - { "view" => true, "play" => true, "print" => false }.each do |right, on|
+    label.check
+      = check_box_tag right, "1", on, id: "new-#{right}"
+      span = t("admin.access.rights.#{right}")

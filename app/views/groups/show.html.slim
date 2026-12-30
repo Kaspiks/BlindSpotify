@@ -1,0 +1,48 @@
+- content_for :title, @group.name
+.page
+  header.record
+    = group_picture(@group, class: "record-cover")
+    .record-text
+      = link_to t(".back"), groups_path, class: "link small link-tap"
+      h1.title-xl class=("is-long" if @group.name.length > 28) = @group.name
+      - if @group.description.present?
+        .body = simple_format(h(@group.description))
+      .record-more
+        - if @member
+          = button_to leave_group_path(@group), method: :delete, class: "btn btn-sm btn-danger", form: { class: "contents", data: { turbo_confirm: t(".confirm_leave", group: @group.name) } } do
+            = icon("door-enter", "aria-hidden": true)
+            = t(".leave")
+        - else
+          = button_to t(".join"), join_group_path(@group), class: "btn btn-primary btn-lg", form_class: "contents"
+
+  - if @member
+    section.page-part
+      h2.title-md = t(".playlists")
+      - if @playlists.empty? && @decks.empty?
+        p.body.text-fg-soft = t(".nothing_shared")
+      - if @playlists.any?
+        ul.rows
+          - @playlists.each do |playlist|
+            li.row
+              = cover(playlist.image_url, seed: playlist.id, class: "song-cover")
+              .song-text
+                p.song-title = playlist.name
+                p.small.text-fg-soft = song_count(playlist.tracks_count)
+              .row-actions
+                - if policy(playlist).cards? && playlist.qr_cards_pdf.attached?
+                  = link_to cards_playlist_path(playlist), class: "btn btn-sm btn-quiet btn-icon", data: { turbo: false }, download: true, "aria-label": t("access.download_cards_of", name: playlist.name) do
+                    = icon("download", width: 20, height: 20, "aria-hidden": true)
+                - if policy(playlist).show?
+                  = link_to t(".open"), playlist_path(playlist), class: "btn btn-sm btn-quiet", "aria-label": t(".open_playlist", name: playlist.name)
+                - if policy(playlist).play? && policy(Room).create? && playlist.completed?
+                  = link_to t(".play"), new_room_path(playlist_id: playlist.id), class: "btn btn-sm btn-primary", "aria-label": t(".play_playlist", name: playlist.name)
+    - if @decks.any?
+      section.page-part
+        h2.title-md = t("access.decks_title")
+        = render "decks/list", decks: @decks
+
+    - if @invitations
+      section#invite.page-part
+        h2.title-md = t(".invite_title")
+        p.body.text-fg-soft = t(".invite_text")
+        = render "invitations/links", invitations: @invitations, make_path: group_invitations_path(@group), stop_path: ->(invitation) { group_invitation_path(@group, invitation) }

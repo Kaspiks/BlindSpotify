@@ -35,19 +35,17 @@ export default class extends Controller {
       
       const data = await response.json()
       
-      // Update progress bar if we have targets
       if (this.hasProgressBarTarget && data.tracks_count > 0) {
-        const bar = this.progressBarTarget.querySelector('div')
-        if (bar) {
-          bar.style.width = `${data.progress}%`
-        }
+        this.progressBarTarget.style.setProperty("--value", data.progress / 100)
+        this.progressBarTarget.setAttribute("aria-valuenow", data.imported_tracks_count)
       }
-      
+
       if (this.hasProgressTextTarget && data.tracks_count > 0) {
-        this.progressTextTarget.textContent = `${data.imported_tracks_count} / ${data.tracks_count} tracks imported`
+        this.progressTextTarget.textContent = `${data.imported_tracks_count} of ${data.tracks_count} songs`
       }
-      
-      if (data.status === "completed" || data.status === "failed") {
+
+      const gotTotal = data.tracks_count > 0 && !this.hasProgressBarTarget
+      if (gotTotal || data.stalled || data.status === "completed" || data.status === "failed") {
         this.stopPolling()
         this.reloadPage()
       }

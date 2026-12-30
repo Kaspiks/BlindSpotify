@@ -1,0 +1,120 @@
+/* The tutorial film and its steps, on the front page and at /how-to-play. */
+@layer components {
+  .film-page {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+  }
+  .film-page > .page-head {
+    margin-bottom: 0;
+  }
+  .film {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .film-screen {
+    position: relative;
+    width: min(100%, 22rem);
+    margin-inline: auto;
+    aspect-ratio: 9 / 16;
+    overflow: clip;
+    background: #061114;
+    border: 6px solid #061114;
+    outline: 2px solid var(--color-ink-line);
+    border-radius: 10px;
+  }
+  .film-video,
+  .film-cover,
+  .film-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* The button sits low, so the title in the picture stays readable. */
+  .film-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: end center;
+    padding: clamp(1rem, 4%, 2.5rem);
+    cursor: pointer;
+  }
+  .film-cover[hidden] {
+    display: none;
+  }
+  .film-cover:focus-visible {
+    outline-offset: -6px;
+  }
+  .film-play {
+    position: relative;
+    max-width: 100%;
+    padding-inline: 1rem;
+    gap: 0.5rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .film-length {
+    font-variant-numeric: tabular-nums;
+  }
+  .film-steps {
+    display: grid;
+    align-content: start;
+  }
+  .film-step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--t-tap);
+  }
+  .film-step-time {
+    color: var(--fg-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .film-step-words {
+    display: grid;
+  }
+  .film-step-words > span {
+    color: var(--fg-soft);
+  }
+  .film-step[aria-current] {
+    background: var(--color-bass);
+    color: var(--color-ink);
+  }
+  .film-step[aria-current] :is(.film-step-time, .film-step-words > span) {
+    color: inherit;
+  }
+  @media (hover: hover) {
+    .film-step:not([aria-current]):hover {
+      background: var(--color-ink-raised);
+    }
+  }
+  .film-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  @media (min-width: 48rem) {
+    /* As large as fits on the screen: the phones in the film have small text. */
+    .film-screen {
+      width: min(100%, max(36rem, (100svh - 11rem) * 16 / 9));
+      aspect-ratio: 16 / 9;
+    }
+    .film-play {
+      padding-inline: 1.25rem;
+      font-size: 1.1875rem;
+    }
+    .film-steps {
+      grid-template-rows: repeat(5, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: 2rem;
+    }
+  }
+}

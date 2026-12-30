@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e2226">
+<title>Your browser is too old for BlindJam | BlindJam</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;background:#0e2226;color:#f3f7f4;font:500 1.125rem/1.5 "Familjen Grotesk",system-ui,sans-serif}
+/* The blind is stuck: one slat hangs loose. */
+.blind{display:flex;flex:1 1 40%;flex-direction:column;min-height:14rem;overflow:hidden}
+.blind i{flex:1}
+.blind i:nth-child(1){background:#ff6242}
+.blind i:nth-child(2){background:#ff9bcb}
+.blind i:nth-child(3){background:#ffc52e}
+.blind i:nth-child(4){flex:none;width:110%;height:20%;background:#6fc3ff;transform:rotate(5deg) translateY(30%);transform-origin:0 0}
+.blind i:nth-child(5){background:#35c98a;z-index:-1}
+main{flex:none;padding:clamp(2rem,6vw,4rem) clamp(1rem,6vw,5rem) calc(clamp(2rem,6vw,4rem) + env(safe-area-inset-bottom));background:#0e2226;z-index:1}
+h1{max-width:16ch;font:900 clamp(2rem,1.2rem + 4vw,4.25rem)/1 "Arial Black",system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+p{max-width:52ch;margin-top:1rem;color:#a9bfbf}
+a{display:inline-flex;align-items:center;min-height:3.25rem;margin-top:1.75rem;padding:0 1.5rem;border-radius:2px;background:#ff6242;color:#0e2226;font-weight:700;text-decoration:none}
+[hidden]{display:none!important}
+#room strong{color:#f3f7f4}
+a:hover{background:#ff7a5e}
+a:focus-visible{outline:3px solid #f3f7f4;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="blind" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+<h1>Your browser is too old for BlindJam</h1>
+<p>Update it, or open BlindJam in a recent Chrome, Safari, Firefox or Edge.</p>
+<p id="room" hidden>To join the room, go to <strong>blindjam.com</strong> there and enter the code <strong id="code"></strong></p>
+<a id="chrome" hidden>Open in Chrome</a>
+</main>
+<script>
+// Only what very old browsers understand.
+(function () {
+  var here = location.host + location.pathname + location.search
+  var room = /^\/r\/([A-Za-z0-9]{4,8})(\/|$)/.exec(location.pathname)
+  if (room) {
+    document.getElementById("code").textContent = room[1].toUpperCase()
+    document.getElementById("room").removeAttribute("hidden")
+  }
+  // Another browser or the page inside another app can hand the link over to Chrome. An old Chrome has to be updated.
+  var agent = navigator.userAgent
+  if (/Android/.test(agent)) {
+    var other = /SamsungBrowser|; wv\)|Version\/|Firefox|OPR\/|EdgA\//.test(agent)
+    var link = document.getElementById("chrome")
+    link.textContent = other ? "Open in Chrome" : "Update Chrome"
+    link.href = other
+      ? "intent://" + here + "#Intent;scheme=" + location.protocol.replace(":", "") + ";package=com.android.chrome;end"
+      : "https://play.google.com/store/apps/details?id=com.android.chrome"
+    link.removeAttribute("hidden")
+  }
+})()
+</script>
+</body>
+</html>

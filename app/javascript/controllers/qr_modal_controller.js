@@ -1,38 +1,32 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Shows one QR code in a native <dialog>, which handles Escape, focus and the backdrop.
 export default class extends Controller {
   static targets = ["dialog", "image", "title", "downloadLink"]
 
   open(event) {
     event.preventDefault()
-    
-    const url = event.params.url
-    const title = event.params.title || "QR Code"
-    
+    const { url, title } = event.params
+
     this.imageTarget.src = url
-    this.titleTarget.textContent = title
+    this.titleTarget.textContent = title || "QR code"
     this.downloadLinkTarget.href = url
-    
-    this.dialogTarget.classList.remove("hidden")
-    this.dialogTarget.classList.add("flex")
-    
-    document.body.style.overflow = "hidden"
+    this.dialogTarget.showModal()
   }
 
-  close(event) {
-    if (event) event.preventDefault()
-    
-    this.dialogTarget.classList.add("hidden")
-    this.dialogTarget.classList.remove("flex")
-    
-    document.body.style.overflow = ""
-    
-    this.imageTarget.src = ""
+  close() {
+    this.dialogTarget.close()
+  }
+
+  closed() {
+    this.imageTarget.removeAttribute("src")
   }
 
   closeOnBackdrop(event) {
-    if (event.target === this.dialogTarget) {
-      this.close(event)
-    }
+    if (event.target === this.dialogTarget) this.close()
+  }
+
+  disconnect() {
+    if (this.dialogTarget.open) this.dialogTarget.close()
   }
 }

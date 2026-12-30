@@ -77,7 +77,7 @@ module Admin
       end
 
       def tracks_count_text
-        ActionController::Base.helpers.pluralize(playlist.tracks_count, "track")
+        ActionController::Base.helpers.pluralize(playlist.tracks_count, "song")
       end
     end
   end

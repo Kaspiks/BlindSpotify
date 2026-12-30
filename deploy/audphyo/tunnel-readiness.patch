@@ -1,0 +1,98 @@
+--- a/relay/colab_setup.py
++++ b/relay/colab_setup.py
+@@ -42,6 +42,41 @@
+ server = subprocess.Popen(["python", "/content/server.py", "--port", str(PORT), *ARGS],
+                  env=dict(os.environ, AUDPHYO_TOKEN=TOKEN), stdout=open("/content/server.log", "w"),
+                  stderr=subprocess.STDOUT, start_new_session=True)
++# Let DNS propagate while the models load. Only publish a verified address.
++def start_tunnel():
++    with open("/content/tunnel.log", "w") as log:
++        return subprocess.Popen(["/content/cloudflared", "tunnel", "--no-autoupdate", "--url", f"http://localhost:{PORT}"],
++                                stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
++
++
++def stop_tunnel(proc):
++    if proc.poll() is None:
++        proc.terminate()
++        try:
++            proc.wait(timeout=5)
++        except subprocess.TimeoutExpired:
++            proc.kill()
++            proc.wait()
++
++
++def verified_address(proc, deadline):
++    while proc.poll() is None and time.monotonic() < deadline:
++        with open("/content/tunnel.log") as log:
++            match = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", log.read())
++        if match:
++            url = match.group(0)
++            try:
++                with urllib.request.urlopen(url + "/health", timeout=5) as reply:
++                    status = json.load(reply)
++                    if status.get("model") and status.get("device") == "cuda":
++                        return url
++            except (OSError, ValueError, AttributeError):
++                pass
++        time.sleep(3)
++    return None
++
++
++tunnel = start_tunnel()
+ # Every minute here is paid for, so a server that died or hangs ends the start instead of being waited for.
+ deadline = time.time() + 480
+ i = 0
+@@ -56,37 +91,26 @@
+         i += 1
+         time.sleep(1)
+ else:
++    stop_tunnel(tunnel)
+     print(open("/content/server.log").read()[-2000:])
+     raise SystemExit("the separation server did not start")
+ 
+-def open_tunnel():
+-    """Starts a quick tunnel and returns its address, or None (Cloudflare rate-limits quick tunnels: 429)."""
+-    proc = subprocess.Popen(["/content/cloudflared", "tunnel", "--no-autoupdate", "--url", f"http://localhost:{PORT}"],
+-                            stdout=open("/content/tunnel.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
+-    for _ in range(90):
+-        m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", open("/content/tunnel.log").read())
+-        if m:
+-            return m.group(0)
+-        if proc.poll() is not None:   # cloudflared gave up (e.g. "provisioning failed with status 429")
+-            return None
+-        time.sleep(1)
+-    proc.kill()
+-    return None
+-
+-
++# An assigned address can fail DNS permanently. Replace only the failed
++# tunnel, keeping the models and existing GPU alive for a bounded retry.
++url = None
++deadline = time.monotonic() + 240
+ for attempt in range(6):
+-    url = open_tunnel()
++    if attempt:
++        if time.monotonic() >= deadline or server.poll() is not None:
++            break
++        tunnel = start_tunnel()
++    url = verified_address(tunnel, min(deadline, time.monotonic() + 100))
+     if url:
+-        for _ in range(30):   # a new quick-tunnel address takes a few seconds to resolve
+-            try:
+-                urllib.request.urlopen(url + "/health", timeout=5).close()
+-                break
+-            except Exception:
+-                time.sleep(2)
+         print("AUDPHYO_BACKEND_URL=" + url, flush=True)
+         break
+-    wait = 15 * (attempt + 1)
+-    say(f"no tunnel yet ({open('/content/tunnel.log').read().strip().splitlines()[-1][-120:]}); retrying in {wait} s")
+-    time.sleep(wait)
+-else:
+-    raise SystemExit("no tunnel address: " + open("/content/tunnel.log").read()[-1000:])
++    stop_tunnel(tunnel)
++    if attempt < 5 and time.monotonic() < deadline:
++        say("tunnel did not answer, renewing without reloading the models")
++        time.sleep(min(10 * (attempt + 1), max(0, deadline - time.monotonic())))
++if not url:
++    raise SystemExit("no healthy tunnel to the GPU before the setup deadline")

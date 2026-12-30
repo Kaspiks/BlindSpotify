@@ -1,0 +1,4 @@
+.field
+  = label_tag "guess", t(".label"), class: "field-label"
+  = text_field_tag :guess, nil, id: "guess", class: "field-input", maxlength: 120, autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "go", "aria-describedby": "guess-hint"
+  p#guess-hint.field-hint = t(".hint")

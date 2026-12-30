@@ -1,0 +1,24 @@
+/ The tutorial film. Without scripts the browser's own controls and the written steps still work.
+.film data-controller="film" data-film-play-value=t("home.film.play") data-film-again-value=t("home.film.again")
+  .film-screen
+    video.film-video controls=true playsinline=true preload="none" data-film-target="video" data-action="play->film#playing pause->film#paused ended->film#ended timeupdate->film#follow seeked->film#follow" aria-label=t("home.film.label")
+      source src=film_url("tall") type="video/mp4" media="(max-width: 47.99rem)"
+      source src=film_url("wide") type="video/mp4"
+    button.film-cover type="button" hidden=true data-film-target="cover" data-action="film#start"
+      picture
+        source srcset=asset_path("how-to-play-tall.webp") media="(max-width: 47.99rem)"
+        img src=asset_path("how-to-play-wide.webp") alt="" decoding="async"
+      span.btn.btn-primary.btn-lg.film-play
+        = icon("player-play", width: 24, height: 24, "aria-hidden": true)
+        span data-film-target="word" = t("home.film.play")
+        span.film-length = film_clock(HowToPlayHelper::FILM_SECONDS)
+  ol.film-steps
+    - HowToPlayHelper::FILM_STEPS.each do |step, seconds|
+      li
+        button.film-step type="button" data-film-target="step" data-action="film#jump" data-seconds=seconds
+          span.film-step-time
+            span.sr-only = "#{t("home.film.from")} "
+            = film_clock(seconds)
+          span.film-step-words
+            strong = t("home.film.steps.#{step}.name")
+            span = t("home.film.steps.#{step}.text")

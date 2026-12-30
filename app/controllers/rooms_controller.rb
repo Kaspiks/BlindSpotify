@@ -7,25 +7,33 @@ class RoomsController < ApplicationController
 
   presents_form :form, presenter_class: FormPresenter
 
-  before_action :set_room, only: [:show]
+  before_action :set_room, only: [:show, :tv]
   before_action :authorize_room_show, only: [:show]
 
   def show
-    unless stitch_public_preview?
-      if current_user && @room.host?(current_user)
-        session[:host_room_code] = @room.code
-      else
-        # Option A: guests must have joined (have a participant) to see the room
-        sid = session[:room_participant_sid] ||= SecureRandom.hex(16)
-        unless @room.room_participants.exists?(session_id: sid)
-          redirect_to new_room_join_path(@room.code) and return
-        end
+    if current_user && @room.host?(current_user)
+      session[:host_room_code] = @room.code
+    else
+      # Option A: guests must have joined (have a participant) to see the room
+      sid = session[:room_participant_sid] ||= SecureRandom.hex(16)
+      unless @room.room_participants.exists?(session_id: sid)
+        redirect_to new_room_join_path(@room.code) and return
       end
     end
     ensure_host_room_participant if current_user && @room.host?(current_user)
     @room_participant = current_room_participant
     @live_room_mode = live_room_mode_param
+    if @room_participant
+      @room_token = Rooms::ChannelToken.generate(room: @room, role: "player", participant: @room_participant)
+    end
     render "rooms/show_live", layout: "live_room"
+  end
+
+  # The shared screen. The host opens it signed in; it is not a player, so no participant is created here.
+  def tv
+    authorize @room, :tv?
+    @room_token = Rooms::ChannelToken.generate(room: @room, role: "tv")
+    render "rooms/tv", layout: "live_room"
   end
 
   def show_presenter
@@ -51,7 +59,11 @@ class RoomsController < ApplicationController
     if @form.create(room_params)
       room = @form.object
       Rooms::BroadcastSessionStateService.call(room: room, event_type: "room_created", by: room.host_id.present? ? "p_#{room.host_id}" : nil)
-      redirect_to room_join_path(room.code), notice: t_context(".success")
+      if params[:tv].present? && policy(room).tv?
+        redirect_to room_tv_path(room.code)
+      else
+        redirect_to room_join_path(room.code, mode: ("offline" if offline_wanted?)), notice: t_context(".success")
+      end
     else
       @room = @form.object
       @presenter = FormPresenter.new(form: @form)
@@ -72,7 +84,7 @@ class RoomsController < ApplicationController
   end
 
   def room_params
-    params.fetch(:rooms_form, {}).permit(:host_id, :playlist_id)
+    params.fetch(:rooms_form, {}).permit(:host_id, :playlist_id, :listen_seconds)
   end
 
   def current_room_participant
@@ -98,7 +110,7 @@ class RoomsController < ApplicationController
       return
     end
 
-    name = current_user.try(:email).to_s.split("@").first.presence || "Host"
+    name = current_user.nickname || "Host"
     participant = @room.room_participants.create!(
       session_id: sid,
       participant_id: current_user.id,
@@ -112,9 +124,14 @@ class RoomsController < ApplicationController
   end
 
   def live_room_mode_param
-    m = params[:mode].to_s
-    return m if %w[offline hybrid online].include?(m)
+    asked = params[:mode].presence_in(%w[offline hybrid online]) || "online"
+    return "online" unless @room.host?(current_user)
+    return "offline" unless policy(@room).online?
 
-    "online"
+    asked == "offline" && !policy(@room).offline? ? "online" : asked
+  end
+
+  def offline_wanted?
+    policy(Room).offline? && (params[:offline].present? || !policy(Room).online?)
   end
 end

@@ -1,0 +1,98 @@
+# Everything the app can allow or refuse. The code asks for these names, so a new one needs code that checks it. Who gets
+# what is not decided here: roles, groups, tiers and single people are set up in the admin panel.
+#
+# tier: false    never depends on the subscription tier
+# in_group: true counts only inside the group that gives it, for example "may invite people to this group"
+# visitor: true  can also be used without an account; visitors have what the default role and tier allow
+# needs          a part of the app that must be set up on the server first
+permissions:
+  playlists:
+    playlists.view:
+      name: See playlists
+      hint: Open their own playlists and the ones shared with them, with the songs in them.
+    playlists.play:
+      name: Play playlists
+      hint: Use playlists in games and rooms.
+    playlists.import_deezer:
+      name: Import from Deezer
+      hint: Make playlists from a Deezer link.
+    playlists.import_spotify:
+      name: Import from Spotify
+      hint: Make playlists from a Spotify link, with the songs split into parts. Uses your song server and paid GPU time.
+      needs: song_server
+    playlists.download_stems:
+      name: Download song parts
+      hint: Save the drums, bass, vocals and other parts of their own songs.
+    playlists.delete:
+      name: Delete playlists
+      hint: Delete their own playlists.
+      tier: false
+  playing:
+    games.play:
+      name: Play alone
+      hint: Solo games on one screen.
+    online_mode.access:
+      name: Host online rooms
+      hint: Start a room that other people join on their own phones.
+    tv_mode.access:
+      name: Use the TV screen
+      hint: Show a room on a TV. They also need to be able to host online rooms.
+    offline_mode.access:
+      name: Play offline on one phone
+      hint: Start a room where everybody shares one phone.
+    demo.play:
+      name: Play the tester demo
+      hint: Open the demo song you chose under Tester demo. It gives nothing else, and works without a subscription.
+      tier: false
+  cards:
+    decks.view:
+      name: See card decks
+      hint: Find the ArUco decks shared with them.
+    aruco.access:
+      name: Use ArUco cards
+      hint: Scan ArUco cards and play their songs.
+      visitor: true
+    cards.download:
+      name: Download cards to print
+      hint: Get the printable cards of playlists and decks shared with them for printing.
+  people:
+    users.invite_new:
+      name: Invite new people
+      hint: Make links that let somebody make an account, also while BlindJam is invite only.
+      tier: false
+  groups:
+    groups.join:
+      name: Join open groups
+      hint: Find groups that are open to everybody and join them. Invitation links work without this.
+      tier: false
+    groups.content:
+      name: Use what groups share
+      hint: Use the playlists and decks that come from their groups.
+    users.invite:
+      name: Invite people to the group
+      hint: Make and stop invitation links for the group. New people can make an account with them too.
+      tier: false
+      in_group: true
+
+# How much of something a tier includes. An empty amount means no limit.
+limits:
+  own_playlists: Own playlists
+  rooms_per_day: Rooms per day
+  games_per_day: Solo games per day
+  players_per_room: Players in a room
+
+# What a new installation starts with. Everything here can be changed or deleted in the admin panel.
+start:
+  roles:
+    - name: player
+      description: What everybody can do unless they have another role.
+      default: true
+      permissions: [playlists.view, playlists.play, playlists.import_deezer, playlists.delete, games.play, online_mode.access,
+                    tv_mode.access, offline_mode.access, decks.view, aruco.access, cards.download, groups.join, groups.content]
+    - name: group leader
+      description: Invites people to a group.
+      in_groups: true
+      permissions: [users.invite]
+  tier:
+    name: Standard
+    description: Everything the app has, without limits. The role decides who may do what.

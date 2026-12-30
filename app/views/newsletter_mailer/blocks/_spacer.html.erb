@@ -1,0 +1,4 @@
+<% size = (block["size"].presence || 24).to_i.clamp(8, 80) %>
+<tr data-block-id="<%= block["id"] %>">
+  <td height="<%= size %>" style="height:<%= size %>px;font-size:0;line-height:<%= size %>px">&nbsp;</td>
+</tr>

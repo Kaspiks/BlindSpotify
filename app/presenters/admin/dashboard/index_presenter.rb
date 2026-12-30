@@ -31,6 +31,10 @@ module Admin
         Playlist.where(import_status: 'completed').count
       end
 
+      def recent_playlists
+        @recent_playlists ||= Playlist.where(import_status: 'completed').includes(:user).order(created_at: :desc).limit(5).to_a
+      end
+
       def playlists_with_qr
         Playlist.where(qr_status: 'completed').count
       end

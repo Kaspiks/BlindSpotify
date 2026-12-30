@@ -1,0 +1,6 @@
+- if record.errors.any?
+  .notice.notice-bad role="alert"
+    = icon("alert-circle", "aria-hidden": true)
+    div
+      - record.errors.full_messages.each do |message|
+        p = message

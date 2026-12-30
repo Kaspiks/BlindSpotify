@@ -1,0 +1,18 @@
+/ What to start from. Locals: url (where the choice is sent), templates (your own, may be empty).
+/ The pictures are the real emails, made small.
+- groups = [[t("admin.email_editor.starters.yours"), templates.map { |template| ["template-#{template.id}", template.name, template.subject, preview_admin_email_template_path(template)] }],
+            [t("admin.email_editor.starters.ready"), [["blank", t("admin.email_editor.starters.blank"), t("admin.email_editor.starters.blank_text"), nil]] + Newsletters::StarterBlocks::ALL.map { |key, starter| [key, starter[:name], starter[:subject], admin_email_preview_path(key)] }]]
+- groups.reject { |_, list| list.empty? }.each_with_index do |(title, list), index|
+  section.admin-section class=("is-first" if index.zero? || templates.empty?)
+    - if templates.any?
+      h2.title-sm = title
+    ul.starters
+      - list.each do |key, name, subject, preview|
+        li.starter
+          .starter-picture aria-hidden="true"
+            - if preview
+              iframe src=preview title="" tabindex="-1" loading="lazy" sandbox="allow-same-origin" scrolling="no"
+            - else
+              = icon(:plus, width: 40, height: 40)
+          = button_to name, url, params: { from: key }, class: "starter-key"
+          p.small = subject

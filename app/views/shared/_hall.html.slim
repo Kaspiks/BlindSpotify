@@ -1,0 +1,15 @@
+/ The room every menu stands in: the stage, the player's own Jammer and a few others, and the page's own controls.
+/ Locals: own (seed), name (label under it), mood, mates (seeds), lit, live. The block holds .hall-main and maybe .hall-bar.
+- mates = local_assigns.fetch(:mates, %w[title-bass title-guitar])
+- content_for :stage3d, "yes"
+.hall class=local_assigns[:class]
+  = render "shared/scene", still: "home", lit: local_assigns.fetch(:lit, true), live: (mates + [own] if local_assigns.fetch(:live, true))
+  .cast aria-hidden="true" data-controller="jammer-picture" data-name-jammer-target=("stage" if local_assigns[:typing])
+    - mates.each_with_index do |seed, index|
+      = peeker(seed, mood: "idle", class: "cast-mate cast-mate-#{index + 1}")
+    .cast-own
+      = peeker(own, mood: local_assigns.fetch(:mood, "happy"), class: "cast-star")
+      - if local_assigns[:name]
+        span.hud-chip.hud-white.cast-name = name
+  .page.hall-grid
+    = yield

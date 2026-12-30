@@ -15,7 +15,8 @@ class GamesController < ApplicationController
   end
 
   def new
-    @game = current_user.games.build
+    # Starts with what they played last.
+    @game = current_user.games.build(current_user.games.recent.pick(:mode, :target)&.then { |mode, target| { mode: mode, target: target } })
     @form = Games::Form.new(@game)
     authorize @game
   end
@@ -34,7 +35,9 @@ class GamesController < ApplicationController
 
   def show
     authorize @game
-    @revealed = params[:revealed] == "true"
+    return redirect_to games_path, alert: t_context(".taken_away") if @game.active? && !policy(@game).playable?
+
+    @revealed = @game.open?
   end
 
   def show_presenter
@@ -61,11 +64,11 @@ class GamesController < ApplicationController
 
   def reveal
     authorize @game
-    @game.reveal_current!
+    @game.answer!(**params.permit(:guess, :slot, :year).to_h.symbolize_keys)
     @revealed = true
 
     respond_to do |format|
-      format.html { redirect_to game_path(@game, revealed: true) }
+      format.html { redirect_to game_path(@game) }
       format.turbo_stream { render_turbo_stream_update }
     end
   end
@@ -83,7 +86,7 @@ class GamesController < ApplicationController
   end
 
   def game_params
-    params.require(:game).permit(:playlist_id)
+    params.require(:game).permit(:playlist_id, :listen_seconds, :mode, :target)
   end
 
   def render_turbo_stream_update

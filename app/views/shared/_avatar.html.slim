@@ -1,0 +1,4 @@
+- if user.image_url.present?
+  img.avatar src=user.image_url alt=""
+- else
+  span.avatar aria-hidden="true" = short_name(user).to_s.strip.first.to_s.upcase

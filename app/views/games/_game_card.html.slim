@@ -1,25 +1,13 @@
-= link_to game_path(game), class: "block bg-slate-800 hover:bg-slate-700 rounded-xl p-4 transition-colors group" do
-  .flex.items-center.gap-4
-    / Playlist image
-    .w-16.h-16.rounded-lg.overflow-hidden.bg-slate-700.flex-shrink-0
-      - if game.playlist.image_url.present?
-        img src=game.playlist.image_url alt="" class="w-full h-full object-cover" onerror="this.remove()"
-      - else
-        .w-full.h-full.flex.items-center.justify-center
-          = icon("playlist", class: "w-8 h-8 text-slate-500")
-
-    .flex-1.min-w-0
-      .flex.items-center.gap-2.mb-1
-        h3.text-white.font-semibold.truncate.group-hover:text-purple-400.transition-colors= game.playlist.name
-        span class="px-2 py-0.5 text-xs rounded-full #{presenter.status_class(game.status)}"
-          = presenter.status_label(game.status)
-
-      .flex.items-center.gap-4.text-sm.text-slate-400
-        span= "#{game.tracks_played} / #{game.total_tracks} tracks"
-        span= "#{game.tracks_revealed} revealed"
-        span= time_ago_in_words(game.created_at) + " ago"
-
-    / Progress indicator
-    .w-16.text-right
-      .text-lg.font-bold.text-purple-400= "#{game.progress_percentage}%"
-      .text-xs.text-slate-500 = t('.progress.completed')
+= link_to game_path(game), class: "row game-row" do
+  = cover(game.playlist.image_url, seed: game.playlist_id, class: "game-row-cover")
+  span.game-row-name
+    strong.title-sm = game.playlist.name
+    span.small.text-fg-soft = "#{t("games.modes.#{game.mode}.name")}, #{time_ago_in_words(game.created_at)} ago"
+  span.game-row-progress
+    - if game.card_mode?
+      = slat_meter(value: game.cards.size, max: game.cards_to_win, label: t("games.game_card.progress.cards_won"))
+      span.small.text-fg-soft = t("games.game_card.progress.cards", won: game.cards.size, target: game.cards_to_win, count: game.tracks_played)
+    - else
+      = slat_meter(value: game.tracks_played, max: game.total_tracks, label: t("games.game_card.progress.completed"))
+      span.small.text-fg-soft = t("games.game_card.progress.detail", played: game.tracks_played, total: game.total_tracks, opened: game.tracks_revealed)
+  = game_tag(game.status, presenter.status_label(game.status))

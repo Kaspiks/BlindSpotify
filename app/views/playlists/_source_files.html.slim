@@ -1,0 +1,22 @@
+/ Recordings for songs that are not in the library yet. Works as a plain file field without JavaScript.
+.field
+  = f.label :source_files, t("song_server.files.label"), class: "field-label"
+  .drop data-source-files-target="drop" data-action="dragover->source-files#over dragleave->source-files#leave drop->source-files#drop"
+    = f.file_field :source_files, multiple: true, accept: SongServer::SourceFile::FORMATS.keys.join(","), class: "drop-input", "aria-describedby": "files-hint files-error", data: { source_files_target: "input", action: "change->source-files#add" }
+    .drop-face aria-hidden="true"
+      = icon("plus", width: 28, height: 28)
+      strong = t("song_server.files.choose")
+      span.small.text-fg-soft = t("song_server.files.limits")
+  p#files-error.field-error data-source-files-target="error" role="alert" hidden=(@form.errors[:source_files].empty? || nil)
+    = @form.errors[:source_files].first
+  ul.drop-list data-source-files-target="list" hidden=true
+  p.small.text-fg-soft.tabular-nums data-source-files-target="total" hidden=true
+  p#files-hint.field-hint = t("song_server.files.hint")
+  template data-source-files-target="row"
+    li.drop-file
+      .min-w-0
+        p.font-bold data-name=""
+        p.small.text-fg-soft data-note=""
+      span.small.text-fg-soft.tabular-nums data-size=""
+      button.btn.btn-icon.btn-sm.btn-quiet type="button" aria-label=t("song_server.files.remove") data-action="source-files#remove"
+        = icon("x", width: 18, height: 18, "aria-hidden": true)

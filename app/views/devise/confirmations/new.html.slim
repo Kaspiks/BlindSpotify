@@ -1,0 +1,20 @@
+/ Sending the verification email again. A link that fails also ends here, with its error on the resource.
+- content_for :title, t("accounts.confirmation.page_title")
+- if resource.errors.of_kind?(:email, :already_confirmed)
+  = render layout: "devise/door", locals: { door: "in", title: t("accounts.confirmation.verified.title"), text: t("accounts.confirmation.verified.text"), other: t("accounts.confirmation.verified.other"), other_link: t("accounts.confirmation.verified.other_link"), other_path: new_user_password_path } do
+    = link_to t("accounts.confirmation.verified.action"), new_user_session_path, class: "btn btn-primary btn-lg btn-block"
+- else
+  - broken_link = request.get? && resource.errors.any?
+  - invalid = !broken_link && resource.errors[:email].any?
+  = render layout: "devise/door", locals: { door: "in", title: t("accounts.confirmation.title"), text: t("accounts.confirmation.text"), other: t("accounts.confirmation.other"), other_link: t("accounts.confirmation.other_link"), other_path: new_user_session_path } do
+    - if broken_link
+      .notice.notice-bad role="alert"
+        = icon("alert-circle", "aria-hidden": true)
+        p = t("accounts.confirmation.broken")
+    = form_for(resource, as: resource_name, url: user_confirmation_path, html: { method: :post, class: "form", data: { turbo: false } }) do |f|
+      .field
+        = f.label :email, t("accounts.email"), class: "field-label"
+        = f.email_field :email, value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email), autofocus: true, required: true, autocomplete: "email", class: "field-input", "aria-invalid": (true if invalid), "aria-describedby": ("email-error" if invalid)
+        - if invalid
+          = field_error resource, :email, id: "email-error"
+      = f.button t("accounts.confirmation.submit"), type: :submit, name: nil, class: "btn btn-primary btn-lg btn-block"

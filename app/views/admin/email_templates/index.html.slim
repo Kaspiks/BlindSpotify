@@ -1,0 +1,35 @@
+- presenter = @presenter
+- content_for :head_actions do
+  = link_to new_admin_email_template_path, class: "btn btn-primary" do
+    = icon(:plus, width: 20, height: 20, "aria-hidden": true)
+    = t(".new")
+= render "admin/shared/page_head", title: presenter.page_title, lead: t(".lead")
+
+- if presenter.templates.empty?
+  = render "admin/shared/empty", title: t(".empty_title"), text: t(".empty_text"), action: [t(".new"), new_admin_email_template_path]
+- else
+  table.table.table-stack.is-tight
+    thead
+      tr
+        th scope="col" = t(".columns.name")
+        th scope="col" = t(".columns.changed")
+        th scope="col"
+          span.sr-only = t(".columns.actions")
+    tbody
+      - presenter.templates.each do |template|
+        tr
+          td.is-main
+            = link_to edit_admin_email_template_path(template), class: "cell-link"
+              span.min-w-0
+                strong.cell-title = template.name
+                span.small = template.subject.presence || t(".no_subject")
+          td.is-named data-label=t(".columns.changed") = template.updated_at.strftime("%-d %b %Y")
+          td.is-actions
+            .row-actions
+              = button_to admin_newsletters_path, params: { from: "template-#{template.id}" }, class: "btn btn-quiet btn-sm composer-use", "aria-label": t(".use_label", name: template.name) do
+                = icon(:send, width: 18, height: 18, "aria-hidden": true)
+                span = t(".use")
+              = button_to duplicate_admin_email_template_path(template), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".duplicate", name: template.name) do
+                = icon(:copy, "aria-hidden": true)
+              = button_to admin_email_template_path(template), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".delete", name: template.name), form: { data: { turbo_confirm: t(".confirm_delete", name: template.name) } } do
+                = icon(:trash, "aria-hidden": true)

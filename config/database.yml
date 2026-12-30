@@ -6,7 +6,8 @@
 # Production: Should use PostgreSQL with proper credentials
 
 default: &default
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # A few more than the web threads, for live updates and jobs in the same process.
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5).to_i + 5 %>
 
 # SQLite defaults for local development without Docker
 sqlite_defaults: &sqlite_defaults

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Room < ApplicationRecord
+  include ListeningTime
+
   belongs_to :host, class_name: 'User', optional: true
   belongs_to :current_track, class_name: 'Track', optional: true
   belongs_to :playlist, optional: true
@@ -42,9 +44,35 @@ class Room < ApplicationRecord
     ClassificationValues::RoomStatus.ordered.pluck(:value)
   end
 
+  def listener?(user, sid)
+    host?(user) || (sid.present? && room_participants.exists?(session_id: sid)) ||
+      (user.present? && room_participants.exists?(participant_id: user.id))
+  end
+
   def host?(user)
     return false if user.blank?
     host_id.present? && host_id == user.id
+  end
+
+  # Whether others may join. Asked again every time, so it ends when the host may not host any more.
+  def open_to_players?
+    host.nil? || Access.for(host).can?("online_mode.access")
+  end
+
+  # The songs stop when the host loses the playlist, also in the middle of a game.
+  def playlist_allowed?
+    host.nil? || Access.for(host).playlist?(playlist, :play)
+  end
+
+  # The song of an ArUco card, if the host may use its deck.
+  def song_on_card(deck_id, position)
+    deck = ArucoDeck.find_by(id: deck_id)
+    deck.slot_at(position.to_i) if deck && Access.for(host).deck?(deck, :play)
+  end
+
+  def full?
+    most = Access.for(host).limit(:players_per_room) if host
+    most.present? && room_participants.count >= most
   end
 
   def active?
@@ -74,16 +102,18 @@ end
 #
 # Table name: rooms
 #
-#  id               :bigint           not null, primary key
-#  code             :string           not null
-#  revealed         :boolean          default(FALSE), not null
-#  state_json       :jsonb            not null
-#  status           :string           default("active"), not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  current_track_id :bigint
-#  host_id          :bigint
-#  playlist_id      :bigint
+#  id                                                          :bigint           not null, primary key
+#  code                                                        :string           not null
+#  listen_seconds(0 plays the whole song)                      :integer          default(30), not null
+#  revealed                                                    :boolean          default(FALSE), not null
+#  state_json                                                  :jsonb            not null
+#  status                                                      :string           default("active"), not null
+#  tv_mode(A TV screen runs this game; phones are controllers) :boolean          default(FALSE), not null
+#  created_at                                                  :datetime         not null
+#  updated_at                                                  :datetime         not null
+#  current_track_id                                            :bigint
+#  host_id                                                     :bigint
+#  playlist_id                                                 :bigint
 #
 # Indexes
 #

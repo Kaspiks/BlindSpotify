@@ -8,14 +8,19 @@ en:
         sections:
           cards:
             title: Cards
+          email:
+            title: Email
           configuration:
             title: Configuration
         items:
-          dashboard: Dashboard
+          dashboard: Overview
           users: Users
-          roles: Roles
+          roles: Roles and permissions
           playlists: Playlists
-          aruco_decks: Aruco Decks
+          aruco_decks: ArUco decks
+          email_templates: Email templates
+          newsletters: Newsletters
+          newsletter_subscribers: Subscribers
           classification_items: Classifications
           settings: Settings
         quick_actions:
@@ -65,72 +70,74 @@ en:
 
       aruco_decks:
         index:
-          page_title: ArUco Decks
+          page_title: ArUco decks
         show:
           page_title: "%{name}"
 
     games:
       index:
-        page_title: "Game History"
+        page_title: "Past games"
         empty_state:
           title: "No games yet"
-          description: "Start your first game to see your history here."
+          description: "Pick a playlist and listen blind. Your games are kept here."
         actions:
-          new_game: "New Game"
+          new_game: "Play alone"
         status:
-          active: "In Progress"
-          completed: "Completed"
-          abandoned: "Abandoned"
+          active: "Not finished"
+          completed: "Finished"
+          abandoned: "Stopped early"
 
       show:
         page_title: "Playing: %{playlist_name}"
-        track_counter: "Track %{current} / %{total}"
+        track_counter: "Song %{current} of %{total}"
         progress:
           played: "%{count} played"
           remaining: "%{count} remaining"
-        mystery:
-          title: "???"
-          hint: "Listen and guess..."
+        round_line: "%{game}, song %{song}, %{cards}"
+        cards:
+          one: "%{won} of 1 card"
+          other: "%{won} of %{count} cards"
         actions:
-          reveal: "Reveal Track"
           skip: "Skip"
-          next: "Next Track"
-          abandon: "Abandon"
+          next: "Next song"
+          abandon: "Stop here"
         confirmations:
-          abandon: "Are you sure you want to abandon this game?"
+          abandon: "Stop this game? You can't carry on with it later."
         navigation:
-          back: "Back to Games"
+          back: "Past games"
         playlist_info:
           playing_from: "Playing from"
-        no_preview: "No preview available for this track"
+        no_preview: "There is no sound for this song. Open the blind or skip it."
         finished:
-          completed_title: "Game Complete!"
-          ended_title: "Game Ended"
-          description: "You've finished this playlist"
+          completed_title: "That was the last song"
+          ended_title: "Stopped early"
+          won_title: "You got them all"
+          description: "Here is how it went."
           stats:
-            played: "Tracks Played"
-            revealed: "Revealed"
-            total: "Total Tracks"
+            played: "Songs heard"
+            named: "Named right"
+            cards: "Cards won"
+            total: "Songs in the playlist"
           actions:
-            play_again: "Play Again"
-            view_history: "View History"
+            play_again: "Play another"
+            view_history: "Past games"
 
       form:
-        page_title: "Start New Game"
-        page_description: "Select a playlist to begin. Tracks will be shuffled and played blind."
+        page_title: "Pick a playlist"
+        page_description: "Its songs are shuffled and the titles stay hidden until you open the blind."
         empty_state:
-          title: "No playlists available"
-          description: "Import some playlists first to start playing."
-          import_action: "Import Playlist"
+          title: "No playlists to play yet"
+          description: "Import one first. It takes about a minute."
+          import_action: "Import a playlist"
         playlist_count:
           one: "1 playlist"
           other: "%{count} playlists"
         tracks_count:
-          one: "1 track"
-          other: "%{count} tracks"
+          one: "1 song"
+          other: "%{count} songs"
         actions:
-          play: "Play this playlist"
-        uncategorized: "Uncategorized"
+          play: "Play"
+        uncategorized: "No genre"
 
     rooms:
       show:
@@ -149,60 +156,61 @@ en:
 
     playlists:
       index:
-        page_title: "My Playlists"
-        page_description: "Manage your imported playlists"
+        page_title: "Playlists"
+        page_description: "Every game takes its songs from one of these."
         empty_state:
           title: "No playlists yet"
-          description: "Import your first playlist from Deezer to get started."
+          description: "Paste a link to a playlist and its songs are ready to play in about a minute."
         actions:
-          new_playlist: "Import Playlist"
+          new_playlist: "Import a playlist"
         tracks_count:
-          one: "1 track"
-          other: "%{count} tracks"
+          one: "1 song"
+          other: "%{count} songs"
         import_status:
-          pending: "Pending"
-          importing: "Importing..."
+          pending: "Waiting to import"
+          importing: "Importing"
           completed: "Imported"
-          failed: "Failed"
+          failed: "Import failed"
 
       show:
         navigation:
-          back: "Back to Playlists"
+          back: "Playlists"
         actions:
-          view_on_deezer: "View on Deezer"
+          view_on_deezer: "Open in Deezer"
           delete: "Delete"
-          reimport: "Re-import"
+          reimport: "Import again"
         confirmations:
-          delete: "Are you sure you want to delete this playlist and all its tracks?"
+          delete: "Delete this playlist and all its songs? This can't be undone."
         tracks:
           header:
-            one: "1 Track"
-            other: "%{count} Tracks"
-          empty: "No tracks in this playlist yet."
+            one: "1 song"
+            other: "%{count} songs"
+          empty: "No songs here yet."
         import:
           status:
             pending:
               title: "Waiting to import"
-              description: "Import will start shortly"
+              description: "It starts in a moment."
             importing:
-              title: "Importing tracks..."
-              description: "Please wait while we import your playlist"
+              title: "Importing songs"
+              description: "You can leave this page. It carries on without you."
             completed:
               title: "Import complete"
-              description: "All tracks have been imported"
+              description: "All songs are here"
             failed:
               title: "Import failed"
-              description: "There was an error importing this playlist"
-          progress: "%{imported} / %{total} tracks imported"
+              description: "Something went wrong and no reason was given."
+          progress: "%{imported} of %{total} songs"
 
       form:
-        new_title: "Import Playlist"
+        new_title: "Import a playlist"
         edit_title: "Edit Playlist"
-        description: "Import a playlist from Deezer"
+        description: "Paste its link. We fetch the songs, covers, years and clips."
         actions:
-          create: "Import Playlist"
+          create: "Import"
           update: "Update Playlist"
           cancel: "Cancel"
         hints:
-          deezer_url: "Paste a Deezer playlist URL or just the playlist ID"
-          genre: "Categorize this playlist by genre"
+          playlist_url: "In Deezer, open the playlist, press Share and copy the link. The playlist's number works too."
+          playlist_url_with_spotify: "A public Spotify playlist or album, or a Deezer playlist. Press Share there and copy the link."
+          genre: "Playlists are grouped by genre when you pick one to play."

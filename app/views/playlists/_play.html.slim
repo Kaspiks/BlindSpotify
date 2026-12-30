@@ -1,0 +1,15 @@
+/ Starting a game with this playlist. The listening time counts for both ways to play.
+- full = playlist.full_song_import?
+= form_with scope: :game, url: games_path, class: "record-play", data: (full ? { controller: "listening-time" } : {}) do |f|
+  = f.hidden_field :playlist_id, value: playlist.id
+  - if full
+    = render "shared/listening_time", field: "game[listen_seconds]", input_id: "listen", data: { action: "listening-time#carry" }
+  .record-actions
+    - if policy(Room).create?
+      = link_to new_room_path(playlist_id: playlist.id), class: "btn btn-primary btn-lg", data: ({ listening_time_target: "link" } if full) do
+        = icon("users", "aria-hidden": true)
+        = t("playlists.show.play_together")
+    - if policy(Game).create?
+      button.btn.btn-lg type="submit"
+        = icon("player-play", "aria-hidden": true)
+        = t("playlists.show.play_alone")

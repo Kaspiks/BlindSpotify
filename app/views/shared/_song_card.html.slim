@@ -1,0 +1,22 @@
+/ A song as a card to collect, the same as ui/SongCard.tsx draws in rooms. Without a track it shows its back.
+- track = local_assigns[:track]
+- state = track ? (local_assigns[:state] || "face") : "hidden"
+.song-card class="song-card-#{local_assigns[:size] || "s"} is-#{state}" style=("--tone:var(--color-#{decade_tone(track.release_year)})" if track)
+  .song-card-turn
+    - if track
+      .song-card-face
+        b.song-card-year = track.release_year
+        = cover(track.album_cover_url, seed: track.id, class: "song-card-art")
+        .song-card-words
+          span.song-card-title = track.title
+          span.song-card-artist = track.artist_name
+    - else
+      .song-card-back
+        span.song-card-slats aria-hidden="true"
+          - DesignHelper::SLATS.each do |tone|
+            span style="--tone:var(--color-#{tone})"
+        b.song-card-ask aria-hidden="true" ?
+  - if state == "won"
+    span.song-card-badge
+      = icon("check", "aria-hidden": true)
+      = t("games.modes.won")

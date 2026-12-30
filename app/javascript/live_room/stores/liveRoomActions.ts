@@ -83,6 +83,11 @@ export function initLiveRoomFromDom(cfg: LiveRoomBootstrapConfig, cableUrl: stri
   setTransport(transport)
   const unsub = transport.subscribe(cfg.code, (msg) => {
     const m = msg as { type?: string; state?: RailsRoomSnapshot; payload?: Record<string, unknown> }
+    if (m?.type === "tv_state") {
+      // A TV screen took over this room: reload to become a controller.
+      window.location.reload()
+      return
+    }
     if (m?.type === "game_state") {
       applyHostGameState(m.payload)
       return
@@ -119,6 +124,7 @@ interface RandomTrackResponse {
   artist_name: string
   release_year?: number
   preview_url: string
+  listen_seconds?: number
   album_cover_url?: string
   album_name?: string
 }
@@ -160,6 +166,7 @@ async function fetchAndAttachRandomTrack(): Promise<void> {
       year: track.release_year,
       albumName: track.album_name,
       deezerPreviewUrl: track.preview_url,
+      listenSeconds: track.listen_seconds,
       artworkUrl: track.album_cover_url
     }
 

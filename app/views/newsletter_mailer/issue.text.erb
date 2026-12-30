@@ -1,0 +1,13 @@
+<%= @subject %>
+
+<% Array(@blocks).select { |block| EmailHelper::EMAIL_BLOCKS.include?(block["type"]) }.each do |block| %>
+<% words = render("newsletter_mailer/blocks/#{block["type"]}", block: block, editing: false).to_s.strip %>
+<% if words.present? %>
+<%= words %>
+
+<% end %>
+<% end %>
+<% content_for(:footer) do %>
+<%= t("emails.newsletter_issue.reason") %>
+<%= t("emails.newsletter_issue.unsubscribe") %>: <%= @unsubscribe_url %>
+<% end %>

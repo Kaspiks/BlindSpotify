@@ -1,0 +1,19 @@
+<% tone = email_tone_name(block["tone"]) %>
+<tr data-block-id="<%= block["id"] %>">
+  <% if block["style"] == "bars" %>
+    <td style="padding:20px 0">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <% EmailHelper::EMAIL_BARS.each do |bar| %>
+          <tr><td height="6" bgcolor="<%= email_tone(bar)[:background] %>" style="height:6px;font-size:0;line-height:6px;background-color:<%= email_tone(bar)[:background] %>;border-bottom:2px solid #0E2226">&nbsp;</td></tr>
+        <% end %>
+      </table>
+    </td>
+  <% else %>
+    <% color = tone == "paper" ? "#C3CFC9" : email_tone(tone)[:background] %>
+    <td class="em-pad" style="padding:20px 28px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td class="em-line-<%= tone %>" height="3" bgcolor="<%= color %>" style="height:3px;font-size:0;line-height:3px;background-color:<%= color %>">&nbsp;</td></tr>
+      </table>
+    </td>
+  <% end %>
+</tr>

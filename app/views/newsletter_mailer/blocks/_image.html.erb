@@ -1,0 +1,19 @@
+<%# At 100% a square-cornered picture runs from edge to edge. Smaller or rounded ones stay inside the padding. %>
+<% editing = local_assigns.fetch(:editing, false) %>
+<% percent = (block["width"].presence || 100).to_i.clamp(25, 100) %>
+<% rounded = ActiveModel::Type::Boolean.new.cast(block["rounded"]) %>
+<% full = percent == 100 && !rounded %>
+<% width = full ? EmailHelper::CARD_WIDTH : EmailHelper::TEXT_WIDTH * percent / 100 %>
+<% align = email_align(block["align"]) %>
+<% margin = { "left" => "0 auto 0 0", "center" => "0 auto", "right" => "0 0 0 auto" }.fetch(align) %>
+<% picture = email_image(block["src"], width: width, alt: block["alt"], style: "margin:#{margin};color:#46595C#{";border-radius:8px" if rounded}") %>
+<% link = email_url(block["link"]) %>
+<tr data-block-id="<%= block["id"] %>">
+  <td class="em-soft<%= " em-pad" unless full %>" align="<%= align %>" style="padding:<%= full ? "0" : "14px 28px" %>">
+    <% if picture %>
+      <%= link ? link_to(picture, link, style: "text-decoration:none") : picture %>
+    <% elsif editing %>
+      <%= email_placeholder(:empty_image) %>
+    <% end %>
+  </td>
+</tr>

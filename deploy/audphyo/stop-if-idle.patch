@@ -1,0 +1,329 @@
+--- a/relay.py
++++ b/relay.py
+@@ -15,6 +15,7 @@
+     POST   /import  {"url": "…"}       → 202 {"job", "status": "queued"} for a playlist import on the VPS
+     GET    /jobs/<id>/<track>.mp3      → an imported track, streamed from the VPS
+     DELETE /jobs/<id>
++    POST   /runtime/stop-if-idle        → release Colab after collecting the last job
+ 
+     RELAY_TOKEN=… python relay.py --port 8790          # see Dockerfile / compose.yaml for the deployed form
+ """
+@@ -22,6 +23,7 @@
+ 
+ import argparse
+ import copy
++import hashlib
+ import json
+ import os
+ import queue
+@@ -51,8 +53,12 @@
+ PROBE_SECONDS = 60
+ SETUP_SILENCE_SECONDS = 600
+ SETUP_ATTEMPTS = 2
++SETUP_SECONDS = 900          # a whole setup; it takes 3-6 min. A stuck one cost 31 GPU minutes on 6 Dec 2026.
+ SETUP_STARTED = "installing audio-separator"   # colab_setup.py's first line: the setup reached the kernel
+ 
++# How long stems that did not reach Drive stay available on the runtime for the app to fetch.
++UNSAVED_MINUTES = 10
++
+ MAX_UPLOAD = 300 * 1024 * 1024
+ CHUNK = 4 << 20
+ 
+@@ -132,7 +138,7 @@
+                 # only ends a setup that has stopped talking. With no limit (`0`), a request that never reached the
+                 # kernel waited forever (6 Dec 2026: 10 min with nothing running on the runtime, until killed).
+                 r = self.colab("exec", "-s", name, "-f", setup_path, "--timeout", str(SETUP_SILENCE_SECONDS),
+-                               timeout=1800)
++                               timeout=SETUP_SECONDS)
+                 out = (r.stdout or "") + (r.stderr or "")
+                 if r.returncode == 0 or SETUP_STARTED in out or attempt == SETUP_ATTEMPTS:
+                     break
+@@ -196,14 +202,22 @@
+ 
+     def stop(self, why: str) -> None:
+         with self.lock:
+-            if self.state not in ("ready", "failed"):
+-                return
+-            self.state, self.detail = "stopping", why
+-            log("stopping runtime:", why)
++            self._stop_locked(why)
++
++    def _stop_locked(self, why: str) -> None:
++        if self.state not in ("ready", "failed"):
++            return
++        self.state, self.detail = "stopping", why
++        log("stopping runtime:", why)
++        try:
+             r = self.colab("stop", "-s", self.cfg.session, timeout=300)
+-            if r.returncode != 0:
+-                log("colab stop:", (r.stderr or r.stdout).strip()[-200:])
+-            self.state, self.detail, self.url, self.token, self.started_at = "stopped", "", None, None, None
++            if r.returncode != 0 and "not found" not in (r.stderr + r.stdout).lower():
++                raise RuntimeError(f"colab stop exited {r.returncode}")
++        except (OSError, RuntimeError, subprocess.TimeoutExpired) as e:
++            self.state, self.detail = "failed", "Colab stop failed, retrying"
++            log("colab stop:", e)
++            return
++        self.state, self.detail, self.url, self.token, self.started_at = "stopped", "", None, None, None
+ 
+     def request(self, method: str, path: str, data: bytes | None = None, headers: dict | None = None, timeout=120):
+         if not self.url:
+@@ -386,8 +400,51 @@
+             for job_id in expired:
+                 del self.jobs[job_id]
+                 shutil.rmtree(self.root / job_id, ignore_errors=True)
++
++
++def saved_to_drive(result: dict) -> bool:
++    """Every stem has a Drive copy, so the runtime is not needed to collect them."""
++    stems, files = result.get("stems") or [], result.get("drive_files") or {}
++    return bool(stems) and all(files.get(s) for s in stems)
++
++
++class DoneSongs:
++    """Songs separated before, by the hash of the uploaded audio and the models used. Their stems stay in Drive, so the
++    same recording never needs the GPU twice: after a lost connection, a restart, or in another playlist."""
+ 
++    LIMIT = 2000
+ 
++    def __init__(self, path: Path):
++        self.path = path
++        self.lock = threading.Lock()
++        try:
++            self.songs: dict[str, dict] = json.loads(path.read_text())
++        except (OSError, ValueError):
++            self.songs = {}
++
++    def get(self, digest: str) -> dict | None:
++        with self.lock:
++            return copy.deepcopy(self.songs.get(digest))
++
++    def add(self, digest: str, result: dict) -> None:
++        with self.lock:
++            self.songs.pop(digest, None)
++            self.songs[digest] = result
++            while len(self.songs) > self.LIMIT:
++                self.songs.pop(next(iter(self.songs)))
++            self._save()
++
++    def forget(self, digest: str) -> None:
++        with self.lock:
++            if self.songs.pop(digest, None):
++                self._save()
++
++    def _save(self) -> None:
++        part = self.path.with_suffix(".part")
++        part.write_text(json.dumps(self.songs))
++        part.replace(self.path)
++
++
+ class Relay:
+     def __init__(self, cfg):
+         self.cfg = cfg
+@@ -400,6 +457,7 @@
+         self.inbox = Path(cfg.data) / "inbox"
+         self.inbox.mkdir(parents=True, exist_ok=True)
+         self.playlists = PlaylistJobs(Path(cfg.data))
++        self.done_songs = DoneSongs(Path(cfg.data) / "done.json")
+         self.last_activity = time.time()
+         threading.Thread(target=self._stop_orphan, daemon=True).start()
+         threading.Thread(target=self._worker, daemon=True).start()
+@@ -425,15 +483,45 @@
+ 
+     # ---- jobs
+ 
+-    def submit(self, body_path: Path, title: str = "") -> str:
+-        job_id = uuid.uuid4().hex
++    def submit(self, body_path: Path, title: str = "", digest: str = "") -> str:
++        result = self.separated_before(digest)
+         with self.jobs_lock:
++            # A client that lost the answer to its upload sends the song again: give it the job it already has.
++            for known, job in self.jobs.items():
++                if digest and job.get("digest") == digest and job["status"] != "error" and not job.get("result"):
++                    body_path.unlink(missing_ok=True)
++                    job["users"] = job.get("users", 1) + 1
++                    log(f"job {known[:8]}: the same song was sent again")
++                    return known
++            job_id = uuid.uuid4().hex
+             self.jobs[job_id] = {"status": "queued", "file": body_path, "backend": None, "touched": time.time(),
+-                                 "title": title}
++                                 "title": title, "digest": digest}
++            if result:
++                self.jobs[job_id].update(status="forwarded", result=result, finished=time.time())
++        if result:
++            body_path.unlink(missing_ok=True)
++            log(f"job {job_id[:8]}: separated before, stems from Drive (no GPU)")
++            return job_id
+         self.work.put(job_id)
+         self.touch()
+         return job_id
+ 
++    def separated_before(self, digest: str) -> dict | None:
++        """The stored answer for this audio, if all its stems are still in Drive."""
++        result = self.done_songs.get(digest) if digest and self.drive else None
++        if not result:
++            return None
++        try:
++            for file_id in result["drive_files"].values():
++                if self.drive.call("GET", f"/files/{file_id}?fields=trashed").get("trashed"):
++                    raise RuntimeError("Drive 404 (in the bin)")
++        except Exception as e:
++            log("cannot reuse stems from Drive:", e)
++            if " 404 " in str(e):
++                self.done_songs.forget(digest)
++            return None
++        return result
++
+     def _worker(self) -> None:
+         while True:
+             job_id = self.work.get()
+@@ -482,6 +570,8 @@
+         body.pop("job", None)
+         if body.get("status") in ("done", "error"):
+             job["result"], job["finished"] = body, time.time()
++            if body["status"] == "done" and job.get("digest") and saved_to_drive(body):
++                self.done_songs.add(job["digest"], body)
+             log(f"job {job['backend'][:8]} {body['status']}"
+                 + (f", {len(body.get('drive_files') or {})} stems in Drive" if body["status"] == "done" else ""))
+         return body
+@@ -519,8 +609,8 @@
+             if busy:
+                 self.last_activity = now
+             # Stems not yet saved to Drive are only on the runtime: keep it up a while for the app to fetch them.
+-            waiting = any(j.get("result", {}).get("status") == "done" and not j["result"].get("drive_files")
+-                          and now - max(j["touched"], j["finished"]) < idle for j in jobs)
++            waiting = any(j.get("result", {}).get("status") == "done" and not saved_to_drive(j["result"])
++                          and now - max(j["touched"], j["finished"]) < UNSAVED_MINUTES * 60 for j in jobs)
+             if self.runtime.state == "ready":
+                 if not busy and not waiting and now - self.last_activity > idle:
+                     threading.Thread(target=self.runtime.stop, args=(f"idle for {self.cfg.idle_minutes:g} min",), daemon=True).start()
+@@ -532,6 +622,26 @@
+                         threading.Thread(target=self.runtime.keep_alive, daemon=True).start()
+             elif self.runtime.state == "failed" and not busy:
+                 self.runtime.stop("cleaning up after a failed start")
++
++    def stop_if_idle(self) -> str:
++        # Serialise the decision with ensure_ready. New jobs can queue during
++        # the CLI call, but their worker waits for stop before starting a GPU.
++        rt = self.runtime
++        if not rt.lock.acquire(blocking=False):
++            return "busy"
++        try:
++            with self.jobs_lock:
++                for job in self.jobs.values():
++                    result = job.get("result") or {}
++                    if job["status"] == "error" or result.get("status") == "error" or saved_to_drive(result):
++                        continue
++                    return "busy"  # also protects stems that are only on the runtime until their client deletes the job
++            if rt.state == "stopped":
++                return "stopped"
++            rt._stop_locked("last import collected")
++            return rt.state
++        finally:
++            rt.lock.release()
+ 
+     def status(self, job_id: str) -> tuple[int, dict]:
+         job = self.jobs.get(job_id)
+@@ -647,7 +757,13 @@
+             job_id = m.group(1)
+             if self.relay.playlists.delete(job_id):
+                 return self.reply(200, {"deleted": True})
+-            job = self.relay.jobs.pop(job_id, None)
++            with self.relay.jobs_lock:
++                job = self.relay.jobs.get(job_id)
++                if job and job.get("users", 1) > 1:   # somebody else is waiting for the same song
++                    job["users"] -= 1
++                    job = None
++                else:
++                    self.relay.jobs.pop(job_id, None)
+             if job and job.get("backend"):
+                 try:
+                     self.relay.runtime.request("DELETE", f"/jobs/{job['backend']}", timeout=30).close()
+@@ -658,6 +774,11 @@
+ 
+     def do_POST(self) -> None:
+         path, _ = self.route()
++        if path == "/runtime/stop-if-idle":
++            if not self.authorised():
++                return self.reply(401, {"error": "bad or missing token"})
++            state = self.relay.stop_if_idle()
++            return self.reply(503 if state == "failed" else 200, {"runtime": state})
+         if path == "/import":
+             return self.start_import()
+         if path != "/separate":
+@@ -668,6 +789,8 @@
+         if not 0 < length <= MAX_UPLOAD:
+             return self.reply(413, {"error": "missing body or file too large"})
+         dest = self.relay.inbox / uuid.uuid4().hex
++        # The models are part of it: with other models the same song gives other stems.
++        digest = hashlib.sha256(json.dumps(self.relay.cfg.server_args).encode())
+         with open(dest, "wb") as fh:
+             remaining = length
+             while remaining > 0:
+@@ -675,12 +798,13 @@
+                 if not chunk:
+                     break
+                 fh.write(chunk)
++                digest.update(chunk)
+                 remaining -= len(chunk)
+         if remaining > 0:
+             dest.unlink(missing_ok=True)
+             return self.reply(400, {"error": "upload was cut short"})
+         title = re.sub(r"[^A-Za-z0-9%._~-]", "", self.headers.get("X-Audphyo-Title", ""))[:600]  # stays percent-encoded
+-        job = self.relay.submit(dest, title)
++        job = self.relay.submit(dest, title, digest.hexdigest())
+         # Always answered at once: starting the GPU can take minutes, and the app polls /jobs/<id> meanwhile.
+         self.reply(202, {"job": job, "status": "queued"})
+ 
+@@ -711,7 +835,7 @@
+     ap.add_argument("--gpu", default=os.environ.get("RELAY_GPU", "L4"))
+     ap.add_argument("--gpu-fallback", default=os.environ.get("RELAY_GPU_FALLBACK", "T4"),
+                     help="comma-separated GPUs to try when --gpu is not available (empty: none)")
+-    ap.add_argument("--idle-minutes", type=float, default=float(os.environ.get("RELAY_IDLE_MINUTES", "10")))
++    ap.add_argument("--idle-minutes", type=float, default=float(os.environ.get("RELAY_IDLE_MINUTES", "3")))
+     ap.add_argument("--session", default=os.environ.get("RELAY_SESSION", "audphyo"))
+     ap.add_argument("--colab", default=os.environ.get("RELAY_COLAB", "colab"), help="the Colab CLI (a stub for tests)")
+     ap.add_argument("--server-py", default=os.environ.get("RELAY_SERVER_PY", str(HERE / "server.py")))
+--- a/colab_setup.py
++++ b/colab_setup.py
+@@ -26,15 +26,8 @@
+ if "CUDA True" not in check.stdout:
+     raise SystemExit("no GPU on this runtime: separating on the CPU would take an hour per song")
+ 
+-say("installing ffmpeg and Deno")
++# Playlist imports run on the VPS, so nothing here needs Deno or yt-dlp.
+ subprocess.run("which ffmpeg >/dev/null || apt-get -qq install -y ffmpeg", shell=True, check=False)
+-subprocess.run("[ -x ~/.deno/bin/deno ] || curl -fsSL https://deno.land/install.sh | sh -s -- -y", shell=True, check=False)
+-os.environ["PATH"] = os.path.expanduser("~/.deno/bin") + os.pathsep + os.environ["PATH"]
+-for tool in (["ffmpeg", "-version"], ["deno", "--version"]):
+-    try:
+-        say(subprocess.check_output(tool, text=True).splitlines()[0])
+-    except Exception as e:
+-        say(f"{tool[0]} not available: {e}")   # not needed for separating, so the start goes on
+ 
+ if not os.path.exists("/content/cloudflared"):
+     urllib.request.urlretrieve("https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64",
+@@ -46,10 +39,13 @@
+ time.sleep(1)
+ 
+ say("starting the separation server (first start downloads the models)")
+-subprocess.Popen(["python", "/content/server.py", "--port", str(PORT), *ARGS],
++server = subprocess.Popen(["python", "/content/server.py", "--port", str(PORT), *ARGS],
+                  env=dict(os.environ, AUDPHYO_TOKEN=TOKEN), stdout=open("/content/server.log", "w"),
+                  stderr=subprocess.STDOUT, start_new_session=True)
+-for i in range(900):
++# Every minute here is paid for, so a server that died or hangs ends the start instead of being waited for.
++deadline = time.time() + 480
++i = 0
++while time.time() < deadline and server.poll() is None:
+     try:
+         with urllib.request.urlopen(f"http://localhost:{PORT}/health", timeout=2) as r:
+             say("server ready: " + r.read().decode()[:200])
+@@ -57,6 +53,7 @@
+     except Exception:
+         if i % 15 == 0:
+             say("still loading the models…")
++        i += 1
+         time.sleep(1)
+ else:
+     print(open("/content/server.log").read()[-2000:])

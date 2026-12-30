@@ -1,0 +1,646 @@
+/* Writing newsletters: the editor, the pages to start from, and one newsletter with its preview.
+   Markup: app/views/admin/{email_editor,newsletters,email_templates}. */
+
+@layer components {
+  /* ---------- Editor ---------- */
+  .composer {
+    display: grid;
+    gap: 1rem;
+  }
+  .composer-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-block: 0.75rem;
+    border-bottom: 2px solid var(--line);
+    background: var(--ground);
+  }
+  .composer-name {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .composer-name input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    font-stretch: 112%;
+    text-overflow: ellipsis;
+  }
+  .composer-name input:focus {
+    outline: 3px solid var(--fg);
+    background: var(--raised);
+  }
+  @media (hover: hover) {
+    .composer-name input:hover {
+      border-color: var(--line);
+    }
+  }
+  .composer-status {
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .composer-status[data-bad] {
+    color: var(--bad);
+  }
+  .composer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .composer-sizes {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .composer-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .composer [hidden] {
+    display: none;
+  }
+
+  .composer-palette > .title-sm,
+  .composer-side .title-sm {
+    font-size: 1.125rem;
+  }
+  .composer-tip {
+    display: none;
+  }
+  .palette {
+    display: flex;
+    gap: 3px;
+    margin-top: 0.75rem;
+    overflow-x: auto;
+  }
+  .palette > li {
+    display: flex;
+    flex: none;
+  }
+  .palette-key {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--raised);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: grab;
+  }
+  .palette-key:active {
+    cursor: grabbing;
+  }
+  .palette-key > .icon {
+    flex: none;
+  }
+  .palette-remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    background: var(--raised);
+    color: var(--bad);
+  }
+  .palette-remove > .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .palette-key:focus-visible,
+  .palette-remove:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (hover: hover) {
+    .palette-key:hover,
+    .palette-remove:hover {
+      background: color-mix(in srgb, var(--raised) 72%, var(--line));
+    }
+  }
+  .palette-title {
+    margin-top: 1.25rem;
+    color: var(--fg-soft);
+    font-weight: 600;
+  }
+
+  .composer-canvas {
+    position: relative;
+    min-height: 24rem;
+  }
+  .composer-canvas[data-dropping] {
+    outline: 2px dashed var(--fg);
+    outline-offset: 4px;
+  }
+  /* The script sets width, height and scale (controllers/email/frame.js). */
+  .composer-email,
+  .newsletter-frame > iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    border: 0;
+    transform-origin: 0 0;
+    color-scheme: light;
+  }
+  .composer-empty {
+    position: absolute;
+    inset: 6.75rem 1.5rem auto;
+    z-index: 1;
+    display: grid;
+    gap: 0.25rem;
+    justify-items: center;
+    padding: 1.5rem;
+    text-align: center;
+    pointer-events: none;
+  }
+  .composer-loading {
+    position: absolute;
+    inset: 8rem 0 auto;
+    display: grid;
+    justify-items: center;
+  }
+
+  .composer-side {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .composer-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .composer-side-head > .title-sm:focus {
+    outline: none;
+  }
+  .composer-moves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+  }
+  .composer-moves .is-danger:not(:disabled) {
+    color: var(--bad);
+  }
+  .composer-keep {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--raised);
+  }
+  .composer-keep > .field {
+    width: 100%;
+  }
+  .composer-fields {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .composer .field-input {
+    min-height: 2.875rem;
+    padding: 0.5rem 0.75rem;
+  }
+  textarea.field-input.is-short {
+    min-height: 0;
+    resize: vertical;
+  }
+  .composer-keys {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0.375rem;
+  }
+  .composer-tones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: 0.375rem;
+  }
+  .times-key > .composer-tone {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+  .composer-tone > i {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--color-ink);
+    background: var(--color-ink);
+  }
+  .times-input:checked + .composer-tone > i {
+    border-color: var(--color-daylight);
+  }
+  .composer-range {
+    width: 100%;
+    min-height: 2.75rem;
+    accent-color: var(--fg);
+  }
+  .composer-picture {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .composer-picture > img {
+    width: 100%;
+    max-height: 10rem;
+    object-fit: contain;
+    background: var(--raised);
+  }
+
+  /* ---------- Rich text ---------- */
+  .rich {
+    border: 2px solid color-mix(in srgb, var(--line) 55%, var(--fg));
+    border-radius: var(--radius-control);
+    background: var(--raised);
+  }
+  .rich:focus-within {
+    border-color: var(--fg);
+  }
+  .rich-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 0.25rem;
+    border-bottom: 2px solid var(--line);
+  }
+  .rich-tools > button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-control);
+  }
+  .rich-tools > button[aria-pressed="true"],
+  .rich-tools > button[aria-expanded="true"],
+  .rich-tools > button[data-on] {
+    background: var(--fg);
+    color: var(--ground);
+  }
+  .rich-tools > select {
+    flex: 1 1 5.5rem;
+    min-width: 0;
+    height: 2.25rem;
+    padding-inline: 0.375rem;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--ground);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .rich-tools :is(button, select):focus-visible {
+    outline-offset: 0;
+  }
+  .rich-colours {
+    display: flex;
+    flex: 1 1 100%;
+  }
+  .rich-colours > button {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+  }
+  .rich-colours > button::before {
+    content: "";
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 2px solid var(--raised);
+    background: var(--swatch);
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+  .rich-link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+  .rich-text {
+    min-height: 9rem;
+    max-height: 26rem;
+    padding: 0.75rem;
+    overflow-y: auto;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .rich-text:focus {
+    outline: none;
+  }
+  .rich-text > * + * {
+    margin-top: 0.75rem;
+  }
+  .rich-text ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .rich-text ol {
+    padding-left: 1.375rem;
+    list-style: decimal;
+  }
+  .rich-text a {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .rich-text h2 {
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .rich-text h3 {
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  @media (pointer: coarse) {
+    .rich-tools > button,
+    .rich-tools > select,
+    .rich-colours > button {
+      min-width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+
+  /* ---------- Pictures ---------- */
+  .pictures {
+    width: min(100% - 2rem, 44rem);
+  }
+  .picture-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .picture-grid button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0.25rem;
+    border: 2px solid var(--line);
+    background: var(--raised);
+  }
+  .picture-grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  @media (hover: hover) {
+    .picture-grid button:hover {
+      border-color: var(--fg);
+    }
+  }
+  .drop[aria-busy] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* Small screens: the settings of a chosen block come up from below, so the email stays in sight. */
+  @media (max-width: 63.99rem) {
+    .composer-bar {
+      position: static;
+    }
+    .composer-side[data-open] {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 30;
+      max-height: 58dvh;
+      padding: 1rem var(--gutter, 1rem) calc(1rem + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      border-top: 3px solid var(--edge);
+      background: var(--ground);
+    }
+    .composer:has(.composer-side[data-open]) {
+      padding-bottom: 58dvh;
+    }
+  }
+  @media (min-width: 64rem) {
+    .composer-body {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+    }
+    .composer-palette {
+      grid-column: 1 / -1;
+    }
+    .composer-side {
+      position: sticky;
+      top: 6rem;
+      max-height: calc(100dvh - 7rem);
+      padding: 3px 0.75rem 1rem 3px;
+      overflow-y: auto;
+    }
+  }
+  @media (min-width: 85rem) {
+    .composer-body {
+      grid-template-columns: 11.5rem minmax(0, 1fr) 22rem;
+      gap: 1.75rem;
+    }
+    .composer-palette {
+      position: sticky;
+      top: 6rem;
+      grid-column: auto;
+      max-height: calc(100dvh - 7rem);
+      padding: 3px;
+      overflow-y: auto;
+    }
+    .composer-tip {
+      display: block;
+      margin-top: 0.5rem;
+    }
+    .palette {
+      display: grid;
+      overflow: visible;
+    }
+  }
+  .admin-content.page:has(.composer) {
+    max-width: none;
+    padding-top: 0;
+  }
+
+  /* ---------- What to start from ---------- */
+  .starters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+  .starter {
+    position: relative;
+    align-content: start;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .starter-picture {
+    display: grid;
+    place-items: center;
+    height: 17rem;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: var(--raised);
+    container-type: inline-size;
+  }
+  .starter-picture > iframe {
+    align-self: start;
+    justify-self: start;
+    width: 640px;
+    height: 1500px;
+    border: 0;
+    transform: scale(0.42);
+    transform: scale(calc(100cqi / 640px));
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  .starter-key {
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-align: left;
+  }
+  .starter-key::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .starter-key:focus-visible {
+    outline: none;
+  }
+  .starter-key:focus-visible::after {
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+  }
+  .starter > .small {
+    color: var(--fg-soft);
+  }
+  @media (hover: hover) {
+    .starter:hover .starter-picture {
+      border-color: var(--fg);
+    }
+    .starter:hover .starter-key {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  /* ---------- One newsletter ---------- */
+  .newsletter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .newsletter-main > * + .admin-section.is-first {
+    margin-top: 1.5rem;
+  }
+  .newsletter-main > .notice {
+    margin-top: 1rem;
+  }
+  .newsletter-main > form.button_to {
+    margin-top: 1rem;
+  }
+  .newsletter-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+  }
+  .newsletter-main .admin-progress {
+    margin-top: 1.25rem;
+    justify-items: start;
+  }
+  .newsletter-main .admin-progress > .meter {
+    width: 100%;
+  }
+  .newsletter-when {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+  .newsletter-numbers {
+    display: grid;
+    gap: 3px;
+  }
+  .newsletter-numbers > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--raised);
+  }
+  .newsletter-numbers dd {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+  .newsletter-frame {
+    position: relative;
+    min-height: 30rem;
+    margin-top: 0.75rem;
+    overflow: hidden;
+  }
+  @media (min-width: 40rem) {
+    .newsletter-when {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 72rem) {
+    .newsletter {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+  }
+
+  /* ---------- Subscribers ---------- */
+  .subscriber-tools {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .subscriber-states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .subscriber-pages {
+    margin-top: 1rem;
+  }
+  @media (max-width: 47.99rem) {
+    .subscriber-list td:not(.is-actions) {
+      max-width: calc(100% - 6.5rem);
+    }
+    /* A number that does not exist yet needs no name. */
+    .newsletter-list td:empty {
+      display: none;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .composer-use > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

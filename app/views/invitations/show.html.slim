@@ -1,0 +1,18 @@
+/ @state: nil while the link can be used, or the reason why it cannot.
+- text = "invitations.show"
+- title = @state ? t("#{text}.stopped_title") : (@invitation.general? ? t("#{text}.general_title") : t("#{text}.title", group: @invitation.group.name))
+- content_for :title, title
+- content_for :mode, "night"
+= render layout: "shared/hall", locals: { own: "title-up", mates: %w[title-bass title-guitar], live: false, class: "door-hall" } do
+  .hall-main
+    h1.title-lg class=("is-long" if title.length > 28) = title
+    - if @state
+      p.body.text-fg-soft = t("invitations.results.#{@state}", group: nil)
+      = link_to t("#{text}.home"), root_path, class: "btn btn-primary btn-lg btn-block"
+    - elsif user_signed_in?
+      p.body.text-fg-soft = t("#{text}.signed_in", name: current_user.email)
+      = button_to t("#{text}.join"), invitation_path(params[:token]), class: "btn btn-primary btn-lg btn-block", form_class: "contents"
+    - else
+      p.body.text-fg-soft = t(@invitation.general? ? "#{text}.general_text" : "#{text}.signed_out")
+      = link_to t("#{text}.sign_up"), new_user_registration_path, class: "btn btn-primary btn-lg btn-block"
+      = link_to t("#{text}.sign_in"), new_user_session_path, class: "btn btn-lg btn-block"

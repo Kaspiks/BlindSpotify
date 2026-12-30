@@ -1,0 +1,24 @@
+nav.sidenav aria-label=t("shared.navigation.admin_label")
+  - admin_navigation_presenter.navigation_sections.each do |section|
+    .sidenav-group
+      - if section.title.present?
+        h2.sidenav-title = section.title
+      ul
+        - section.items.each do |item|
+          li
+            = link_to item.url, class: "sidenav-link", "aria-current": (item.active? ? "page" : nil)
+              = icon(item.icon, width: 22, height: 22, "aria-hidden": true)
+              = item.title
+  .sidenav-group.sidenav-foot
+    .sidenav-who
+      = render "shared/avatar", user: current_user
+      p.truncate = current_user.email.presence || current_user.display_name
+    ul
+      li
+        = link_to root_path, class: "sidenav-link"
+          = icon("arrow-left", width: 22, height: 22, "aria-hidden": true)
+          = t("shared.navigation.back_to_app")
+      li
+        = link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "sidenav-link"
+          = icon(:logout, width: 22, height: 22, "aria-hidden": true)
+          = t("shared.navigation.sign_out")

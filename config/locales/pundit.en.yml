@@ -1,6 +1,7 @@
 en:
   pundit:
     default: "You are not authorized to perform this action."
+    admin_area: "Only admin accounts can open that page."
     user_policy:
       index?: "You are not authorized to view users."
       show?: "You are not authorized to view this user."
@@ -12,20 +13,20 @@ en:
     game_policy:
       index?: "You must be signed in to view games."
       show?: "You can only view your own games."
-      create?: "You must be signed in to start a game."
+      create?: "Your account can't start solo games."
       next_track?: "You can only control your own active games."
       reveal?: "You can only reveal tracks in your own active games."
       abandon?: "You can only abandon your own active games."
     room_policy:
       show?: "Room not found or closed."
-      create?: "You must be signed in to create a room."
+      create?: "Your account can't open rooms."
       play_track?: "Only the host can play a track."
       reveal?: "Only the host can reveal the track."
       next?: "Only the host can go to the next track."
     playlist_policy:
       index?: "You must be signed in to view playlists."
-      show?: "You can only view your own playlists."
-      create?: "You must be signed in to create playlists."
+      show?: "You can't open that playlist."
+      create?: "Your account can't import playlists."
       destroy?: "You can only delete your own playlists."
       import?: "You can only import to your own playlists."
 

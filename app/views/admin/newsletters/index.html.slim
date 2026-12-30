@@ -1,0 +1,50 @@
+- presenter = @presenter
+- content_for :head_actions do
+  = link_to new_admin_newsletter_path, class: "btn btn-primary" do
+    = icon(:plus, width: 20, height: 20, "aria-hidden": true)
+    = t(".new")
+= render "admin/shared/page_head", title: presenter.page_title, lead: t(".lead", count: presenter.readers)
+
+- if presenter.newsletters.empty?
+  = render "admin/shared/empty", title: t(".empty_title"), text: t(".empty_text"), action: [t(".new"), new_admin_newsletter_path]
+- else
+  table.table.table-stack.is-tight.newsletter-list
+    thead
+      tr
+        th scope="col" = t(".columns.name")
+        th scope="col" = t(".columns.status")
+        th scope="col" = t(".columns.time")
+        th.num scope="col" = t(".columns.sent")
+        th.num scope="col" = t(".columns.opened")
+        th.num scope="col" = t(".columns.clicked")
+        th scope="col"
+          span.sr-only = t(".columns.actions")
+    tbody
+      - presenter.newsletters.each do |newsletter|
+        - out = newsletter.sending? || newsletter.sent? || newsletter.failed?
+        tr
+          td.is-main
+            = link_to admin_newsletter_path(newsletter.id), class: "cell-link"
+              span.min-w-0
+                strong.cell-title = newsletter.name
+                span.small = newsletter.subject.presence || t(".no_subject")
+          td data-label=t(".columns.status")
+            span class=newsletter.status_class = newsletter.status_label
+          td data-label=t(".columns.time")
+            - if newsletter.time
+              = newsletter.time
+              - if newsletter.repeats
+                = ", #{newsletter.repeats}"
+          td.num.is-named data-label=t(".columns.sent") = newsletter.counts[:sent] if out
+          td.num.is-named data-label=t(".columns.opened") = newsletter.counts[:opened] if out && newsletter.newsletter.tracking
+          td.num.is-named data-label=t(".columns.clicked") = newsletter.counts[:clicked] if out && newsletter.newsletter.tracking
+          td.is-actions
+            .row-actions
+              - if newsletter.editable?
+                = link_to edit_admin_newsletter_path(newsletter.id), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".edit", name: newsletter.name) do
+                  = icon(:edit, "aria-hidden": true)
+              = button_to duplicate_admin_newsletter_path(newsletter.id), class: "btn btn-quiet btn-icon btn-sm", "aria-label": t(".duplicate", name: newsletter.name) do
+                = icon(:copy, "aria-hidden": true)
+              - unless newsletter.sending?
+                = button_to admin_newsletter_path(newsletter.id), method: :delete, class: "btn btn-quiet is-danger btn-icon btn-sm", "aria-label": t(".delete", name: newsletter.name), form: { data: { turbo_confirm: t(".confirm_delete", name: newsletter.name) } } do
+                  = icon(:trash, "aria-hidden": true)

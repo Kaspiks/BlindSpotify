@@ -20,9 +20,9 @@ module Deezer
         deezer_tracks = client.playlist_tracks(@playlist.deezer_id)
 
         @playlist.update!(
-          name: deezer_playlist["title"],
+          name: own_name || deezer_playlist["title"].presence || @playlist.name,
           image_url: deezer_playlist["picture_medium"],
-          description: deezer_playlist["description"].presence,
+          description: @playlist.description.presence || deezer_playlist["description"].presence,
           tracks_count: deezer_tracks.size
         )
         notify_progress
@@ -52,6 +52,11 @@ module Deezer
     end
 
     private
+
+    # What somebody typed wins. Playlists::Form writes the placeholder when the field was left empty.
+    def own_name
+      @playlist.name unless @playlist.name == I18n.t("forms.playlists.importing_name")
+    end
 
     def import_tracks(deezer_tracks)
       Rails.logger.info "[PlaylistImportService] Importing #{deezer_tracks.size} tracks"

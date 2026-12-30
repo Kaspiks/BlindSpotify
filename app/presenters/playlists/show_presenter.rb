@@ -46,6 +46,7 @@ module Playlists
       base = @tracks || playlist.tracks
       return base if base.is_a?(Array)
 
+      base = base.preload(:stems) if playlist.song_server?
       tracks_table = Track.arel_table
       preview_url = tracks_table[:preview_url]
       position = tracks_table[:position]

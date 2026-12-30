@@ -1,0 +1,7 @@
+.song-answer
+  h1.title-xl.slam tabindex="-1" = track&.title || t("songs.unknown_title")
+  p.song-answer-artist = track&.artist_name || t("songs.unknown_artist")
+  - if track&.album_name.present?
+    p.text-fg-soft = t("songs.from_album", album: track.album_name)
+  - if track&.release_year.present?
+    p.song-answer-year = track.release_year

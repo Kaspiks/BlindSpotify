@@ -1,0 +1,12 @@
+// Movement and feedback for the live room. The rules are in DESIGN.md, the styles in motion.css.
+export { usePageHidden, useReducedMotion } from "./environment"
+export { useArrivals, usePhaseChange } from "./changes"
+export { useCountUp } from "./useCountUp"
+export { useSlatBurst } from "./useSlatBurst"
+export { useSoundSlats } from "./useSoundSlats"
+export { usePressFeedback, replay } from "./press"
+export { buzz, type Buzz } from "./buzz"
+export { SlatWipe, type Tone } from "./SlatWipe"
+export { StageCanvas, stageHit, useStage } from "./stage"
+export type { StageActor, StageCover, StageHit, StageHitOptions, StageMood, StagePart, StageScene, StageSpot } from "./stage"
+export { sfx, useSoundSwitch, type Sfx } from "./sfx"

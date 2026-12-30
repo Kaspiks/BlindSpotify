@@ -1,0 +1,15 @@
+/ The year on a long ruler, as in rooms. Without the script the number field alone does it.
+.year-dial.solo-year data-controller="year-dial" data-year-dial-first-value=SoloModes::FIRST_YEAR data-year-dial-last-value=Date.current.year
+  label.year-type
+    span.sr-only = t(".label")
+    = text_field_tag :year, nil, id: "year", inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, required: true, autocomplete: "off", enterkeyhint: "go", placeholder: t(".placeholder"), data: { year_dial_target: "input", action: "input->year-dial#type focus->year-dial#select keydown->year-dial#step" }
+  .year-window aria-hidden="true"
+    .year-ruler data-year-dial-target="ruler" data-action="scroll->year-dial#turn pointerdown->year-dial#grab pointermove->year-dial#drag pointerup->year-dial#drop pointercancel->year-dial#drop"
+      .year-ticks
+        - (SoloModes::FIRST_YEAR..Date.current.year).each do |year|
+          span data-ten=(true if (year % 10).zero?) data-five=(true if (year % 5).zero?)
+            - if (year % 10).zero?
+              b = year
+  .year-decades role="group" aria-label=t(".decades")
+    - 1960.step(2020, 10) do |decade|
+      button type="button" data-year-dial-target="decade" data-action="year-dial#jump" data-decade=decade aria-label=t(".decade", decade: decade) = "#{decade.to_s.last(2)}s"
