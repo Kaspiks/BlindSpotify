@@ -29,7 +29,7 @@ module HowToPlayHelper
 
   def tester_film?(*cuts)
     cuts = HowToPlayController::CUTS if cuts.empty?
-    cuts.all? { |cut| HowToPlayController.tester_film(cut).exist? } && SongDemo.open_to?(current_user)
+    cuts.all? { |cut| HowToPlayController.tester_film(cut).exist? } && HowToPlayController.tester_film_for?(current_user)
   end
 
   def film_clock(seconds)

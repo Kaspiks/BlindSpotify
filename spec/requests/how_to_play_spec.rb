@@ -93,6 +93,24 @@ RSpec.describe "How to play", type: :request do
       expect(page.css("#how video source").pluck("src")).to eq([how_to_play_film_path("tall"), how_to_play_film_path("wide")])
     end
 
+    it "is open to every visitor only while an admin has turned that on" do
+      folder.join("tall.mp4").binwrite("0123456789")
+      expect(Setting.find_by!(key: "test_film_for_everybody").typed_value).to be(false)
+      admin = create(:user, :admin)
+      sign_in admin
+      patch admin_setting_path(Setting.find_by!(key: "test_film_for_everybody")), params: { setting: { value: "true" } }
+      sign_out admin
+
+      get root_path
+      expect(page.css("#how video source").pluck("src")).to eq([how_to_play_film_path("tall"), how_to_play_film_path("wide")])
+      get how_to_play_film_path("wide")
+      expect(response.body).to eq("0123456789")
+
+      Setting.set("test_film_for_everybody", false)
+      get how_to_play_film_path("wide")
+      expect(response.location).to end_with(new_user_session_path)
+    end
+
     it "plays for testers, in pieces, and is not kept by anybody in between" do
       sign_in tester
       get how_to_play_path

@@ -44,6 +44,11 @@ class Setting < ApplicationRecord
       setting.nil? || setting.typed_value != false
     end
 
+    # Every visitor sees the testers' how-to-play film. Off unless an admin turned it on.
+    def test_film_for_everybody?
+      get("test_film_for_everybody") == true
+    end
+
     def set(key, value)
       setting = find_or_initialize_by(key: key)
       setting.typed_value = value

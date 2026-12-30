@@ -26,6 +26,9 @@ permission `demo.play`. Without those files testers see the public film.
 With both files there, signed-in testers also see that film on the front page. It has its own steps (`TESTER_FILM_STEPS`)
 and covers (`how-to-play-*-testers.webp`). To take it away, delete both files on the server, also inside the container.
 
+The setting "Test film for everybody" (Admin, Settings; off from the start) shows that film to every visitor, signed in or
+not. Only for a short test: a commercial song on a public page needs a licence.
+
 ## How it was made
 
 The game was recorded in a browser with made-up songs, artists and players (the TV in 4K). A small Remotion project shows

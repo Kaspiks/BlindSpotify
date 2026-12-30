@@ -11,6 +11,7 @@ class Access
           Registry.start["roles"].each { |entry| add_role(entry) } if Role.default.nil?
           add_tier if Tier.default.nil?
           add_invite_only
+          add_test_film
         end
         Access.forget
       end
@@ -38,6 +39,12 @@ class Access
         Setting.create_with(value: "true", value_type: "boolean", group: "accounts",
                             description: "New people need an invitation link to make an account. Turn it off to let anybody sign up.")
                .find_or_create_by!(key: "invite_only")
+      end
+
+      def add_test_film
+        Setting.create_with(value: "false", value_type: "boolean", group: "how_to_play",
+                            description: "Shows the testers' film to every visitor, signed in or not. It plays commercial songs, so only turn it on for a short test.")
+               .find_or_create_by!(key: "test_film_for_everybody")
       end
 
       def add_tier
