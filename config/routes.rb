@@ -173,6 +173,7 @@ Rails.application.routes.draw do
       get :status
       get :cards
     end
+    resource :years, only: [:edit, :update], controller: "playlists/years"
   end
 
   # Game mode - blind track guessing

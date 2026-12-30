@@ -208,6 +208,28 @@ en:
       pick_genre: "Pick one"
       name_label: "Name (optional)"
       name_hint: "Leave it empty to keep the playlist's own name."
+    years:
+      title: "Years"
+      intro: "Timeline and Name the year need to know when each song first came out. Add what is missing and correct what is wrong. A song without a year still plays in Name it."
+      edit: "Edit years"
+      add: "Add years"
+      notice:
+        one: "1 song has no year, so Timeline and Name the year leave it out. After an import BlindJam looks years up for a few minutes. You can add the rest."
+        other: "%{count} songs have no year, so Timeline and Name the year leave them out. After an import BlindJam looks years up for a few minutes. You can add the rest."
+      missing:
+        one: "1 song without a year"
+        other: "%{count} songs without a year"
+      dated:
+        one: "1 song with a year"
+        other: "%{count} songs with a year"
+      placeholder: "Year"
+      year_of: "Year of %{title}"
+      wrong: "Nothing is saved yet. Write each marked year with four digits, from %{first} to %{last}."
+      save: "Save years"
+      saved:
+        zero: "Nothing changed."
+        one: "1 year saved."
+        other: "%{count} years saved."
     track:
       play: "Play or stop %{title}"
       no_sound: "No sound for this song"

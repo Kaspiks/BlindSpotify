@@ -1,5 +1,5 @@
 / Top of every normal page. On phones the signed-in destinations move to shared/_tabbar.
-- here = { groups: controller_path == "groups", playlists: controller_path == "playlists", games: controller_path == "games" && action_name != "new" }
+- here = { groups: controller_path == "groups", playlists: controller_path.in?(%w[playlists playlists/years]), games: controller_path == "games" && action_name != "new" }
 header.topbar
   .page.topbar-inner
     = link_to root_path, class: "topbar-brand", "aria-label": t("shared.navigation.home_label"), "aria-current": (current_page?(root_path) ? "page" : nil)

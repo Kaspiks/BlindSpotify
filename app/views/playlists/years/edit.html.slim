@@ -1,0 +1,26 @@
+- content_for :title, t("playlists.years.title")
+.page
+  = link_to playlist_path(@playlist), class: "link small link-tap" do
+    = @playlist.name
+  h1.title-xl = t("playlists.years.title")
+  p.body.text-fg-soft.years-intro = t("playlists.years.intro")
+  - if @wrong.any?
+    .notice.on-drums role="alert"
+      = icon("alert-triangle", "aria-hidden": true)
+      p.flex-1 = t("playlists.years.wrong", first: Playlists::YearsController::FIRST, last: Date.current.year)
+  = form_with url: playlist_years_path(@playlist), method: :patch, class: "years-form" do |f|
+    - { missing: @missing, dated: @dated }.each do |part, tracks|
+      - next if tracks.empty?
+      section.years-part
+        h2.title-md = t("playlists.years.#{part}", count: tracks.size)
+        ol.rows
+          - tracks.each do |track|
+            - id = track.id.to_s
+            li.row.song.song-year
+              = cover(track.album_cover_url, seed: track.id, class: "song-cover")
+              label.song-text for="year-#{id}"
+                span.song-title.block = track.title
+                span.small.text-fg-soft.block = track.artist_name
+              input.field-input.year-input id="year-#{id}" name="years[#{id}]" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder=t("playlists.years.placeholder") value=(@typed.key?(id) ? @typed[id] : track.release_year) aria-label=t("playlists.years.year_of", title: track.title) aria-invalid=("true" if @wrong.key?(id))
+    .form-bar
+      = f.button t("playlists.years.save"), type: "submit", class: "btn btn-primary btn-lg"

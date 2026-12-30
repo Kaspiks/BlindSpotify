@@ -3,7 +3,7 @@ nav.tabbar aria-label=t("shared.navigation.main_label")
   = link_to root_path, class: "tabbar-item", "aria-current": (current_page?(root_path) ? "page" : nil)
     = icon(:home, "aria-hidden": true)
     span = t("shared.navigation.home")
-  = link_to playlists_path, class: "tabbar-item", "aria-current": (controller_path == "playlists" ? "page" : nil)
+  = link_to playlists_path, class: "tabbar-item", "aria-current": (controller_path.in?(%w[playlists playlists/years]) ? "page" : nil)
     = icon(:playlist, "aria-hidden": true)
     span = t("shared.navigation.playlists")
   button.tabbar-item.tabbar-play type="button" popovertarget="play-menu"

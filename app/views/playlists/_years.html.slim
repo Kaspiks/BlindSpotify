@@ -1,0 +1,7 @@
+/ Songs without a year, for the owner. BlindJam looks years up after an import, so some may still come.
+- missing = tracks.count { |track| track.release_year.nil? }
+- if missing.positive?
+  .notice.on-bass.notice-act.years-notice
+    = icon("alert-triangle", "aria-hidden": true)
+    p.flex-1 = t("playlists.years.notice", count: missing)
+    = link_to t("playlists.years.add"), edit_playlist_years_path(playlist), class: "btn btn-sm btn-primary"

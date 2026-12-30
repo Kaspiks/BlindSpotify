@@ -20,7 +20,8 @@ module Tracks
 
       scope.find_each do |track|
         year = find_release_year(track)
-        track.update!(release_year: year) if year.present?
+        # Not track.update!: the owner may have written the year while this was looking.
+        playlist.tracks.where(id: track.id, release_year: nil).update_all(release_year: year, updated_at: Time.current) if year.present?
       end
     end
 

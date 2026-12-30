@@ -30,6 +30,10 @@ class PlaylistPolicy < ApplicationPolicy
     owner? && can?("playlists.delete")
   end
 
+  def edit_years?
+    owner? && record.completed?
+  end
+
   def import?
     return owner? && import_from_spotify? && !record.completed? if record.full_song_import?
     return owner? && import_from_spotify? if record.spotify?

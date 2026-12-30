@@ -26,6 +26,10 @@
           = button_to import_playlist_path(playlist), method: :post, class: "btn btn-sm btn-quiet", form_class: "contents" do
             = icon("refresh", "aria-hidden": true)
             = @presenter.reimport_label
+        - if policy(playlist).edit_years? && tracks.any?
+          = link_to edit_playlist_years_path(playlist), class: "btn btn-sm btn-quiet" do
+            = icon("edit", "aria-hidden": true)
+            = t("playlists.years.edit")
         - if playlist.qr_cards_pdf.attached? && policy(playlist).cards?
           = link_to cards_playlist_path(playlist), class: "btn btn-sm btn-quiet", data: { turbo: false }, download: true do
             = icon("download", "aria-hidden": true)
@@ -38,6 +42,8 @@
     = render "playlists/progress", playlist: playlist, presenter: @presenter
   - if playlist.song_server? && playlist.completed?
     = render "playlists/stems", playlist: playlist
+  - if policy(playlist).edit_years?
+    = render "playlists/years", playlist: playlist, tracks: tracks
   / Songs with sound come first, then the playlist's own order.
   div id="playlist_#{playlist.id}_tracks"
     = render "playlists/tracks_list", playlist: playlist, tracks: tracks
