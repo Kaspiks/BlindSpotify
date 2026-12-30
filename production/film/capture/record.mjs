@@ -80,7 +80,7 @@ try {
     if (frame % fps === 0) console.log(`${(frame / fps).toFixed(0)} s recorded, ${((Date.now() - began) / frame).toFixed(0)} ms a picture`)
   }
   /** Lets the game run on for that many seconds of film. */
-  const run = async (seconds) => { for (let i = Math.round(seconds * fps); i > 0 && frame < total; i -= 1) await next() }
+  const run = async (seconds) => { for (let i = Math.max(1, Math.round(seconds * fps)); i > 0 && frame < total; i -= 1) await next() }
   const cue = (name) => log.cues.push({ name, at: frame / fps })
   await scene.script({ pages, run, cue, wait, until })
   await run((total - frame) / fps)
