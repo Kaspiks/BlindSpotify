@@ -19,4 +19,11 @@ The owner on film 4: sudden changes at 0:24 and in everything after 1:04, "like 
 - Not checked: how it sounds.
 - Known: the two trick scenes are separate games, so the clock and the playlist name differ there.
 - Songs: *Borderline*, *AirplaneMode* and *Butterfly Effect*, no licence. A public film needs other music.
-- The tall version for phones is not made.
+
+## The tall version for phones
+
+Composition `how-to-play-tall`, 1080 x 1920. Same story, times and sound as the wide one; the picture is laid out anew.
+
+- 77.0 s, 14 of 4,620 pictures repeated, never more than 1 in a second. Sound as above.
+- Seen: 40 stills over the whole film. While the TV fills the width, some words at its edges are cut, such as "Leo, name it!" and "Maya stole it from Leo".
+- Not checked: how it sounds, and how it looks on a real phone.
