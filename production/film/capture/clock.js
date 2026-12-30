@@ -110,7 +110,11 @@
     const source = seek(this), from = source && starts.get(source)
     if (!from || !source.buffer) return getFloatTimeDomainData.call(this, out)
     const data = source.buffer.getChannelData(0), hz = source.buffer.sampleRate
-    const at = Math.floor((from.offset + (audioNow(this.context) - from.at) * source.playbackRate.value) * hz)
+    // Added up step by step, so a song that slows down goes on from where it was.
+    const now = audioNow(this.context)
+    from.heard ??= { now: from.at, second: from.offset }
+    from.heard = { now, second: from.heard.second + (now - from.heard.now) * source.playbackRate.value }
+    const at = Math.floor(from.heard.second * hz)
     for (let i = 0; i < out.length; i += 1) out[i] = at < 0 ? 0 : data[(at + i) % data.length]
   }
 

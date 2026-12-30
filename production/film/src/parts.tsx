@@ -50,7 +50,7 @@ export function Slam({ at, until, children, size = 130, ground = colour.bass, ti
   return <Label size={size} ground={ground} style={{ opacity: 1 - gone, transform: `translate(-50%,-50%) rotate(${tilt}deg) scale(${interpolate(land, [0, 1], [1.7, 1])})`, ...style }}>{children}</Label>
 }
 
-export type Line = { from: number; to: number; text: string; who?: "callum" | "laura" }
+export type Line = { from: number; to: number; text: string; who?: "callum" | "laura"; slow?: boolean }
 
 /** What is said, above the bottom edge. Laura's lines are on another ground, so two voices can be told apart without sound. */
 export function Captions({ lines, beside = [], bottom = 40, size = 50 }: { lines: Line[]; beside?: number[][]; bottom?: number; size?: number }) {
@@ -61,9 +61,11 @@ export function Captions({ lines, beside = [], bottom = 40, size = 50 }: { lines
   const middle = (line.from + line.to) / 2
   const phone = beside.some(([from, to]) => middle >= from! && middle < to!)
   const laura = line.who === "laura"
+  // Words that drag are drawn out more and more.
+  const drag = line.slow ? Math.min(1, (second - line.from) / 1.8) : 0
   return (
     <div style={{ position: "absolute", left: 40, right: phone ? 600 : 40, bottom, display: "flex", justifyContent: "center" }}>
-      <div style={{ ...body, fontSize: size, textAlign: "center", textWrap: "balance", color: laura ? colour.ink : colour.daylight, background: laura ? colour.vocals : colour.ink, padding: "14px 28px 16px" }}>{line.text}</div>
+      <div style={{ ...body, fontSize: size, textAlign: "center", textWrap: "balance", color: laura ? colour.ink : colour.daylight, background: laura ? colour.vocals : colour.ink, padding: "14px 28px 16px", letterSpacing: `${drag * 0.16}em` }}>{line.text}</div>
     </div>
   )
 }

@@ -55,7 +55,7 @@ function encoder(name) {
   return { file, write: (b) => run.stdin.write(b) || new Promise((r) => run.stdin.once("drain", r)), end: () => new Promise((r, no) => { run.on("close", (c) => (c ? no(new Error(`ffmpeg ${c}`)) : r())); run.stdin.end() }) }
 }
 
-const log = { scene: scene.name, fps, cues: [], songStarts: [] }
+const log = { scene: scene.name, fps, cues: [], skips: [], songStarts: [] }
 try {
   await scene.setup({ pages, until, wait, base: base.origin })
   const all = Object.entries(pages)
@@ -81,8 +81,13 @@ try {
   }
   /** Lets the game run on for that many seconds of film. */
   const run = async (seconds) => { for (let i = Math.max(1, Math.round(seconds * fps)); i > 0 && frame < total; i -= 1) await next() }
+  /** Lets time pass in the game without recording it. Song seconds after it are that much further on. */
+  const skip = async (seconds) => {
+    for (let i = Math.round(seconds * 20); i > 0; i -= 1) await Promise.all(all.map(([, p]) => p.evaluate((ms) => window.__film.step(ms), 50)))
+    log.skips.push({ at: frame / fps, seconds })
+  }
   const cue = (name) => log.cues.push({ name, at: frame / fps })
-  await scene.script({ pages, run, cue, wait, until })
+  await scene.script({ pages, run, skip, cue, wait, until })
   await run((total - frame) / fps)
 
   log.songStarts = (await pages[all[0][0]].evaluate(() => window.__film.songStarts)).map((s) => ({ ...s, filmAt: (s.page - zero) / 1000 + s.at }))

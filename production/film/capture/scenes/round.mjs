@@ -24,7 +24,7 @@ export default {
     await send("steal")
     await run(0.8)
     await until(maya, () => document.querySelector(".guess-form"), "Maya's form")
-    await typeInto(maya, ".guess-form .field-input", "Invincible Pop Smoke", run, 0.06)
+    await typeInto(maya, ".guess-form .field-input", "Borderline Ely Oaks", run, 0.06)
     await run(0.35)
     await maya.locator(".guess-form-send").click()
     await send("right")

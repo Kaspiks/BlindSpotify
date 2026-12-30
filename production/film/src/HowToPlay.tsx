@@ -3,6 +3,7 @@ import { Video } from "@remotion/media"
 import type { ReactNode } from "react"
 import { colour, useCamera } from "./look"
 import { PlayACard } from "./PlayACard"
+import { SlowDown } from "./SlowDown"
 import { Captions, Phone, ShutBlind, Slam, Tv, useVisit, type Line } from "./parts"
 import plan from "./plan.json"
 
@@ -13,7 +14,7 @@ const lengths = plan.lengths as Record<string, number>
 /** Every line of the voice as a caption, from its first word to the next line. */
 const lines: Line[] = plan.voice.flatMap((v) => {
   const said = v.lines as [number, string][]
-  return said.map(([from, text], i) => ({ from: v.at + from, to: v.at + (said[i + 1]?.[0] ?? lengths[v.id]!), text, who: v.id.endsWith("-l") ? ("laura" as const) : ("callum" as const) }))
+  return said.map(([from, text], i) => ({ from: v.at + from, to: v.at + (said[i + 1]?.[0] ?? lengths[v.id]!), text, who: v.id.endsWith("-l") ? ("laura" as const) : ("callum" as const), slow: "slow" in v }))
 }).map((l, i, all) => ({ ...l, to: Math.min(l.to, all[i + 1]?.from ?? l.to) }))
 
 /** The TV to the left with room for a phone on the right. */
@@ -34,7 +35,8 @@ export function HowToPlay({ sound }: { sound?: string }) {
       {scene("join", <Join />)}
       {scene("round", <Round />)}
       {scene("steal", <Steal />)}
-      {scene("play-a-card", <PlayACard grab={3.5} out={4.4} seconds={11.5} fade={false} captions={[]} drums={[[655, 186], [1860, 276], [1882, 364], [645, 290]]} blind={[[640, 165], [1858, 270], [1850, 790], [606, 775]]} />)}
+      {scene("play-a-card", <PlayACard />)}
+      {scene("slow-down", <SlowDown />)}
       {scene("timeline", <Years file="timeline" title="Timeline" ground={colour.guitar} />)}
       {scene("name-the-year", <Years file="name-the-year" title="Name the year" ground={colour.drums} />)}
       {scene("win", <Win />)}
