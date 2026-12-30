@@ -6,8 +6,6 @@ A gap in the music can be a cue of its own: end one track and start the next lat
 import json, subprocess, sys
 from pathlib import Path
 
-DUCK_DB = 9
-
 
 def graph(sheet, base):
     inputs, parts, buses = [], [], {"voice": [], "music": [], "effect": []}
@@ -29,7 +27,8 @@ def graph(sheet, base):
     for name, tracks in buses.items():
         join = f"{''.join(tracks)}amix=inputs={len(tracks)}:normalize=0:duration=longest," if tracks else "anullsrc=r=48000:cl=stereo,"
         parts.append(f"{join}apad,atrim=end={length}[{name}]")
-    parts += ["[voice]asplit[say][key]", f"[music][key]sidechaincompress=threshold=0.015:ratio=6:attack=25:release=350:makeup=1[bed]",
+    # Spoken words are evened out and lifted; the song goes about 12 dB down under them and comes back without a jump.
+    parts += ["[voice]highpass=f=80,acompressor=threshold=0.05:ratio=3:attack=6:release=140:makeup=1,volume=13dB,alimiter=limit=0.8:level=0,asplit[say][key]", "[music][key]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=700:makeup=1[bed]",
               "[bed][effect][say]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0[out]"]
     return inputs, ";".join(parts)
 

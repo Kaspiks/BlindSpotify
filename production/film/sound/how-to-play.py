@@ -32,19 +32,20 @@ def film(scene, which, recording=None):
     return scenes[scene]["at"] - scenes[scene]["from"] + cue(recording or scene, which)
 
 idea = heard("idea", scenes["idea"]["from"])
-song("invincible", 0, scenes["open-room"]["at"], idea, -1)
-song("invincible", scenes["open-room"]["at"], scenes["round"]["at"], idea + scenes["open-room"]["at"], -6)
+song("invincible", 0, scenes["open-room"]["at"], idea, -5)
+song("invincible", scenes["open-room"]["at"], scenes["round"]["at"], idea + scenes["open-room"]["at"], -8)
 # The song stops dead on "Nope" and comes back red. It is quiet again just before the blind opens.
 wrong, steal, right = (film("steal", c, "round") for c in ("wrong", "steal", "right"))
 at_steal = lambda second: heard("round", second - scenes["steal"]["at"] + scenes["steal"]["from"])
-song("invincible", scenes["round"]["at"], wrong, heard("round", 0), -1)
-song("invincible", wrong + 1.1, right - 0.3, at_steal(wrong + 1.1), -1)
-song("invincible", right + 0.1, scenes["play-a-card"]["at"], at_steal(right + 0.1), 1)
+song("invincible", scenes["round"]["at"], wrong, heard("round", 0), -5)
+song("invincible", wrong + 1.1, right - 0.3, at_steal(wrong + 1.1), -5)
+# No slats to follow once the blind is open: the answer lands on a beat that comes after a pause.
+song("invincible", right + 0.05, scenes["play-a-card"]["at"], 32.8, -2, fade=0.01)
 card = scenes["play-a-card"]["at"]
 out = card + cue("play-a-card", "drums-out")
-song("invincible", card, scenes["play-a-card"]["to"], heard("play-a-card", 0), -1, without=("drums", out + 0.12), fade=0.12)
-song("butterfly", scenes["timeline"]["at"], scenes["last"]["at"], 24, -2)
-song("butterfly", scenes["last"]["at"], plan["shut"] + 0.1, heard("last", scenes["last"]["from"]), -1)
+song("invincible", card, scenes["play-a-card"]["to"], heard("play-a-card", 0), -5, without=("drums", out + 0.12), fade=0.12)
+song("butterfly", scenes["timeline"]["at"], scenes["last"]["at"], 24, -5)
+song("butterfly", scenes["last"]["at"], plan["shut"] + 0.1, heard("last", scenes["last"]["from"]), -5)
 
 effect("place", film("open-room", "pick"), -4); effect("start", film("open-room", "open"), -2)
 effect("join", film("join", "leo"), -2); effect("join", film("join", "maya"), -2)
