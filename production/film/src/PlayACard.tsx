@@ -4,12 +4,13 @@ import { body, colour, Label, useCamera, useStep, type Shot } from "./look"
 
 /** Where the slats stand in the recording, as corners in 1920 x 1080. Traced from the pictures. */
 type Corners = [number, number][]
-export type PlayACardProps = { grab: number; out: number; seconds: number; drums: Corners; blind: Corners; sound?: string }
+type Line = { from: number; to: number; text: string }
+export type PlayACardProps = { grab: number; out: number; seconds: number; drums: Corners; blind: Corners; sound?: string; captions?: Line[] }
 
 const points = (c: Corners) => c.map((p) => p.join(",")).join(" ")
 const PHONE = { width: 390, height: 844, shown: 1.1 }
 
-export function PlayACard({ grab, out, seconds, drums, blind, sound }: PlayACardProps) {
+export function PlayACard({ grab, out, seconds, drums, blind, sound, captions }: PlayACardProps) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const f = (s: number) => Math.round(s * fps)
@@ -29,6 +30,11 @@ export function PlayACard({ grab, out, seconds, drums, blind, sound }: PlayACard
   const label = useStep(f(out + 0.55), 14)
   const labelGone = useStep(f(seconds - 2.1), 10)
   const middle = drums.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0])
+  // Without a voice yet these stand where the words will be.
+  const lines = captions ?? [
+    { from: 0.9, to: 2.6, text: "Hear those drums?" }, { from: 2.8, to: out, text: "Play a trick on Leo." },
+    { from: out + 0.3, to: out + 1.6, text: "(drums stop)" }, { from: out + 1.8, to: seconds - 1, text: "Fifteen seconds without them. Rude. I love it." }
+  ]
   const tilt = (Math.atan2(drums[1][1] - drums[0][1], drums[1][0] - drums[0][0]) * 180) / Math.PI
 
   return (
@@ -49,10 +55,7 @@ export function PlayACard({ grab, out, seconds, drums, blind, sound }: PlayACard
         </Label>
       </AbsoluteFill>
       <Phone x={interpolate(phoneIn, [0, 1], [620, 0]) + phoneOut * 620} name="Maya" />
-      <Caption from={0.9} to={2.6}>Hear those drums?</Caption>
-      <Caption from={2.8} to={out}>Play a trick on Leo.</Caption>
-      <Caption from={out + 0.3} to={out + 2.2}>(drums stop)</Caption>
-      <Caption from={out + 2.5} to={seconds - 1}>Fifteen seconds without them. Rude.</Caption>
+      {lines.map((l) => <Caption key={l.from} from={l.from} to={l.to}>{l.text}</Caption>)}
       {sound && <Audio src={staticFile(sound)} />}
       <AbsoluteFill style={{ background: colour.ink, opacity: interpolate(frame, [f(seconds) - 10, f(seconds) - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
     </AbsoluteFill>
