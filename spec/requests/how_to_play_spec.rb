@@ -67,6 +67,32 @@ RSpec.describe "How to play", type: :request do
       expect(response.body).to be_empty
     end
 
+    it "has its own steps and covers, for testers only" do
+      folder.join("tall.mp4").binwrite("0123456789")
+      seconds = -> { Nokogiri::HTML(response.body).css("[data-seconds]").map { |step| step["data-seconds"].to_f } }
+
+      get how_to_play_path
+      expect(seconds.call).to eq(HowToPlayHelper::FILM_STEPS.values.map(&:to_f))
+      expect(response.body).not_to include("testers")
+
+      sign_in tester
+      get how_to_play_path
+      expect(seconds.call).to eq(HowToPlayHelper::TESTER_FILM_STEPS.values.map(&:to_f))
+      expect(seconds.call).to eq(seconds.call.sort)
+      expect(response.body).to include("how-to-play-wide-testers", "how-to-play-tall-testers")
+    end
+
+    it "is on the front page for signed-in testers only" do
+      folder.join("tall.mp4").binwrite("0123456789")
+      sign_in create(:user)
+      get root_path
+      expect(response.body).not_to include("<video")
+
+      sign_in tester
+      get root_path
+      expect(page.css("#how video source").pluck("src")).to eq([how_to_play_film_path("tall"), how_to_play_film_path("wide")])
+    end
+
     it "plays for testers, in pieces, and is not kept by anybody in between" do
       sign_in tester
       get how_to_play_path

@@ -14,7 +14,7 @@
             strong.go-name = t("home.index.menu.#{key}.name")
             span.go-hint = t("home.index.menu.#{key}.text")
           = icon("chevron-right", class: "go-arrow", "aria-hidden": true)
-    p.hall-note = link_to t("home.film.see"), how_to_play_path, class: "link link-tap"
+    p.hall-note = link_to t("home.film.see"), (tester_film? ? "#how" : how_to_play_path), class: "link link-tap"
   .hall-bar class=("has-resume" if @unfinished_game)
     = render "home/join"
     - if @unfinished_game
@@ -28,6 +28,10 @@
               i
             span.small = t("home.index.resume.text", current: @unfinished_game.current_track_index + 1, total: @unfinished_game.total_tracks)
         = icon("player-play", class: "go-arrow", "aria-hidden": true)
+
+/ Everybody else signed in finds the film under "How to play".
+- if tester_film?
+  = render "home/film"
 
 section.page.home-recent
   .page-head

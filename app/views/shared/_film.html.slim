@@ -6,14 +6,14 @@
       source src=film_url("wide") type="video/mp4"
     button.film-cover type="button" hidden=true data-film-target="cover" data-action="film#start"
       picture
-        source srcset=asset_path("how-to-play-tall.webp") media="(max-width: 47.99rem)"
-        img src=asset_path("how-to-play-wide.webp") alt="" decoding="async"
+        source srcset=film_cover("tall") media="(max-width: 47.99rem)"
+        img src=film_cover("wide") alt="" decoding="async"
       span.btn.btn-primary.btn-lg.film-play
         = icon("player-play", width: 24, height: 24, "aria-hidden": true)
         span data-film-target="word" = t("home.film.play")
         span.film-length = film_clock(HowToPlayHelper::FILM_SECONDS)
   ol.film-steps
-    - HowToPlayHelper::FILM_STEPS.each do |step, seconds|
+    - film_steps.each do |step, seconds|
       li
         button.film-step type="button" data-film-target="step" data-action="film#jump" data-seconds=seconds
           span.film-step-time

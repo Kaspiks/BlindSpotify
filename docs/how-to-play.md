@@ -23,6 +23,9 @@ Testers may get the same film with a real song. It goes to `private/films/how-to
 `how-to-play-tall-testers.mp4`. Git ignores that folder. `HowToPlayController#film` sends it only to people with the
 permission `demo.play`. Without those files testers see the public film.
 
+With both files there, signed-in testers also see that film on the front page. It has its own steps (`TESTER_FILM_STEPS`)
+and covers (`how-to-play-*-testers.webp`). To take it away, delete both files on the server, also inside the container.
+
 ## How it was made
 
 The game was recorded in a browser with made-up songs, artists and players (the TV in 4K). A small Remotion project shows
