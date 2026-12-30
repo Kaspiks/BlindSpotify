@@ -1,0 +1,20 @@
+# Storyboard: Bring your own songs
+
+For people with an account. About 75 seconds, wide (laptop) and tall (phone), Callum (C) and Laura (L), one connected story.
+Made-up songs and players, music that is ours (the BlindJam tune), so it may be public. Not recorded yet.
+
+| # | Seconds | Picture | Voice |
+|---|---|---|---|
+| 1 | 0 to 10 | Drawn phone with a playlist: Share, Copy link | L: Bring your own songs! Find a playlist in Deezer. Press Share, copy the link. C: Any playlist? L: Any public one. |
+| 2 | 10 to 21 | Playlists, Import a playlist, the form | L: In BlindJam, open Playlists and press Import. Paste the link. Pick a genre. Go! |
+| 3 | 21 to 29 | The slats fill up, 24 songs land | C: And now we stare at it. L: Or leave. It carries on without you. C: I'll stare. |
+| 4 | 29 to 42 | "3 songs have no year", Add years, typing, saved | C: Hey! This one has no year. L: Most turn up by themselves. If not, press Add years and type them in. C: Nineteen ninety... potato. L: Four digits. |
+| 5 | 42 to 50 | Play together, Play alone, the TV game | L: Now play! Together, on the TV or on phones. Or alone. C: I'm brilliant alone. |
+| 6 | 50 to 60 | Download cards, the real printed cards, a phone scans the back, the song page | L: Rather have cards? Download, print both sides, cut. Scan the back, guess, flip it for the answer. |
+| 7 | 60 to 72 | Pattern cards in a row on a table, Scan cards, the list by year | L: Cards with a pattern keep the secret. Put them in order and take a photo of the table... C: ...and see that I was right! L: You weren't. |
+| 8 | 72 to 75 | The blind falls, blindjam.com | L: Your songs. Your party. |
+
+## Facts it depends on
+- Deezer is for everybody with the normal role. Spotify import is only for those with that permission, so the film leaves it out.
+- Only admins make cards. Others see "Download cards" once the cards exist and they may print them.
+- Deezer's own screens are drawn, not copied. The words Share and Copy link come from the hint on the import page.
