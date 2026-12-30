@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Records a scene of the real game, one picture at a time.
-//   node production/film/capture/record.mjs <scene.mjs> --out <folder> [--fps 60] [--scale 1] [--check]
+//   node production/film/capture/record.mjs <scene.mjs> --out <folder> [--fps 60] [--scale 1] [--check] [--rehearse]
+// --rehearse plays the scene through without filming and keeps one picture per cue.
 // A scene exports { name, screens, setup, script, seconds }; a screen with `film: false` plays along unseen; see scenes/play-a-card.mjs. Only for a local game with made-up players.
 import { spawn } from "node:child_process"
 import { mkdir, writeFile } from "node:fs/promises"
@@ -15,7 +16,7 @@ const { values: o, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     out: { type: "string", default: "production/film/.captures" }, fps: { type: "string", default: "60" },
-    scale: { type: "string", default: "1" }, base: { type: "string", default: "http://localhost:3024" }, check: { type: "boolean", default: false }
+    scale: { type: "string", default: "1" }, base: { type: "string", default: "http://localhost:3024" }, check: { type: "boolean", default: false }, rehearse: { type: "boolean", default: false }
   }
 })
 if (!positionals[0]) throw new Error("Which scene? node record.mjs scenes/play-a-card.mjs")
@@ -63,7 +64,7 @@ try {
   for (const [, p] of all) await p.evaluate(() => window.__film.freeze())
   for (const [name, p] of all) if (!scene.screens[name].phone) await p.setViewportSize({ width: scene.screens[name].width, height: scene.screens[name].height })
   const cdp = {}
-  for (const [name, p] of all) if (scene.screens[name].film !== false) { cdp[name] = await p.context().newCDPSession(p); encoders[name] = encoder(name) }
+  for (const [name, p] of all) if (scene.screens[name].film !== false && !o.rehearse) { cdp[name] = await p.context().newCDPSession(p); encoders[name] = encoder(name) }
   const zero = await pages[all[0][0]].evaluate(() => window.__film.time)
 
   let frame = 0
@@ -86,7 +87,12 @@ try {
     for (let i = Math.round(seconds * 20); i > 0; i -= 1) await Promise.all(all.map(([, p]) => p.evaluate((ms) => window.__film.step(ms), 50)))
     log.skips.push({ at: frame / fps, seconds })
   }
-  const cue = (name) => log.cues.push({ name, at: frame / fps })
+  let pictures = Promise.resolve()
+  const cue = (name) => {
+    log.cues.push({ name, at: frame / fps })
+    if (o.rehearse) for (const [screen, p] of all) pictures = Promise.all([pictures, p.screenshot({ path: path.join(o.out, `${scene.name}-${screen}-${String(log.cues.length).padStart(2, "0")}-${name}.jpg`), type: "jpeg", scale: "css" }).catch(() => {})])
+    return pictures
+  }
   await scene.script({ pages, run, skip, cue, wait, until })
   await run((total - frame) / fps)
 

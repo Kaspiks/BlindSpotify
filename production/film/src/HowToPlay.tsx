@@ -1,22 +1,14 @@
 import { AbsoluteFill, Audio, Easing, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion"
 import { Video } from "@remotion/media"
-import type { ReactNode } from "react"
 import { colour, Label, shot, useCamera, useStep, useTall } from "./look"
 import { PlayACard } from "./PlayACard"
 import { SlowDown } from "./SlowDown"
-import { Captions, Phone, ShutBlind, Slam, Tv, useVisit, type Line } from "./parts"
+import { Captions, Glide, linesOf, Phone, ShutBlind, Slam, Tv, useVisit } from "./parts"
 import plan from "./plan.json"
 
 export const SECONDS = plan.seconds
 const { scenes } = plan
-const lengths = plan.lengths as Record<string, number>
-
-/** Every line of the voice as a caption, from its first word to the next line. */
-const lines: Line[] = plan.voice.flatMap((v) => {
-  const said = v.lines as [number, string][]
-  const [from, to] = "cut" in v ? v.cut! : [0, lengths[v.id]!]
-  return said.map(([start, text], i) => ({ from: v.at + start, to: v.at + (said[i + 1]?.[0] ?? to! - from!), text, who: v.id.endsWith("-l") ? ("laura" as const) : ("callum" as const), slow: "slow" in v }))
-}).map((l, i, all) => ({ ...l, to: Math.min(l.to, all[i + 1]?.from ?? l.to) }))
+const lines = linesOf(plan)
 
 /** The TV to the left with room for a phone on the right. */
 const BESIDE = { at: 0, x: 1307, y: 560, zoom: 0.7 }
@@ -36,7 +28,7 @@ export function HowToPlay({ sound }: { sound?: string }) {
         const Scene = shown[name], frames = Math.round((scenes[name].to - scenes[name].at) * fps)
         return (
           <Sequence key={name} name={name} from={Math.round(scenes[name].at * fps)} durationInFrames={frames} premountFor={fps}>
-            <Glide first={i === 0} last={i === order.length - 1} frames={frames}><Scene /></Glide>
+            <Glide first={i === 0} last={i === order.length - 1} frames={frames} seconds={plan.glide}><Scene /></Glide>
           </Sequence>
         )
       })}
@@ -46,16 +38,6 @@ export function HowToPlay({ sound }: { sound?: string }) {
     </AbsoluteFill>
   )
 }
-
-/** The scenes hang side by side on one long wall, and the picture glides from each to the next. Two neighbours overlap for `plan.glide` seconds. */
-function Glide({ first, last, frames, children }: { first: boolean; last: boolean; frames: number; children: ReactNode }) {
-  const { fps, width } = useVideoConfig()
-  const long = plan.glide * fps
-  const come = useStep(0, long, AWAY), go = useStep(frames - long, long, AWAY)
-  const x = (first ? 0 : 1 - come) - (last ? 0 : go)
-  return <AbsoluteFill style={{ background: colour.raised, overflow: "hidden", transform: `translateX(${x * (width + 60)}px)` }}>{children}</AbsoluteFill>
-}
-const AWAY = Easing.bezier(0.7, 0, 0.2, 1)
 
 function Idea() {
   const camera = useCamera(useTall() ? [shot(0, 560, 560, 1.2, 680), shot(40, 1130, 480, 1.2, 640, 330)] : [{ at: 0, x: 960, y: 540, zoom: 1 }, { at: 60, x: 1150, y: 470, zoom: 1.3, frames: 270 }, { at: 440, x: 960, y: 540, zoom: 1, frames: 60 }])

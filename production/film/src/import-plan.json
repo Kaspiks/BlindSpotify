@@ -1,0 +1,33 @@
+{
+  "seconds": 78,
+  "glide": 0.6,
+  "scenes": {
+    "link": {"at": 0, "to": 10},
+    "import": {"at": 9.4, "to": 46.6},
+    "play": {"at": 46, "to": 54.4},
+    "cards": {"at": 53.8, "to": 63.4},
+    "table": {"at": 62.8, "to": 78}
+  },
+  "shut": 72.9, "address": 73.7,
+  "voice": [
+    {"id": "i01-l", "at": 0.5, "lines": [[0, "Bring your own songs!"], [1.45, "Find a playlist in Deezer."], [3.1, "Press Share, copy the link."]]},
+    {"id": "i01b-c", "at": 6.3, "lines": [[0, "ANY playlist?"]]},
+    {"id": "i01c-l", "at": 7.95, "lines": [[0, "Any public one."]]},
+    {"id": "i02-l", "at": 10.2, "lines": [[0, "In BlindJam, open Playlists, and press Import."], [4.0, "Paste the link."], [5.0, "Pick a genre."], [6.2, "Go!"]]},
+    {"id": "i03-c", "at": 18.0, "lines": [[0, "And now... we stare at it."]]},
+    {"id": "i03b-l", "at": 20.9, "lines": [[0, "Or leave. It carries on without you."]]},
+    {"id": "i03c-c", "at": 24.6, "lines": [[0, "I'll stare."]]},
+    {"id": "i04-c", "at": 27.4, "lines": [[0, "HEY! This one has no year!"]]},
+    {"id": "i04b-l", "at": 30.1, "lines": [[0, "Most turn up by themselves."], [2.1, "If not, press Add years, and type them in."]]},
+    {"id": "i04c-c", "at": 35.1, "lines": [[0, "Nineteen ninety..."], [1.75, "potato."]]},
+    {"id": "i04d-l", "at": 38.1, "lines": [[0, "Four digits."], [1.4, "Or copy the list, let an AI fill it in,"], [4.4, "and paste the answer back."]]},
+    {"id": "i05-l", "at": 46.3, "lines": [[0, "Now play! Together, on the TV or on phones."], [4.0, "Or alone."]]},
+    {"id": "i05b-c", "at": 51.7, "lines": [[0, "I'm brilliant alone."]]},
+    {"id": "i06-l", "at": 54.2, "lines": [[0, "Rather have cards?"], [1.6, "Download, print both sides, cut."], [4.1, "Scan the back... guess..."], [6.2, "and flip it for the answer!"]]},
+    {"id": "i07-l", "at": 63.0, "lines": [[0, "Cards with a pattern keep the secret."], [2.75, "Put them in order, and take a photo of the table..."]]},
+    {"id": "i07b-c", "at": 68.6, "lines": [[0, "...and see that I was RIGHT!"]]},
+    {"id": "i07c-l", "at": 71.3, "lines": [[0, "You weren't."]]},
+    {"id": "i08-l", "at": 74.0, "lines": [[0, "Your songs. Your PARTY!"]]}
+  ],
+  "lengths": {"i01-l": 5.76, "i01b-c": 1.76, "i01c-l": 2, "i02-l": 7.2, "i03-c": 2.96, "i03b-l": 3.68, "i03c-c": 1.36, "i04-c": 2.72, "i04b-l": 4.96, "i04c-c": 2.88, "i04d-l": 6, "i05-l": 5.36, "i05b-c": 2.16, "i06-l": 8.24, "i07-l": 5.68, "i07b-c": 2.4, "i07c-l": 1.28, "i08-l": 2.56}
+}

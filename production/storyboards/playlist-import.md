@@ -1,7 +1,7 @@
 # Storyboard: Bring your own songs
 
 For people with an account. About 75 seconds, wide (laptop) and tall (phone), Callum (C) and Laura (L), one connected story.
-Made-up songs and players, music that is ours (the BlindJam tune), so it may be public. Not recorded yet.
+Made-up songs and players, music that is ours (the BlindJam tune), so it may be public. Two sounds on the same picture: the tune for everybody, commercial songs for people who are signed in (never in git).
 
 | # | Seconds | Picture | Voice |
 |---|---|---|---|
@@ -18,3 +18,9 @@ Made-up songs and players, music that is ours (the BlindJam tune), so it may be 
 - Deezer is for everybody with the normal role. Spotify import is only for those with that permission, so the film leaves it out.
 - Only admins make cards. Others see "Download cards" once the cards exist and they may print them.
 - Deezer's own screens are drawn, not copied. The words Share and Copy link come from the hint on the import page.
+
+## Making it again
+1. Recordings: `film/capture/scenes/import.mjs`, `alone.mjs`, `song-card.mjs` and `scan-table.mjs`; each says at its top what it needs. `record.mjs … --rehearse` checks a scene in a minute.
+2. Pictures of the cards: from the PDF of a test playlist, as `card-info-N.png`, `card-marker-N.png` and `card-back.png` in `film/public`.
+3. Sound: `film/sound/tune.mjs` writes the tune, `film/sound/import-playlist.py` the cue sheet (`--songs` for the commercial version, `--voices` for the lines), `tools/mix.py` mixes it.
+4. Render `import-playlist` and `import-playlist-tall` once with `--muted` and add each sound with ffmpeg. Seconds and spoken lines are in `film/src/import-plan.json`.

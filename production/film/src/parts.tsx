@@ -1,4 +1,4 @@
-import { Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion"
+import { AbsoluteFill, Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion"
 import { Video } from "@remotion/media"
 import type { CSSProperties, ReactNode } from "react"
 import { body, colour, display, Label, useStep, useTall, type Shot } from "./look"
@@ -52,6 +52,18 @@ export function Slam({ at, until, children, size = 130, ground = colour.bass, ti
 
 export type Line = { from: number; to: number; text: string; who?: "callum" | "laura"; slow?: boolean }
 
+type Plan = { voice: { id: string; at: number; lines: unknown; cut?: number[]; slow?: number }[]; lengths: object }
+
+/** Every line of the voice as a caption, from its first word to the next line. */
+export function linesOf({ voice, lengths }: Plan): Line[] {
+  const all = voice.flatMap((v) => {
+    const said = v.lines as [number, string][]
+    const [from, to] = v.cut ?? [0, (lengths as Record<string, number>)[v.id]!]
+    return said.map(([start, text], i) => ({ from: v.at + start, to: v.at + (said[i + 1]?.[0] ?? to! - from!), text, who: v.id.endsWith("-l") ? ("laura" as const) : ("callum" as const), slow: v.slow !== undefined }))
+  })
+  return all.map((l, i) => ({ ...l, to: Math.min(l.to, all[i + 1]?.from ?? l.to) }))
+}
+
 /** What is said, above the bottom edge. Laura's lines are on another ground, so two voices can be told apart without sound. */
 export function Captions({ lines, beside = [], bottom = 40, size = 50 }: { lines: Line[]; beside?: number[][]; bottom?: number; size?: number }) {
   const second = useCurrentFrame() / useVideoConfig().fps
@@ -92,3 +104,13 @@ export function ShutBlind({ at, address }: { at: number; address: number }) {
     </>
   )
 }
+
+/** The scenes hang side by side on one long wall, and the picture glides from each to the next. Two neighbours overlap for that many seconds. */
+export function Glide({ first, last, frames, seconds, children }: { seconds: number; first: boolean; last: boolean; frames: number; children: ReactNode }) {
+  const { fps, width } = useVideoConfig()
+  const long = seconds * fps
+  const come = useStep(0, long, AWAY), go = useStep(frames - long, long, AWAY)
+  const x = (first ? 0 : 1 - come) - (last ? 0 : go)
+  return <AbsoluteFill style={{ background: colour.raised, overflow: "hidden", transform: `translateX(${x * (width + 60)}px)` }}>{children}</AbsoluteFill>
+}
+const AWAY = Easing.bezier(0.7, 0, 0.2, 1)
