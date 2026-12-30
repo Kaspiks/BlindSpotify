@@ -24,7 +24,7 @@ export function SlowDown() {
           </AbsoluteFill>
         )}
       </AbsoluteFill>
-      <Slam at={SLOW + 1.3} until={6.9} ground={colour.melody} size={150} tilt={-4 + sway * 3} style={{ left: 620, top: 730 }}>Sloooow</Slam>
+      <Slam at={SLOW + 1.3} until={6.9} ground={colour.melody} size={150} tilt={-4 + sway * 3} style={{ left: 560, top: 850 }}>Sloooow</Slam>
     </AbsoluteFill>
   )
 }

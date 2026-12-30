@@ -64,12 +64,14 @@ export async function startGame({ pages, until }, { playlist, names, mode }) {
   await until(pages.tv, () => document.querySelector(".tv")?.dataset.phase === "guessing" && document.querySelector(".tv-shout")?.dataset.gone !== undefined, "the song", null, 90)
 }
 
-/** Shows what a guest would see: the real address instead of this computer's, and a playlist with more than the one song that is played. */
+/** Shows what a guest would see: the real address instead of this computer's, and a playlist with more songs than the ones that are played. */
 export const tidy = (page) => page.evaluate(() => {
   const fix = () => {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-      const to = n.data.replace(/localhost:\d+/g, "blindjam.com").replace(/\b1 song\b/g, "24 songs")
+      // A warning that only so small a playlist gets.
+      if (/songs? ha(s|ve) a year/.test(n.data)) { n.data = ""; continue }
+      const to = n.data.replace(/localhost:\d+/g, "blindjam.com").replace(/\b[12] songs?\b/g, "24 songs").replace("Friday night 2", "Friday night")
       if (to !== n.data) n.data = to
     }
   }
