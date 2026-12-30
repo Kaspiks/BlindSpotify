@@ -1,7 +1,7 @@
 import { Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion"
 import { Video } from "@remotion/media"
 import type { CSSProperties, ReactNode } from "react"
-import { body, colour, display, Label, useStep, type Shot } from "./look"
+import { body, colour, display, Label, useStep, useTall, type Shot } from "./look"
 
 /** What the film knows about a recording. `from` is the second of the recording shown first. */
 type Clip = { file: string; from?: number }
@@ -55,6 +55,7 @@ export type Line = { from: number; to: number; text: string; who?: "callum" | "l
 /** What is said, above the bottom edge. Laura's lines are on another ground, so two voices can be told apart without sound. */
 export function Captions({ lines, beside = [], bottom = 40, size = 50 }: { lines: Line[]; beside?: number[][]; bottom?: number; size?: number }) {
   const second = useCurrentFrame() / useVideoConfig().fps
+  const tall = useTall()
   const line = lines.find((l) => second >= l.from && second < l.to)
   if (!line) return null
   // A line keeps its place while it is up, even when a phone comes or goes.
@@ -64,8 +65,8 @@ export function Captions({ lines, beside = [], bottom = 40, size = 50 }: { lines
   // Words that drag are drawn out more and more.
   const drag = line.slow ? Math.min(1, (second - line.from) / 1.8) : 0
   return (
-    <div style={{ position: "absolute", left: 40, right: phone ? 600 : 40, bottom, display: "flex", justifyContent: "center" }}>
-      <div style={{ ...body, fontSize: size, textAlign: "center", textWrap: "balance", color: laura ? colour.ink : colour.daylight, background: laura ? colour.vocals : colour.ink, padding: "14px 28px 16px", letterSpacing: `${drag * 0.16}em` }}>{line.text}</div>
+    <div style={tall ? { position: "absolute", left: 40, right: 40, top: phone ? 700 : 1400, height: phone ? 130 : 260, display: "flex", justifyContent: "center", alignItems: "center" } : { position: "absolute", left: 40, right: phone ? 600 : 40, bottom, display: "flex", justifyContent: "center" }}>
+      <div style={{ ...body, fontSize: !tall ? size : line.slow ? 62 : phone ? 52 : 80, whiteSpace: line.slow ? "nowrap" : undefined, textAlign: "center", textWrap: "balance", color: laura ? colour.ink : colour.daylight, background: laura ? colour.vocals : colour.ink, padding: "14px 28px 16px", letterSpacing: `${drag * 0.16}em` }}>{line.text}</div>
     </div>
   )
 }

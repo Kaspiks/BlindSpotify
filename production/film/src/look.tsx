@@ -1,4 +1,4 @@
-import { useCurrentFrame, interpolate, Easing, continueRender, delayRender, staticFile } from "remotion"
+import { useCurrentFrame, useVideoConfig, interpolate, Easing, continueRender, delayRender, staticFile } from "remotion"
 import type { CSSProperties, ReactNode } from "react"
 
 /** From app/assets/tailwind/tokens.css; what each means is in DESIGN.md. */
@@ -19,6 +19,12 @@ const both = Easing.bezier(0.65, 0, 0.35, 1)
 export function useStep(at: number, frames: number, easing = out) {
   return interpolate(useCurrentFrame(), [at, at + frames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing })
 }
+
+/** Is the picture taller than wide, as for phones? */
+export const useTall = () => { const { width, height } = useVideoConfig(); return height > width }
+
+/** A shot for the tall picture: the point of the TV that stands in the middle of the width, at that height of the screen. */
+export const shot = (at: number, x: number, y: number, zoom: number, screenY: number, frames?: number): Shot => ({ at, x, y: y + (960 - screenY) / zoom, zoom, frames })
 
 export type Shot = { at: number; x: number; y: number; zoom: number; frames?: number }
 

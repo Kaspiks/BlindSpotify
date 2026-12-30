@@ -1,5 +1,5 @@
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion"
-import { colour, Label, useCamera, useStep, type Shot } from "./look"
+import { colour, Label, shot, useCamera, useStep, useTall, type Shot } from "./look"
 import { Phone, Slam, Tv, useVisit } from "./parts"
 
 /** Seconds of the recording: the drums stop, the card lands on the blind, and the drums are back. */
@@ -20,7 +20,15 @@ export function PlayACard() {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const f = (s: number) => Math.round(s * fps)
-  const shots: Shot[] = [
+  const tall = useTall()
+  const shots: Shot[] = tall ? [
+    shot(0, 1000, 540, 1.1, 690),
+    shot(f(0.3), 1130, 440, 1.2, 600, 110),
+    shot(f(2.3), 960, 540, 0.5625, 380, 30),
+    shot(f(OUT) + 2, 1240, 480, 0.84, 640, 12),
+    shot(f(OUT + 1.6), 1180, 440, 0.96, 620, 150),
+    shot(f(BACK) - 12, 1200, 480, 0.84, 640, 12)
+  ] : [
     { at: 0, x: 960, y: 540, zoom: 1 },
     { at: f(0.3), x: 1200, y: 420, zoom: 1.3, frames: 110 },
     { at: f(2.3), x: 1307, y: 560, zoom: 0.7, frames: 30 },
@@ -60,8 +68,8 @@ export function PlayACard() {
       </Tv>
       <Burst since={(frame - f(OUT)) / fps} camera={camera} />
       <Burst since={(frame - f(BACK)) / fps} camera={camera} />
-      {maya < 1090 && <Phone file="play-a-card-maya.mp4" name="Maya" ground={colour.melody} x={1634} y={530 + maya} />}
-      <Slam at={BACK + 0.08} until={12.9} ground={colour.drums} size={230} tilt={-5} style={{ left: 960, top: 640 }}>Drums!</Slam>
+      {maya < 1090 && <Phone file="play-a-card-maya.mp4" name="Maya" ground={colour.melody} x={tall ? 540 : 1634} y={(tall ? 1330 : 530) + maya} />}
+      <Slam at={BACK + 0.08} until={12.9} ground={colour.drums} size={tall ? 165 : 230} tilt={-5} style={tall ? { left: 540, top: 1130 } : { left: 960, top: 640 }}>Drums!</Slam>
     </AbsoluteFill>
   )
 }
@@ -103,12 +111,13 @@ function TornSlat({ second }: { second: number }) {
 
 /** Hard rays and one bright picture where the slat was hit. */
 function Burst({ since, camera }: { since: number; camera: Shot }) {
+  const { width, height } = useVideoConfig()
   if (since < 0 || since > 0.45) return null
   const go = interpolate(since, [0, 0.45], [0, 1], { easing: Easing.out(Easing.cubic) })
-  const x = 960 + (MIDDLE.x - camera.x) * camera.zoom, y = 540 + (MIDDLE.y - camera.y) * camera.zoom
+  const x = width / 2 + (MIDDLE.x - camera.x) * camera.zoom, y = height / 2 + (MIDDLE.y - camera.y) * camera.zoom
   return (
-    <svg width={1920} height={1080} style={{ position: "absolute" }}>
-      <rect width={1920} height={1080} fill={colour.daylight} opacity={interpolate(since, [0, 0.12], [0.55, 0], hold)} />
+    <svg width={width} height={height} style={{ position: "absolute" }}>
+      <rect width={width} height={height} fill={colour.daylight} opacity={interpolate(since, [0, 0.12], [0.55, 0], hold)} />
       {Array.from({ length: 18 }, (_, i) => {
         const a = (i / 18) * Math.PI * 2 + (i % 3) * 0.07, from = 180 + go * 700, to = from + (1 - go) * (i % 2 ? 420 : 260), w = 16 * (1 - go) + 2
         return <line key={i} x1={x + Math.cos(a) * from * 1.5} y1={y + Math.sin(a) * from} x2={x + Math.cos(a) * to * 1.5} y2={y + Math.sin(a) * to} stroke={i % 2 ? colour.bass : colour.drums} strokeWidth={w} strokeLinecap="square" />
