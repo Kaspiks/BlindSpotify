@@ -65,7 +65,7 @@ function Phone({ x, name }: { x: number; name: string }) {
   return (
     <div style={{ position: "absolute", right: 60, top: 64, width, height, transform: `translateX(${x}px)`, border: `12px solid ${colour.ink}`, borderRadius: 44, overflow: "hidden", boxShadow: `0 0 0 4px ${colour.line}`, background: colour.ink, boxSizing: "content-box" }}>
       <Video src={staticFile("play-a-card-maya.mp4")} muted style={{ width, height }} />
-      <Label size={30} style={{ right: 14, top: 14 }} ground={colour.melody}>{name}</Label>
+      <Label size={40} style={{ left: "50%", bottom: 40, transform: "translateX(-50%)" }} ground={colour.melody}>{name}</Label>
     </div>
   )
 }
