@@ -9,8 +9,8 @@ from bend import bend
 plan = json.loads((Path(__file__).parent.parent / "src/plan.json").read_text())
 recordings, songs, effects = (Path(p).resolve() for p in sys.argv[1:4])
 voices = Path(sys.argv[4]).resolve() if len(sys.argv) > 4 else None
-BACK = 11  # As in src/PlayACard.tsx
-CRASH = 0.5  # Seconds into p-crash.wav at which it hits
+BACK = 11.2  # As in src/PlayACard.tsx
+CRASH, RIP = 0.1, 0.5  # Seconds into the file at which each of them hits
 DRUMS = {"kick", "snare", "hats", "drums"}
 scenes, tracks = plan["scenes"], []
 taken = {n: json.loads((recordings / f"{n}.json").read_text()) for n in ("idea", "open-room", "join", "round", "play-a-card", "slow-down", "last")}
@@ -42,20 +42,20 @@ at_steal = lambda second: heard("round", second - scenes["steal"]["at"] + scenes
 song("borderline", scenes["round"]["at"], wrong, heard("round", 0), -5)
 song("borderline", wrong + 1.1, right - 0.3, at_steal(wrong + 1.1), -5)
 # No slats to follow once the blind is open: the answer lands on a beat that comes after a pause.
-song("borderline", right + 0.05, scenes["play-a-card"]["at"], 40.3, -2, fade=0.01)
+song("borderline", right + 0.05, scenes["play-a-card"]["at"], 40.4, -2, fade=0.01)
 card = scenes["play-a-card"]["at"]
 out = card + cue("play-a-card", "drums-out")
 later = card + cue("play-a-card", "later")
 back = card + BACK
 drums, others = (lambda n: n in DRUMS), (lambda n: n not in DRUMS)
-song("drop", card, out, heard("play-a-card", 0), -5, 0.02)
-song("drop", out, later - 0.12, heard("play-a-card", out - card), -5, 0.02, others)
-# The film leaves out nine of the fifteen seconds. The song holds its breath there, and everything comes back at once.
-song("drop", back, card + 13, heard("play-a-card", BACK) + sum(s["seconds"] for s in taken["play-a-card"]["skips"]), -2, 0.01)
+song("drop", card, out, heard("play-a-card", 0), 3, 0.02)
+song("drop", out, later - 0.12, heard("play-a-card", out - card), -9, 0.02, others)
+# The film leaves out nine of the fifteen seconds. The song holds its breath there and comes back where its next part begins.
+song("drop", back, card + 13, 19.05, -2, 0.01)
 slow = scenes["slow-down"]
 for f in sorted((songs / "airplane").glob("*.mp3")):
     bent = bend(f, songs / "bent" / f"{f.stem}.wav", cue("slow-down", "slow"), 0.75, slow["to"] - slow["at"], start=heard("slow-down", 0))
-    tracks.append({"file": str(bent), "bus": "music", "at": slow["at"], "gain": -4, "fade": 0.03})
+    tracks.append({"file": str(bent), "bus": "music", "at": slow["at"], "gain": -9, "fade": 0.03})
 song("butterfly", scenes["timeline"]["at"], scenes["last"]["at"], 24, -5)
 song("butterfly", scenes["last"]["at"], plan["shut"] + 0.1, heard("last", scenes["last"]["from"]), -5)
 
@@ -63,7 +63,7 @@ effect("place", film("open-room", "pick"), -4); effect("start", film("open-room"
 effect("join", film("join", "leo"), -2); effect("join", film("join", "maya"), -2)
 effect("wrong", wrong); effect("steal", steal); effect("reveal", right); effect("points", right + 1.3)
 effect("place", card + cue("play-a-card", "grab"), -4); effect("card", out + 0.42, 3)
-effect("p-rip", out - 0.03, 3); effect("p-deflate", out + 0.3); effect("p-crash", back - CRASH, 4)
+effect("p-rip", out + 0.02 - RIP, 9); effect("p-deflate", out + 0.3, 8); effect("p-crash", back - CRASH, 4)
 effect("card", slow["at"] + cue("slow-down", "slow") + 0.42, 2)
 effect("place", scenes["timeline"]["at"] + 1, -3); effect("win", scenes["win"]["at"], -3)
 for i in range(5): effect("place", plan["shut"] + 0.15 + i * 0.05, 2)

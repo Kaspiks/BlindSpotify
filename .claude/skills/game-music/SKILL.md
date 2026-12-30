@@ -18,7 +18,7 @@ description: "Plans and makes original music for BlindJam menus, lobby, tutorial
 | Rematch | Back to the lobby loop on the bar | 4 |
 
 ## Songs in films
-- Real songs with separated parts show the game best. *Butterfly Effect* and *Invincible* are prepared for `production/film`.
+- Real songs with separated parts show the game best. *Borderline*, *AirplaneMode* and *Butterfly Effect* are prepared for `production/film`.
 - They need a licence for anything the public can open. Without one the film goes to `private/films` for testers. Tell the owner every time.
 - Use the parts as the game does: drums out means kick, snare, hats and drums out, and nothing else.
 - Cut on the bar. Leave lead vocals out under narration: words fight words, and lyrics may not suit families.

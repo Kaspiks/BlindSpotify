@@ -3,7 +3,7 @@ import { colour, Label, useCamera, useStep, type Shot } from "./look"
 import { Phone, Slam, Tv, useVisit } from "./parts"
 
 /** Seconds of the recording: the drums stop, the card lands on the blind, and the drums are back. */
-export const OUT = 4.4, CARD = OUT + 0.42, BACK = 11
+export const OUT = 4.4, CARD = OUT + 0.42, BACK = 11.2
 /** Corners in the 1920 x 1080 of the recording, traced from the pictures. */
 type Corners = [number, number][]
 const SLAT: Corners = [[618, 172], [1868, 262], [1890, 372], [610, 296]]
