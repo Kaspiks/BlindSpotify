@@ -34,10 +34,12 @@ def film(scene, which, recording=None):
 idea = heard("idea", scenes["idea"]["from"])
 song("invincible", 0, scenes["open-room"]["at"], idea, -1)
 song("invincible", scenes["open-room"]["at"], scenes["round"]["at"], idea + scenes["open-room"]["at"], -6)
-# Silence between the guess and the answer: the blind opens into it.
-right = film("round", "right")
-song("invincible", scenes["round"]["at"], right - 0.35, heard("round", 0), -1)
-song("invincible", right + 0.1, scenes["play-a-card"]["at"], heard("round", right + 0.1 - scenes["round"]["at"]), 1)
+# The song stops dead on "Nope" and comes back red. It is quiet again just before the blind opens.
+wrong, steal, right = (film("steal", c, "round") for c in ("wrong", "steal", "right"))
+at_steal = lambda second: heard("round", second - scenes["steal"]["at"] + scenes["steal"]["from"])
+song("invincible", scenes["round"]["at"], wrong, heard("round", 0), -1)
+song("invincible", wrong + 1.1, right - 0.3, at_steal(wrong + 1.1), -1)
+song("invincible", right + 0.1, scenes["play-a-card"]["at"], at_steal(right + 0.1), 1)
 card = scenes["play-a-card"]["at"]
 out = card + cue("play-a-card", "drums-out")
 song("invincible", card, scenes["play-a-card"]["to"], heard("play-a-card", 0), -1, without=("drums", out + 0.12), fade=0.12)
@@ -46,7 +48,7 @@ song("butterfly", scenes["last"]["at"], plan["shut"] + 0.1, heard("last", scenes
 
 effect("place", film("open-room", "pick"), -4); effect("start", film("open-room", "open"), -2)
 effect("join", film("join", "leo"), -2); effect("join", film("join", "maya"), -2)
-effect("wrong", film("round", "wrong")); effect("steal", film("round", "steal")); effect("reveal", right); effect("points", right + 1.3)
+effect("wrong", wrong); effect("steal", steal); effect("reveal", right); effect("points", right + 1.3)
 effect("place", card + cue("play-a-card", "grab"), -4); effect("card", out + 0.42, 3)
 effect("place", scenes["timeline"]["at"] + 1, -3); effect("win", scenes["win"]["at"], -3)
 for i in range(5): effect("place", plan["shut"] + 0.15 + i * 0.05, 2)

@@ -33,6 +33,7 @@ export function HowToPlay({ sound }: { sound?: string }) {
       {scene("open-room", <OpenRoom />)}
       {scene("join", <Join />)}
       {scene("round", <Round />)}
+      {scene("steal", <Steal />)}
       {scene("play-a-card", <PlayACard grab={3.5} out={4.4} seconds={11.5} fade={false} captions={[]} drums={[[655, 186], [1860, 276], [1882, 364], [645, 290]]} blind={[[640, 165], [1858, 270], [1850, 790], [606, 775]]} />)}
       {scene("timeline", <Years file="timeline" title="Timeline" ground={colour.guitar} />)}
       {scene("name-the-year", <Years file="name-the-year" title="Name the year" ground={colour.drums} />)}
@@ -76,17 +77,29 @@ function Join() {
 
 function Round() {
   const { fps } = useVideoConfig()
-  // On the TV alone for "Nope" and "Steal it", beside Maya's phone for the steal, alone again when the blind opens.
-  const camera = useCamera([{ at: 0, x: 960, y: 540, zoom: 1 }, { ...BESIDE, at: 0.3 * fps }, { at: 7 * fps, x: 960, y: 540, zoom: 1, frames: 24 }, { ...BESIDE, at: 9.3 * fps, frames: 30 }, { at: 13.1 * fps, x: 960, y: 540, zoom: 1, frames: 20 }])
-  const leo = useVisit(0.5, 7.1), maya = useVisit(9.3, 13)
+  const camera = useCamera([{ at: 0, x: 960, y: 540, zoom: 1 }, { ...BESIDE, at: 0.3 * fps }])
+  const leo = useVisit(0.5, 7.5)
   return (
     <>
       <Tv file="round-tv.mp4" camera={camera} />
       {leo < 1090 && <Phone file="round-leo.mp4" name="Leo" ground={colour.bass} x={RIGHT.x} y={RIGHT.y + leo} />}
-      {maya < 1090 && <Phone file="round-maya.mp4" name="Maya" ground={colour.melody} x={RIGHT.x} y={RIGHT.y + maya} />}
       <Slam at={1.6} until={5.2} ground={colour.melody} size={92} tilt={-4} style={{ left: 420, top: 840 }}>Title 2</Slam>
       <Slam at={2.4} until={5.2} ground={colour.vocals} size={92} tilt={3} style={{ left: 960, top: 840 }}>Artist 2</Slam>
       <Slam at={5.3} until={6.9} size={190} style={{ left: 680, top: 560 }}>Both 5</Slam>
+    </>
+  )
+}
+
+/** Close on Leo for "Nope", beside Maya's phone for the steal, and the whole TV when the blind opens. */
+function Steal() {
+  const { fps } = useVideoConfig()
+  const camera = useCamera([{ at: 0, x: 620, y: 400, zoom: 1.45 }, { at: 1.75 * fps, x: 960, y: 540, zoom: 1, frames: 26 }, { ...BESIDE, at: 3.1 * fps, frames: 30 }, { at: 6.1 * fps, x: 960, y: 540, zoom: 1, frames: 18 }])
+  const maya = useVisit(3, 6)
+  const from = scenes.steal.from
+  return (
+    <>
+      <Tv file="round-tv.mp4" from={from} camera={camera} />
+      {maya < 1090 && <Phone file="round-maya.mp4" from={from} name="Maya" ground={colour.melody} x={RIGHT.x} y={RIGHT.y + maya} />}
     </>
   )
 }
