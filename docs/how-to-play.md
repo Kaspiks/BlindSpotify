@@ -29,3 +29,5 @@ The game was recorded in a browser with made-up songs, artists and players (the 
 those recordings on a drawn TV and phone. One camera moves to the part the voice is talking about, a yellow frame marks it,
 and a guess flies from the phone to the TV. The five slats close and open where the place changes. The voice, the music
 under the menus and the sound of the slats come from ElevenLabs. The project and the recordings are not in this repository.
+
+The next film is made inside this repository: `production/README.md` explains how, `production/PLAN.md` says how far it is.

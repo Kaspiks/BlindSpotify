@@ -6,3 +6,4 @@ tmp/*
 log/*
 node_modules
 mobile/node_modules
+production

@@ -1,0 +1,8 @@
+{
+  "_": "text without tags is the caption; speech is what is sent",
+  "lines": [
+    { "id": "wrong-01", "event": "wrong guess", "text": "No. But said beautifully.", "speech": "[deadpan] No. [short pause] But said beautifully.", "mode": "family", "needs": "a wrong guess in Name it", "cooldown_ms": 60000 },
+    { "id": "steal-landed-01", "event": "steal is right", "text": "Stolen. In front of everybody.", "speech": "Stolen. [whispers] In front of everybody.", "mode": "family", "needs": "a right steal", "cooldown_ms": 60000 },
+    { "id": "tie-01", "event": "same score at the end", "text": "A tie. Nobody goes home happy.", "speech": "[sighs] A tie. Nobody goes home happy.", "mode": "family", "needs": "two or more at the top", "cooldown_ms": 0 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "seconds": 12,
+  "tracks": [
+    { "file": "../.audio-cache/VOICE.mp3", "bus": "voice", "at": 0.6 },
+    { "file": "../private/songs/SONG/bass.mp3", "bus": "music", "at": 0, "from": 10, "to": 22 },
+    { "file": "../private/songs/SONG/drums.mp3", "bus": "music", "at": 0, "from": 10, "to": 15.2, "fade": 0.15 },
+    { "file": "../.audio-cache/EFFECT.mp3", "bus": "effect", "at": 5.2, "gain": -4 }
+  ]
+}

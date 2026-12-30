@@ -49,3 +49,13 @@ yarn-debug.log*
 
 # The testers' tutorial film plays a commercial song
 /private/films
+
+# Recordings, bought sound before approval, and anything with a commercial song in it
+/production/film/.captures
+/production/film/node_modules
+/production/film/out
+/production/film/public
+/production/.audio-cache
+/production/private
+
+__pycache__/

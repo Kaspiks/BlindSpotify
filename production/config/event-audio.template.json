@@ -1,0 +1,10 @@
+{
+  "_": "Event names are the app's own. 'sound' is an id or a group in production/audio-manifests/game.json. The app does not read this file; it is the plan that code follows.",
+  "events": [
+    { "event": "lobby: player count rises", "sound": "sfx-join-01", "device": "tv", "delay_ms": 0, "priority": 2, "cooldown_ms": 300, "interrupts": false },
+    { "event": "phase: lobby to finding", "sound": "sfx-start-01", "device": "tv", "delay_ms": 0, "priority": 4, "cooldown_ms": 0, "interrupts": true },
+    { "event": "phase: steal", "sound": "sfx-steal-01", "device": "tv", "delay_ms": 0, "priority": 4, "cooldown_ms": 0, "interrupts": true },
+    { "event": "plays.length rises", "sound": "sfx-card-01", "device": "tv", "delay_ms": 420, "priority": 3, "cooldown_ms": 0, "interrupts": false },
+    { "event": "phase: revealed", "sound": "sfx-reveal-01", "device": "tv", "delay_ms": 0, "priority": 5, "cooldown_ms": 0, "interrupts": true }
+  ]
+}
