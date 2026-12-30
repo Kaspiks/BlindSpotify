@@ -101,10 +101,14 @@ function FirstGame() {
 /** One take: Maya has won, somebody presses Play again, the two other games show themselves from the menu, and the next song starts. */
 function NextGame() {
   const { fps } = useVideoConfig()
+  const frame = useCurrentFrame()
   const camera = useCamera([{ at: 0, x: 960, y: 540, zoom: 1 }, { at: 10.2 * fps, x: 1230, y: 470, zoom: 1.75, frames: 190 }])
   return (
     <>
-      <Tv file="next-game-tv.mp4" camera={camera} />
+      <Tv file="next-game-tv.mp4" camera={camera}>
+        {/* Covers a warning that only so small a test playlist gets. */}
+        {frame >= 253 && frame < 420 && <div style={{ position: "absolute", left: 898, top: 445, width: 652, height: 74, background: "#193037" }} />}
+      </Tv>
       <Preview file="timeline" title="Timeline" ground={colour.guitar} at={4.25} until={7.1} x={500} y={700} tilt={-2} tab={{ x: 1280, y: 300 }} from={0.4} />
       <Preview file="name-the-year" title="Name the year" ground={colour.drums} at={5.55} until={7.1} x={1420} y={720} tilt={2} tab={{ x: 1650, y: 300 }} from={0.2} />
     </>

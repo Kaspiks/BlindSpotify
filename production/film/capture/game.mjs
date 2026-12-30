@@ -70,7 +70,7 @@ export const tidy = (page) => page.evaluate(() => {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       // A warning that only so small a playlist gets.
-      if (/songs? ha(s|ve) a year/.test(n.data)) { n.data = ""; continue }
+      if (/^Only \d+ songs? ha(s|ve) a year/.test(n.parentElement.textContent.trim())) { n.parentElement.style.display = "none"; continue }
       const to = n.data.replace(/localhost:\d+/g, "blindjam.com").replace(/\b[12] songs?\b/g, "24 songs").replace("Friday night 2", "Friday night")
       if (to !== n.data) n.data = to
     }
