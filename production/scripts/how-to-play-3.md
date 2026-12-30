@@ -1,6 +1,6 @@
 # How to play, film 3: script
 
-Draft, waiting for the owner. About 108 spoken words. Rules: `.claude/skills/party-game-master/references/game-facts.md`.
+**Replaced by two hosts, without whispering: the words and times that were recorded are in `production/film/src/plan.json`.** This table is the first draft, kept for its reasons. About 108 spoken words. Rules: `.claude/skills/party-game-master/references/game-facts.md`.
 The brief asked for 20 to 45 seconds. This is 56, because the page has ten steps to jump to and people asked for all of them.
 A 20 second cut (scenes 1, 5, 6, 7, 10) comes from the same material at no extra cost.
 
