@@ -34,8 +34,8 @@ def film(scene, which):
     return scenes[scene]["at"] - scenes[scene]["from"] + cue(scene, which)
 
 def begins(scene):
-    """Film second at which the last song of that recording starts."""
-    return scenes[scene]["at"] - scenes[scene]["from"] + max(s["filmAt"] for s in taken[scene]["songStarts"])
+    """Film second at which the song begins after somebody pressed Start. Later entries are the rest of the same song taking over."""
+    return scenes[scene]["at"] - scenes[scene]["from"] + min(s["filmAt"] for s in taken[scene]["songStarts"] if s["filmAt"] >= cue(scene, "start") - 0.5)
 
 GLIDE = plan["glide"]
 # One song from the first picture until Leo presses Start.
