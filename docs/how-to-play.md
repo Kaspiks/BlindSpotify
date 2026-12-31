@@ -29,6 +29,18 @@ and covers (`how-to-play-*-testers.webp`). To take it away, delete both files on
 The setting "Test film for everybody" (Admin, Settings; off from the start) shows that film to every visitor, signed in or
 not. Only for a short test: a commercial song on a public page needs a licence.
 
+## The film about importing
+
+`/how-to-import` shows how to bring a playlist, add missing years and play, also with printed cards. 78 seconds, two shapes,
+the same picture with two sounds:
+
+- Visitors get `public/films/how-to-import-wide-N.mp4` and `how-to-import-tall-N.mp4`, with BlindJam's own tune only.
+- People who are signed in get `private/films/how-to-import-wide-members.mp4` and `how-to-import-tall-members.mp4`, with
+  commercial songs. Git ignores them, so copy them to the server by hand. Without both files everybody gets the public film.
+
+The number is `IMPORT_FILM_VERSION`, the steps are `IMPORT_FILM_STEPS`, their texts `playlists.film.steps`. How to make it
+again is at the end of `production/storyboards/playlist-import.md`.
+
 ## How it was made
 
 The game was recorded in a browser with made-up songs, artists and players (the TV in 4K). A small Remotion project shows
