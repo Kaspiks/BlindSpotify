@@ -34,7 +34,7 @@ not. Only for a short test: a commercial song on a public page needs a licence.
 `/how-to-import` shows how to bring a playlist, add missing years and play, also with printed cards. 78 seconds, two shapes,
 the same picture with two sounds:
 
-- Visitors get `public/films/how-to-import-wide-N.mp4` and `how-to-import-tall-N.mp4`, with BlindJam's own tune only.
+- Visitors get `public/films/how-to-import-wide-N.mp4` and `how-to-import-tall-N.mp4`, with music made for it and nothing else (a funk band and lift music, from ElevenLabs).
 - People who are signed in get `private/films/how-to-import-wide-members.mp4` and `how-to-import-tall-members.mp4`, with
   commercial songs. Git ignores them, so copy them to the server by hand. Without both files everybody gets the public film.
 
