@@ -8,6 +8,8 @@ from pathlib import Path
 ask = argparse.ArgumentParser(description=__doc__)
 for name in ("recordings", "tune", "effects"): ask.add_argument(name, type=Path)
 ask.add_argument("--songs", type=Path); ask.add_argument("--voices", type=Path)
+ask.add_argument("--band", type=Path, help="one recorded piece instead of the parts in TUNE"); ask.add_argument("--beats", help="its bar length, the second of its first beat and the second of its last hit, with commas")
+ask.add_argument("--lift", type=Path, help="music for the waiting"); ask.add_argument("--foley", type=Path, help="folder with recorded effects, x-*.wav")
 o = ask.parse_args()
 plan = json.loads((Path(__file__).parent.parent / "src/import-plan.json").read_text())
 taken = {c["name"]: c["at"] for c in reversed(json.loads((o.recordings / "import.json").read_text())["cues"])}
@@ -21,11 +23,31 @@ def play(folder, at, to, begin, gain, only=None):
     for f in sorted([*folder.glob("*.mp3"), *folder.glob("*.wav")]):
         if only is None or f.stem in only: tracks.append({"file": str(f.resolve()), "bus": "music", "at": round(at, 3), "from": round(begin, 3), "to": round(begin + to - at, 3), "fade": 0.03, "gain": gain + (5 if o.songs else -2), "punch": f.stem in DRUMS})
 
-def effect(name, at, gain=0): tracks.append({"file": str(((o.tune if name in ("press", "land") else o.effects) / f"{name}.wav").resolve()), "bus": "effect", "at": round(at, 3), "gain": gain})
+# The recorded effect for each of the game's.
+FOLEY = {"press": "press", "key": "key", "coin": "yes", "start": "slam", "reveal": "tada", "wrong": "oops", "correct": "yes", "points": "yes", "flip": "slide", "join": "scan", "card": "slam", "p-rip": "cut", "land": "land",
+         "print": "print", "turn": "flip", "photo": "photo", "shut": "shut", "scratch": "scratch", "slam": "slam"}
+
+def effect(name, at, gain=0):
+    if o.foley: tracks.append({"file": str((o.foley / f"x-{FOLEY[name]}.wav").resolve()), "bus": "effect", "at": round(at, 3), "gain": gain}); return
+    tracks.append({"file": str(((o.tune if name in ("press", "land") else o.effects) / f"{name}.wav").resolve()), "bus": "effect", "at": round(at, 3), "gain": gain})
 
 wait, done, years, saved = film("import") + 0.3, film("done"), film("years"), film("saved")
 alone, cards, table, wrong, shut = 50.4, plan["scenes"]["cards"]["at"], plan["scenes"]["table"]["at"], 71.3, plan["shut"]
-if o.songs:
+if o.band:
+    bar, first, last = map(float, o.beats.split(","))
+    down = lambda second: first + max(0, round((second - first) / bar)) * bar  # The nearest first beat of a bar in the piece.
+    def band(at, to, begin, gain=0): tracks.append({"file": str(o.band.resolve()), "bus": "music", "at": round(at, 3), "from": round(begin, 3), "to": round(begin + to - at, 3), "fade": 0.012, "gain": gain})
+    lift = lambda at, to, begin: tracks.append({"file": str(o.lift.resolve()), "bus": "music", "at": round(at, 3), "from": begin, "to": round(begin + to - at, 3), "fade": 0.05, "gain": 0})
+    end = 77.1
+    band(0, wait, first)
+    lift(wait + 0.35, done - 0.1, 0)
+    band(done, film("potato"), down(done))
+    band(film("copy"), alone, down(film("copy")))
+    lift(alone + 0.15, cards - 0.05, 0)
+    band(cards, 67.7, down(cards))
+    band(68.2, wrong, down(68.2))
+    band(72.4, end + 0.8, last - (end - 72.4), 1)
+elif o.songs:
     songs = o.songs
     play(songs / "borderline", 0, wait, 0, -7)
     play(songs / "borderline", wait, done - 0.5, wait, -7, DRUMS)
@@ -51,15 +73,27 @@ else:
     part(68.2, wrong, 2, {"drums", "bass", "guitar", "vocals"})
     part(72.4, shut + 0.1, 3)
 
-effect("press", 4.5, 0); effect("press", 5.4, 0); effect("coin", 5.55, -4)
-for name in ("open", "paste", "genre", "years", "type", "copy", "answer", "fill"): effect("press", film(name), 0)
-effect("start", film("import"), -2); effect("reveal", done, 0); effect("points", done + 0.25, -2)
-effect("wrong", film("potato"), 0); effect("flip", 41.0, -2); effect("coin", film("fill") + 0.15, -3); effect("correct", saved, -1)
-effect("join", 48.4, -3); effect("card", alone, 0)
-effect("press", 55.9, 0); effect("card", 56.0, 0); effect("flip", 56.8, 0); effect("p-rip", 57.1, 2); effect("join", 59.2, -4); effect("flip", 60.8, 2); effect("points", 61.4, -3)
-for i in range(4): effect("land", 63.3 + i * 0.15, -2); effect("tick", 65.8 + i * 0.12, -4)
-effect("start", 67.7, -4); effect("reveal", 70.5, -3); effect("wrong", wrong + 0.1, -1); effect("correct", 72.1, -3)
-for i in range(5): effect("land", shut + 0.15 + i * 0.05, 0)
+if o.foley:
+    effect("slam", 0.3, -3); effect("press", 4.5); effect("press", 5.4); effect("coin", 5.6, -5)
+    for name in ("open", "paste", "genre", "import", "years", "type", "copy", "answer", "fill"): effect("press", film(name))
+    for c in json.loads((o.recordings / "import.json").read_text())["cues"]:
+        if c["name"] in ("key", "potato"): effect("key", start + c["at"], -4)
+    effect("scratch", film("potato") + 0.02, -4); effect("wrong", film("potato") + 0.75, -3)
+    effect("reveal", done, -2); effect("flip", 41.0, -3); effect("coin", film("fill") + 0.15, -6); effect("press", saved); effect("correct", saved + 0.12, -3)
+    effect("slam", 54.1, -6); effect("press", 55.9); effect("print", 56.0, -2); effect("flip", 56.75, -2); effect("p-rip", 57.55, -1); effect("join", 59.2, -5); effect("press", 60.0, -3); effect("turn", 60.85, 0)
+    for i in range(4): effect("land", 63.3 + i * 0.15, -1 - i % 2)
+    for i in range(2): effect("flip", 65.75 + i * 0.25, -5)
+    effect("photo", 67.68, 0); effect("coin", 70.5, -4); effect("wrong", wrong + 0.1, -2); effect("flip", 71.55, -3); effect("correct", 72.1, -3); effect("shut", shut + 0.05, 0)
+else:
+    effect("press", 4.5, 0); effect("press", 5.4, 0); effect("coin", 5.55, -4)
+    for name in ("open", "paste", "genre", "years", "type", "copy", "answer", "fill"): effect("press", film(name), 0)
+    effect("start", film("import"), -2); effect("reveal", done, 0); effect("points", done + 0.25, -2)
+    effect("wrong", film("potato"), 0); effect("flip", 41.0, -2); effect("coin", film("fill") + 0.15, -3); effect("correct", saved, -1)
+    effect("join", 48.4, -3); effect("card", alone, 0)
+    effect("press", 55.9, 0); effect("card", 56.0, 0); effect("flip", 56.8, 0); effect("p-rip", 57.1, 2); effect("join", 59.2, -4); effect("flip", 60.8, 2); effect("points", 61.4, -3)
+    for i in range(4): effect("land", 63.3 + i * 0.15, -2); effect("tick", 65.8 + i * 0.12, -4)
+    effect("start", 67.7, -4); effect("reveal", 70.5, -3); effect("wrong", wrong + 0.1, -1); effect("correct", 72.1, -3)
+    for i in range(5): effect("land", shut + 0.15 + i * 0.05, 0)
 if o.voices:
     for v in plan["voice"]: tracks.append({"file": str((o.voices / f"{v['id']}.wav").resolve()), "bus": "voice", "at": v["at"], "gain": 0, "mud": 3 if v["id"].endswith("-c") else 0})
 json.dump({"seconds": plan["seconds"], "tracks": tracks}, sys.stdout, indent=1)
