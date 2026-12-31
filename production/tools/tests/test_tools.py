@@ -87,7 +87,9 @@ class Media(unittest.TestCase):
         def bass(at):
             out = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.8", "-i", self.d / "o.wav", "-af", "lowpass=200,lowpass=200,volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
             return float(out.split("mean_volume:")[1].split("dB")[0])
-        self.assertGreater(bass(0.8) - bass(2.8), 5)
+        dip = bass(0.8) - bass(2.8)
+        self.assertGreater(dip, 1.5)
+        self.assertLess(dip, 5)  # Deeper than this the music audibly pumps.
         self.assertAlmostEqual(audio_report.measure(str(self.d / "o.wav"))["seconds"], 6, places=1)
 
     def test_mix_names_a_missing_file(self):

@@ -35,14 +35,15 @@ def graph(sheet, base):
     # Spoken words lose the boxy part around 300 Hz and get their consonants back; the slow attack lets those through.
     parts += ["[voice]highpass=f=80,equalizer=f=310:t=o:w=1.3:g=-3.5,equalizer=f=4200:t=o:w=1.4:g=3,treble=g=3.5:f=8500,acompressor=threshold=0.05:ratio=3:attack=12:release=120:makeup=1,"
               "volume=13dB,alimiter=limit=0.8:level=0,asplit=5[say][key1][key2][key3][key4]",
-              # Effects push the music away for a blink, so each one lands in a hole; words push the effects a little.
+              # Effects push the music back about 2 dB, words push the effects a little.
               "[effect]asplit[fx][push]", "[fx][key4]sidechaincompress=threshold=0.08:ratio=1.7:attack=8:release=160:makeup=1[hits]",
-              "[music]highpass=f=34,bass=g=-2:f=75,equalizer=f=300:t=o:w=1.2:g=-2,treble=g=1.5:f=7000[clean]", "[clean][push]sidechaincompress=threshold=0.03:ratio=3:attack=1:release=130:makeup=1[open]",
-              # Words push the music away where words are, in the middle. Bass and cymbals keep more of the groove, and all of it is back within a third of a second.
+              "[music]highpass=f=34,bass=g=-2:f=75,equalizer=f=300:t=o:w=1.2:g=-2,treble=g=1.5:f=7000[clean]", "[clean][push]sidechaincompress=threshold=0.03:ratio=3:attack=4:release=220:makeup=1:mix=0.22[open]",
+              # Words lean on the music where words are, in the middle; bass and cymbals keep the groove. "mix" is the floor: 0.55 can never take more than 7 dB.
+              # The slow release holds it there between words. Deeper and faster than this, the music audibly pumps; if a voice is buried, turn the music down instead.
               "[open]acrossover=split=250 5500:order=4th[low][middle][high]",
-              "[low][key1]sidechaincompress=threshold=0.05:ratio=3:attack=15:release=220:makeup=1[l]",
-              "[middle][key2]sidechaincompress=threshold=0.03:ratio=4:attack=8:release=260:makeup=1[m]",
-              "[high][key3]sidechaincompress=threshold=0.05:ratio=2.5:attack=8:release=200:makeup=1[h]",
+              "[low][key1]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=600:makeup=1:mix=0.28[l]",
+              "[middle][key2]sidechaincompress=threshold=0.03:ratio=4:attack=30:release=600:makeup=1:mix=0.55[m]",
+              "[high][key3]sidechaincompress=threshold=0.03:ratio=4:attack=30:release=600:makeup=1:mix=0.4[h]",
               "[l][m][h][hits][say]amix=inputs=5:normalize=0,alimiter=limit=0.84:attack=3:release=60:level=0[out]"]
     return inputs, ";".join(parts)
 

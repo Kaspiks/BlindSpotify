@@ -9,7 +9,7 @@ ask = argparse.ArgumentParser(description=__doc__)
 for name in ("recordings", "tune", "effects"): ask.add_argument(name, type=Path)
 ask.add_argument("--songs", type=Path); ask.add_argument("--voices", type=Path)
 ask.add_argument("--band", type=Path, help="one recorded piece instead of the parts in TUNE"); ask.add_argument("--beats", help="its bar length, the second of its first beat and the second of its last hit, with commas")
-ask.add_argument("--level", type=float, default=-5, help="dB on the recorded piece: they come as loud as a record")
+ask.add_argument("--level", type=float, default=-6.5, help="dB on the recorded piece: they come as loud as a record")
 ask.add_argument("--lift", type=Path, help="music for the waiting"); ask.add_argument("--foley", type=Path, help="folder with recorded effects, x-*.wav")
 o = ask.parse_args()
 plan = json.loads((Path(__file__).parent.parent / "src/import-plan.json").read_text())
@@ -22,7 +22,7 @@ DRUMS, LOW = {"kick", "snare", "hats", "drums"}, {"kick", "snare", "hats", "drum
 
 def play(folder, at, to, begin, gain, only=None):
     for f in sorted([*folder.glob("*.mp3"), *folder.glob("*.wav")]):
-        if only is None or f.stem in only: tracks.append({"file": str(f.resolve()), "bus": "music", "at": round(at, 3), "from": round(begin, 3), "to": round(begin + to - at, 3), "fade": 0.03, "gain": gain + (5 if o.songs else -2), "punch": f.stem in DRUMS})
+        if only is None or f.stem in only: tracks.append({"file": str(f.resolve()), "bus": "music", "at": round(at, 3), "from": round(begin, 3), "to": round(begin + to - at, 3), "fade": 0.03, "gain": gain + (3.5 if o.songs else -2), "punch": f.stem in DRUMS})
 
 # The recorded effect for each of the game's.
 FOLEY = {"press": "press", "key": "key", "coin": "yes", "start": "slam", "reveal": "tada", "wrong": "oops", "correct": "yes", "points": "yes", "flip": "slide", "join": "scan", "card": "slam", "p-rip": "cut", "land": "land",
@@ -41,7 +41,7 @@ if o.band:
     bar, first, last = map(float, o.beats.split(","))
     down = lambda second: first + max(0, round((second - first) / bar)) * bar  # The nearest first beat of a bar in the piece.
     def band(at, to, begin, gain=0): tracks.append({"file": str(o.band.resolve()), "bus": "music", "at": round(at, 3), "from": round(begin, 3), "to": round(begin + to - at, 3), "fade": 0.004, "gain": gain + o.level, "mud": 3})
-    lift = lambda at, to, begin: tracks.append({"file": str(o.lift.resolve()), "bus": "music", "at": round(at, 3), "from": begin, "to": round(begin + to - at, 3), "fade": 0.05, "gain": -1, "mud": 4})
+    lift = lambda at, to, begin: tracks.append({"file": str(o.lift.resolve()), "bus": "music", "at": round(at, 3), "from": begin, "to": round(begin + to - at, 3), "fade": 0.05, "gain": -2, "mud": 4})
     end = 77.1
     band(0, wait, first)
     lift(wait + 0.35, done - 0.1, 0)
