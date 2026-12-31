@@ -44,7 +44,7 @@ module HowToPlayHelper
   # The film about importing a playlist: the scenes are in production/film/src/import-plan.json.
   IMPORT_FILM_STEPS = { link: 0, import: 9.7, wait: 17.7, years: 27.2, ai: 39.5, play: 46.2, cards: 54, table: 62.9 }.freeze
   IMPORT_FILM_SECONDS = 78
-  IMPORT_FILM_VERSION = 2
+  IMPORT_FILM_VERSION = 3
 
   # Signed in, people hear commercial songs, which may not be public. Everybody else hears BlindJam's own tune.
   def import_film
