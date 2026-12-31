@@ -9,6 +9,7 @@ ask = argparse.ArgumentParser(description=__doc__)
 for name in ("recordings", "tune", "effects"): ask.add_argument(name, type=Path)
 ask.add_argument("--songs", type=Path); ask.add_argument("--voices", type=Path)
 ask.add_argument("--band", type=Path, help="one recorded piece instead of the parts in TUNE"); ask.add_argument("--beats", help="its bar length, the second of its first beat and the second of its last hit, with commas")
+ask.add_argument("--level", type=float, default=-5, help="dB on the recorded piece: they come as loud as a record")
 ask.add_argument("--lift", type=Path, help="music for the waiting"); ask.add_argument("--foley", type=Path, help="folder with recorded effects, x-*.wav")
 o = ask.parse_args()
 plan = json.loads((Path(__file__).parent.parent / "src/import-plan.json").read_text())
@@ -27,8 +28,11 @@ def play(folder, at, to, begin, gain, only=None):
 FOLEY = {"press": "press", "key": "key", "coin": "yes", "start": "slam", "reveal": "tada", "wrong": "oops", "correct": "yes", "points": "yes", "flip": "slide", "join": "scan", "card": "slam", "p-rip": "cut", "land": "land",
          "print": "print", "turn": "flip", "photo": "photo", "shut": "shut", "scratch": "scratch", "slam": "slam"}
 
+# Seconds from the start of a recording to its loudest moment: that is what has to meet the picture.
+HIT = {"flip": 0.12, "cut": 0.04, "photo": 0.04, "key": 0.02}
+
 def effect(name, at, gain=0):
-    if o.foley: tracks.append({"file": str((o.foley / f"x-{FOLEY[name]}.wav").resolve()), "bus": "effect", "at": round(at, 3), "gain": gain}); return
+    if o.foley: tracks.append({"file": str((o.foley / f"x-{FOLEY[name]}.wav").resolve()), "bus": "effect", "at": round(max(0, at - HIT.get(FOLEY[name], 0)), 3), "gain": gain}); return
     tracks.append({"file": str(((o.tune if name in ("press", "land") else o.effects) / f"{name}.wav").resolve()), "bus": "effect", "at": round(at, 3), "gain": gain})
 
 wait, done, years, saved = film("import") + 0.3, film("done"), film("years"), film("saved")
@@ -36,8 +40,8 @@ alone, cards, table, wrong, shut = 50.4, plan["scenes"]["cards"]["at"], plan["sc
 if o.band:
     bar, first, last = map(float, o.beats.split(","))
     down = lambda second: first + max(0, round((second - first) / bar)) * bar  # The nearest first beat of a bar in the piece.
-    def band(at, to, begin, gain=0): tracks.append({"file": str(o.band.resolve()), "bus": "music", "at": round(at, 3), "from": round(begin, 3), "to": round(begin + to - at, 3), "fade": 0.012, "gain": gain})
-    lift = lambda at, to, begin: tracks.append({"file": str(o.lift.resolve()), "bus": "music", "at": round(at, 3), "from": begin, "to": round(begin + to - at, 3), "fade": 0.05, "gain": 0})
+    def band(at, to, begin, gain=0): tracks.append({"file": str(o.band.resolve()), "bus": "music", "at": round(at, 3), "from": round(begin, 3), "to": round(begin + to - at, 3), "fade": 0.004, "gain": gain + o.level, "mud": 3})
+    lift = lambda at, to, begin: tracks.append({"file": str(o.lift.resolve()), "bus": "music", "at": round(at, 3), "from": begin, "to": round(begin + to - at, 3), "fade": 0.05, "gain": -1, "mud": 4})
     end = 77.1
     band(0, wait, first)
     lift(wait + 0.35, done - 0.1, 0)
