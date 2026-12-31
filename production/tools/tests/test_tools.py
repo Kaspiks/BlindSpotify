@@ -78,18 +78,23 @@ class Media(unittest.TestCase):
         self.assertEqual(audio_report.problems(audio_report.measure(str(self.d / "quiet.wav")), "voice"), ["it is silent"])
         self.assertTrue(any("clip" in p for p in audio_report.problems(audio_report.measure(str(self.d / "loud.wav")), "film")))
 
-    def test_mix_lowers_music_under_the_voice(self):
-        make(self.d / "v.wav", "-f", "lavfi", "-i", "sine=f=1000:d=2")
-        make(self.d / "m.wav", "-f", "lavfi", "-i", "sine=f=100:d=6")
-        (self.d / "cues.json").write_text(json.dumps({"seconds": 6, "tracks": [{"file": "v.wav", "bus": "voice", "at": 2}, {"file": "m.wav", "bus": "music", "at": 0}]}))
+    def dip(self, bus):
+        """How many dB a tone in the middle of the music gives way to a high tone on that bus."""
+        make(self.d / "k.wav", "-f", "lavfi", "-i", "sine=f=4000:d=2", *(["-af", "volume=15dB"] if bus == "effect" else []))  # The effects peak at -3 dB, this tone at -18.
+        make(self.d / "m.wav", "-f", "lavfi", "-i", "sine=f=700:d=6")
+        (self.d / "cues.json").write_text(json.dumps({"seconds": 6, "tracks": [{"file": "k.wav", "bus": bus, "at": 2}, {"file": "m.wav", "bus": "music", "at": 0}]}))
         subprocess.run([sys.executable, TOOLS / "mix.py", self.d / "cues.json", self.d / "o.wav"], check=True)
 
-        def bass(at):
-            out = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.8", "-i", self.d / "o.wav", "-af", "lowpass=200,lowpass=200,volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+        def music(at):
+            out = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.8", "-i", self.d / "o.wav", "-af", "lowpass=900,lowpass=900,lowpass=900,lowpass=900,volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
             return float(out.split("mean_volume:")[1].split("dB")[0])
-        dip = bass(0.8) - bass(2.8)
-        self.assertGreater(dip, 1.5)
-        self.assertLess(dip, 5)  # Deeper than this the music audibly pumps.
+        return music(0.8) - music(2.8)
+
+    def test_music_leans_back_a_little_for_a_voice_and_more_for_an_effect(self):
+        voice, effect = self.dip("voice"), self.dip("effect")
+        self.assertGreater(voice, 1)
+        self.assertLess(voice, 4)  # Deeper than this the music audibly pumps.
+        self.assertGreater(effect, voice + 1)
         self.assertAlmostEqual(audio_report.measure(str(self.d / "o.wav"))["seconds"], 6, places=1)
 
     def test_mix_names_a_missing_file(self):
