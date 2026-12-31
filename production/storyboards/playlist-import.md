@@ -22,5 +22,5 @@ Made-up songs and players, music that is ours (the BlindJam tune), so it may be 
 ## Making it again
 1. Recordings: `film/capture/scenes/import.mjs`, `alone.mjs`, `song-card.mjs` and `scan-table.mjs`; each says at its top what it needs. `record.mjs … --rehearse` checks a scene in a minute.
 2. Pictures of the cards: from the PDF of a test playlist, as `card-info-N.png`, `card-marker-N.png` and `card-back.png` in `film/public`.
-3. Sound: `film/sound/tune.mjs` writes the tune, `film/sound/import-playlist.py` the cue sheet (`--songs` for the commercial version, `--voices` for the lines), `tools/mix.py` mixes it.
+3. Sound: `film/sound/band.py` plays the tune with modelled instruments (`tune.mjs` renders the bare synthesizer of the home page), `film/sound/import-playlist.py` the cue sheet (`--songs` for the commercial version, `--voices` for the lines), `tools/mix.py` mixes it.
 4. Render `import-playlist` and `import-playlist-tall` once with `--muted` and add each sound with ffmpeg. Seconds and spoken lines are in `film/src/import-plan.json`.
