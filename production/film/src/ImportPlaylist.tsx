@@ -16,6 +16,8 @@ export function ImportPlaylist({ sound, cover }: { sound?: string; cover?: boole
   const { fps } = useVideoConfig()
   return (
     <AbsoluteFill style={{ background: colour.ink }}>
+      {/* The two scenes on the green table touch: no dark gap slides through between them. */}
+      <Sequence from={Math.round((scenes.table.at - 0.2) * fps)} durationInFrames={Math.round((plan.glide + 0.4) * fps)} layout="none"><AbsoluteFill style={{ background: "#1e624a" }} /></Sequence>
       {order.map((name, i) => {
         const Scene = shown[name], frames = Math.round((scenes[name].to - scenes[name].at) * fps)
         return (
