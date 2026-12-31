@@ -1,16 +1,17 @@
 // One script for a laptop and a phone at the same time: the laptop shows a mouse pointer, the phone the spot a finger touches.
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
-const draw = ([x, y, touch]) => {
+export const draw = ([x, y, touch]) => {
   let c = document.querySelector("#film-hand")
   if (!c) {
     c = document.createElement("div")
     c.id = "film-hand"
     c.innerHTML = touch ? "" : '<svg width="34" height="44" viewBox="0 0 17 22"><path d="M1 1v17l4.5-4 3 7 3-1.3-3-6.7H15z" fill="#edf2ee" stroke="#0e2226" stroke-width="1.6" stroke-linejoin="round"/></svg>'
-    c.style.cssText = "position:fixed;left:0;top:0;z-index:99999;pointer-events:none" + (touch ? ";width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#edf2eecc;box-shadow:0 0 0 3px #0e2226;opacity:0" : "")
+    c.style.cssText = "position:fixed;left:0;top:0;z-index:99999;pointer-events:none" + (touch ? ";width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#edf2eecc;box-shadow:0 0 0 3px #0e2226;opacity:0" : ";transform-origin:1px 1px")
     document.body.append(c)
   }
-  c.style.transform = `translate(${x}px,${y}px)`
+  // Not `transform`: the press sets `scale`, which would shrink the way to the place too, and the hand would jump.
+  c.style.translate = `${x}px ${y}px`
 }
 
 /** `at` answers with the second of the scene; `run` records on. Every wait is given as the second at which something happens, so the voice can be followed. */
