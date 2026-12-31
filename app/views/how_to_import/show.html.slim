@@ -1,0 +1,15 @@
+- content_for :title, t("playlists.film.title")
+- content_for :mode, "night"
+.page.film-page
+  .page-head
+    div
+      h1.title-xl = t("playlists.film.title")
+      p.body = t("playlists.film.intro")
+  = render "shared/film", film: import_film
+  .film-next
+    - if user_signed_in?
+      - if policy(Playlist).create?
+        = link_to t("playlists.film.start"), new_playlist_path, class: "btn btn-primary btn-lg"
+    - else
+      = link_to t("playlists.film.sign_in"), new_user_session_path, class: "btn btn-primary btn-lg"
+    = link_to t("home.film.short"), how_to_play_path, class: "btn btn-quiet btn-lg"

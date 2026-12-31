@@ -12,7 +12,7 @@ const order = Object.keys(scenes) as (keyof typeof scenes)[]
 const shown = { link: CopyLink, import: Import, play: Play, cards: Cards, table: Table }
 const snap = Easing.bezier(0.2, 1.4, 0.4, 1), smooth = Easing.bezier(0.65, 0, 0.35, 1)
 
-export function ImportPlaylist({ sound }: { sound?: string }) {
+export function ImportPlaylist({ sound, cover }: { sound?: string; cover?: boolean }) {
   const { fps } = useVideoConfig()
   return (
     <AbsoluteFill style={{ background: colour.ink }}>
@@ -25,7 +25,7 @@ export function ImportPlaylist({ sound }: { sound?: string }) {
         )
       })}
       <ShutBlind at={plan.shut} address={plan.address} />
-      <Captions lines={lines} />
+      {!cover && <Captions lines={lines} />}
       {sound && <Audio src={staticFile(sound)} />}
     </AbsoluteFill>
   )
@@ -47,7 +47,7 @@ function CopyLink() {
   const at = useAt("link"), tall = useTall(), frame = useCurrentFrame()
   const { width, height } = useVideoConfig()
   const zoom = tall ? 1.46 : 1.12
-  const share = at(4.1), copy = at(5.35)
+  const share = at(4.5), copy = at(5.4)
   const sheet = useStep(share + 6, 22) - useStep(copy + 14, 18)
   const chip = useStep(copy + 6, 20, snap)
   const rise = useStep(at(0) - 30, 40)
@@ -83,7 +83,7 @@ function CopyLink() {
         </div>
       </div>
       {frame > copy && <Label size={tall ? 44 : 40} ground={colour.bass} style={{ left: "50%", top: tall ? 1130 : 760, transform: `translate(-50%,0) rotate(-2deg) scale(${chip})` }}>deezer.com/playlist/…</Label>}
-      <Slam at={0.35} until={1.95} size={tall ? 92 : 124} ground={colour.drums} style={{ left: "50%", top: tall ? 660 : "50%" }}>{tall ? "Your songs!" : "Bring your songs!"}</Slam>
+      <Slam at={0.35} until={2.1} size={tall ? 92 : 124} ground={colour.drums} style={{ left: "50%", top: tall ? 660 : "50%" }}>{tall ? "Your songs!" : "Bring your songs!"}</Slam>
     </AbsoluteFill>
   )
 }

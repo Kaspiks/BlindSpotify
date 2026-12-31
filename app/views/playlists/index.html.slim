@@ -15,6 +15,7 @@
       p = index_presenter.empty_state_description
       - if policy(Playlist).create?
         = link_to index_presenter.new_playlist_label, new_playlist_path, class: "btn btn-primary btn-lg"
+        = link_to t("playlists.film.see"), how_to_import_path, class: "link link-tap"
   - else
     .wall
       - index_presenter.collection.each do |playlist|

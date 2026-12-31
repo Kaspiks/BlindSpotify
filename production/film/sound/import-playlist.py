@@ -51,7 +51,7 @@ else:
     part(68.2, wrong, 2, {"drums", "bass", "guitar", "vocals"})
     part(72.4, shut + 0.1, 3)
 
-effect("place", 4.1, -4); effect("place", 5.35, -4); effect("coin", 5.5, -4)
+effect("place", 4.5, -4); effect("place", 5.4, -4); effect("coin", 5.55, -4)
 for name in ("open", "paste", "genre", "years", "type", "copy", "answer", "fill"): effect("place", film(name), -5)
 effect("start", film("import"), -2); effect("reveal", done, 0); effect("points", done + 0.25, -2)
 effect("wrong", film("potato"), 0); effect("flip", 41.0, -2); effect("coin", film("fill") + 0.15, -3); effect("correct", saved, -1)

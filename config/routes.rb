@@ -159,6 +159,9 @@ Rails.application.routes.draw do
   get "how-to-play", to: "how_to_play#show", as: :how_to_play
   get "how-to-play/film/:cut", to: "how_to_play#film", as: :how_to_play_film, format: false, constraints: { cut: /wide|tall/ }
 
+  get "how-to-import", to: "how_to_import#show", as: :how_to_import
+  get "how-to-import/film/:cut", to: "how_to_import#film", as: :how_to_import_film, format: false, constraints: { cut: /wide|tall/ }
+
   get "invite/:token", to: "invitations#show", as: :invitation, format: false, constraints: { token: %r{[^/]+} }
   post "invite/:token", to: "invitations#create", format: false, constraints: { token: %r{[^/]+} }
   get "decks/:id/cards", to: "decks#cards", as: :deck_cards

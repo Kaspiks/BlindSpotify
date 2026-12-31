@@ -208,6 +208,22 @@ en:
       pick_genre: "Pick one"
       name_label: "Name (optional)"
       name_hint: "Leave it empty to keep the playlist's own name."
+    film:
+      title: "Bring your own songs"
+      intro: "From a playlist in Deezer to a game with friends. Press a step to jump to it."
+      label: "How to import a playlist into BlindJam, a short film with captions"
+      see: "See how it works"
+      start: "Import a playlist"
+      sign_in: "Sign in to import"
+      steps:
+        link: { name: "Copy the link", text: "In Deezer, open a public playlist, press Share and copy the link." }
+        import: { name: "Import it", text: "In BlindJam, open Playlists, press Import a playlist, paste the link and pick a genre." }
+        wait: { name: "Wait, or don't", text: "The songs come in by themselves. You can leave the page." }
+        years: { name: "Add missing years", text: "Most years turn up by themselves. Press Add years for the rest." }
+        ai: { name: "Or let an AI do it", text: "Copy the list, paste it into an AI, and paste its answer back." }
+        play: { name: "Play", text: "Together on the TV or on phones, or alone." }
+        cards: { name: "Printed cards", text: "Print both sides and cut. Scan the back, guess, and turn it over. Your playlist needs a Download cards button for this." }
+        table: { name: "Cards with a pattern", text: "Put them in order, take a photo of the table, and see who was right." }
     years:
       title: "Years"
       intro: "Timeline and Name the year need to know when each song first came out. Add what is missing and correct what is wrong. A song without a year still plays in Name it."

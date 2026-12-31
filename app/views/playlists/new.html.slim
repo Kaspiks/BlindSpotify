@@ -9,6 +9,8 @@
       ol.import-steps
         - %w[match split play].each do |step|
           li = t("song_server.files.steps.#{step}")
+    - else
+      p = link_to t("playlists.film.see"), how_to_import_path, class: "link link-tap"
   = simple_form_for @form, url: playlists_path, method: :post, html: { class: "form", data: (full ? { controller: "source-files", source_files_types_value: SongServer::SourceFile::FORMATS.keys, source_files_max_files_value: Playlists::Form::MAX_FILES, source_files_max_bytes_value: Playlists::Form::MAX_BYTES, source_files_text_value: t("song_server.files.problems") } : {}) } do |f|
     - if form_presenter.spotify? && form_presenter.deezer?
       nav.switch aria-label=t("song_server.files.source")

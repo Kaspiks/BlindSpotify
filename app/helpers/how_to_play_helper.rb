@@ -32,6 +32,29 @@ module HowToPlayHelper
     cuts.all? { |cut| HowToPlayController.tester_film(cut).exist? } && HowToPlayController.tester_film_for?(current_user)
   end
 
+  # What shared/_film shows. `words` is where its texts are in player.en.yml.
+  Film = Struct.new(:urls, :covers, :steps, :seconds, :words, keyword_init: true)
+
+  def how_to_play_film
+    cuts = HowToPlayController::CUTS
+    Film.new(urls: cuts.index_with { |cut| film_url(cut) }, covers: cuts.index_with { |cut| film_cover(cut) },
+             steps: film_steps, seconds: FILM_SECONDS, words: "home.film")
+  end
+
+  # The film about importing a playlist: the scenes are in production/film/src/import-plan.json.
+  IMPORT_FILM_STEPS = { link: 0, import: 9.7, wait: 17.7, years: 27.2, ai: 39.5, play: 46.2, cards: 54, table: 62.9 }.freeze
+  IMPORT_FILM_SECONDS = 78
+  IMPORT_FILM_VERSION = 1
+
+  # Signed in, people hear commercial songs, which may not be public. Everybody else hears BlindJam's own tune.
+  def import_film
+    cuts = HowToPlayController::CUTS
+    members = user_signed_in? && cuts.all? { |cut| HowToImportController.member_film(cut).exist? }
+    urls = cuts.index_with { |cut| members ? how_to_import_film_path(cut) : "/films/how-to-import-#{cut}-#{IMPORT_FILM_VERSION}.mp4" }
+    Film.new(urls: urls, covers: cuts.index_with { |cut| asset_path("how-to-import-#{cut}.webp") },
+             steps: IMPORT_FILM_STEPS, seconds: IMPORT_FILM_SECONDS, words: "playlists.film")
+  end
+
   def film_clock(seconds)
     format("%d:%02d", *seconds.floor.divmod(60))
   end

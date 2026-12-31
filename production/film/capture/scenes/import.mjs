@@ -9,7 +9,7 @@ const sql = (q) => execFileSync("psql", ["-qh", "localhost", "-U", process.env.D
 const YEARS = { "Three Missed Calls": 2014, "Pool Noodle": 2022, Balcony: 2018 }
 const state = (status) => sql(`UPDATE playlists SET import_status = '${status}', updated_at = now() WHERE id = ${id}`)
 /** Seconds of the scene, from the film's plan: the voice says it then. */
-const T = { list: 1.6, link: 5.0, genre: 6.0, import: 7.6, done: 16.6, years: 23.6, type: 26.3, wrong: 27.6, copy: 30.9, answer: 32.6, fill: 33.8, save: 35.2 }
+const T = { list: 3.7, link: 5.0, genre: 6.1, import: 7.3, done: 16.6, years: 23.6, type: 26.3, wrong: 27.6, copy: 30.9, answer: 32.6, fill: 33.8, save: 35.2 }
 let songs = 0, waiting = false
 
 const clean = (page) => page.evaluate(([id, waiting]) => {
