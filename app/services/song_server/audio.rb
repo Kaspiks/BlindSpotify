@@ -88,6 +88,15 @@ module SongServer
       run(*inputs, "-map_metadata", "-1", "-filter_complex", "amix=inputs=#{paths.size}:normalize=0", *mp3("192k"), to)
     end
 
+    # The stems that are heard for at least a second. A card for a silent one would change nothing. Measured at full
+    # quality: hi-hats are mostly above what `levels` hears at its usual rate.
+    def heard(stems)
+      loud = StemWork.map(stems.to_a) do |name, path|
+        [name, levels(path, rate: 44_100, channels: "stereo").any? { |db| audible?(db) }]
+      end.to_h
+      stems.select { |name, _| loud[name] }
+    end
+
     # TV keeps the five groups for cards and visuals, but can change the
     # individual instruments inside a group without another server round trip.
     def full_parts(stems, dir:)
@@ -99,9 +108,9 @@ module SongServer
     end
 
     # Loudness of each second in dB.
-    def levels(path)
+    def levels(path, rate: 8_000, channels: "mono")
       out = run("-i", path, "-vn", "-af",
-                "aformat=sample_rates=8000:channel_layouts=mono,asetnsamples=8000," \
+                "aformat=sample_rates=#{rate}:channel_layouts=#{channels},asetnsamples=#{rate}," \
                 "astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-",
                 "-f", "null", "-")
       out.scan(/RMS_level=(\S+)/).map { |(value)| value.match?(/\A-?\d/) ? value.to_f : SILENCE_DB }

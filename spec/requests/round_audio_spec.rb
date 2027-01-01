@@ -42,4 +42,10 @@ RSpec.describe "Sound of a round" do
     fetch_part("bytes=0-299")
     expect(response).to have_http_status(:forbidden)
   end
+
+  it "plays the song itself when it has only one group of parts" do
+    get room_random_track_path(create(:room, host: user, playlist: track.playlist, listen_seconds: 0))
+    expect(response.parsed_body).to include("layers" => [], "mixer" => false)
+    expect(response.parsed_body["preview_url"]).to be_present
+  end
 end

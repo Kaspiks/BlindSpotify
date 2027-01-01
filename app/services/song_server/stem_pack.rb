@@ -26,7 +26,7 @@ module SongServer
           end
         end
         if track.playlist.full_song_import?
-          @full_layers = Audio.full_parts(paths, dir: dir)
+          @full_layers = Audio.full_parts(Audio.heard(paths), dir: dir)
         end
         publish(layers)
       end

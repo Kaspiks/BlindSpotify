@@ -34,7 +34,10 @@ module Rooms
 
       seconds = @room.listening_time(track)
       layers = if seconds
-        track.round_parts.flat_map do |group, parts|
+        # A piano piece has nothing to take away: the TV plays the song itself.
+        groups = track.round_parts
+        groups = {} if groups.size < 2
+        groups.flat_map do |group, parts|
           parts.map { |part| { name: group, part: part, url: room_audio_path(@room, track.token, part) } }
         end
       else

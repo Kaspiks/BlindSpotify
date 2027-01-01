@@ -41,6 +41,17 @@ RSpec.describe SongServer::Audio do
     expect { described_class.layers(stems, dir: @dir) }.to raise_error(described_class::Error, /separate instruments/)
   end
 
+  it "leaves out stems that are never heard" do
+    stems = { "drums" => tone("drums"), "piano" => tone("piano", from: 50), "guitar" => tone("guitar", from: 20, to: 22) }
+    expect(described_class.heard(stems).keys).to eq(%w[drums guitar])
+  end
+
+  it "hears a hi-hat that is only high sounds" do
+    path = File.join(@dir, "hats.flac")
+    described_class.run("-f", "lavfi", "-i", "sine=frequency=9000:duration=3", "-ac", 2, "-ar", 44_100, path)
+    expect(described_class.heard("hats" => path).keys).to eq(%w[hats])
+  end
+
   it "produces the same full-length game files as sequential encoding" do
     inputs = { "drums" => tone("drums", seconds: 4), "vocals" => tone("vocals", from: 2, seconds: 4) }
     results = described_class.full_parts(inputs, dir: @dir)

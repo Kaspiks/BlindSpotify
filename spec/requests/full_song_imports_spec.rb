@@ -204,9 +204,10 @@ RSpec.describe "Full-song playlists", type: :request do
   it "reuses a matching audphyo package by Spotify link alone" do
     dir = File.join(@dir, "pkg")
     Dir.mkdir(dir)
-    stems = %w[drums vocals]
+    stems = %w[drums vocals guitar]
     stems.each do |name|
-      SongServer::Audio.run("-f", "lavfi", "-i", "sine=frequency=300:duration=66", File.join(dir, "#{name}.flac"))
+      sound = name == "guitar" ? "anullsrc=channel_layout=stereo:sample_rate=44100:duration=66" : "sine=frequency=300:duration=66"
+      SongServer::Audio.run("-f", "lavfi", "-i", sound, File.join(dir, "#{name}.flac"))
     end
     File.write(File.join(dir, "manifest.json"), {
       version: 1, title: "Artist - Recording", sample_rate: 44_100, duration_s: 66,
@@ -220,7 +221,8 @@ RSpec.describe "Full-song playlists", type: :request do
     track = playlist.tracks.sole
     expect(track).to have_attributes(stems_status: "ready", position: 2, title: "Recording")
     expect(track.stems.pluck(:name)).to match_array(stems)
-    expect(track.full_layers.size).to eq(2)
+    # The guitar is silent: kept for download, but never offered on a card.
+    expect(track.round_parts).to eq("drums" => %w[drums], "vocals" => %w[vocals])
 
     expect(track.album_cover_url).to eq("https://covers.example/1.jpg")
 
@@ -240,7 +242,7 @@ RSpec.describe "Full-song playlists", type: :request do
     room = create(:room, playlist: playlist, host: admin, listen_seconds: 30)
     get room_random_track_path(room)
     expect(response.parsed_body).to include("mixer" => true, "listen_seconds" => 30)
-    expect(response.parsed_body.fetch("layers").pluck("part")).to match_array(stems)
+    expect(response.parsed_body.fetch("layers").pluck("part")).to match_array(%w[drums vocals])
   end
 
   describe "pages" do
