@@ -737,6 +737,17 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: opacity var(--t-move) var(--ease-out);
+  }
+  /* The picture is on its way: a darker band runs down the slats, and nothing half loaded shows. */
+  .cover[data-loading] > img {
+    opacity: 0;
+  }
+  .cover[data-loading] .slat {
+    animation: cover-wait 1.5s ease-in-out calc(300ms + var(--i, 0) * 150ms) infinite;
+  }
+  [data-page-hidden] .cover[data-loading] .slat {
+    animation-play-state: paused;
   }
 
   /* A dark blind seen from the side, with coloured light coming through under each slat. */
@@ -944,7 +955,9 @@
     overflow-wrap: anywhere;
     line-height: 1.1;
   }
+  /* Always room for two lines, so the picture and the artist are in the same place on every card. */
   .song-card-title {
+    min-height: 2.2em;
     font-weight: 700;
     font-size: max(0.75rem, 9.5cqw);
   }
@@ -1024,16 +1037,36 @@
     height: 1em;
     stroke-width: 3.5;
   }
-  .song-card.is-won::before {
-    content: "";
-    position: absolute;
-    inset: -3.4cqw;
-    z-index: -1;
-    border-radius: 9cqw;
-    background: #fff;
-    box-shadow: 0 0 0 1.6cqw var(--color-guitar);
+  .song-card:is(.is-won, .is-lost) {
+    --ring: max(3px, 2.6cqw);
+    --result: var(--color-guitar);
   }
   .song-card.is-lost {
+    --result: var(--color-drums);
+  }
+  .song-card:is(.is-won, .is-lost)::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--ring) * -1);
+    z-index: -1;
+    border-radius: 8cqw;
+    background: var(--result);
+  }
+  /* The ring would be lost on a ground of its own colour. */
+  .on-guitar .song-card.is-won::before,
+  .on-drums .song-card.is-lost::before {
+    background: #fff;
+  }
+  /* The edge starts at the ring. */
+  .song-card:is(.is-won, .is-lost)::after {
+    inset: calc(3cqw - var(--ring)) calc(-2.4cqw - var(--ring)) calc(-3cqw - var(--ring)) calc(2.4cqw - var(--ring));
+    z-index: -2;
+    border-radius: 8cqw;
+  }
+  /* Only the card tips over. The badge stays where it is on a card that was won. */
+  .song-card.is-lost > .song-card-turn,
+  .song-card.is-lost::before,
+  .song-card.is-lost::after {
     rotate: 3deg;
   }
   .song-card.is-lost .song-card-face {
@@ -1046,8 +1079,12 @@
     background: var(--color-drums);
   }
   @media (prefers-reduced-motion: reduce) {
-    .song-card-turn {
+    .song-card-turn,
+    .cover > img {
       transition: none;
+    }
+    .cover[data-loading] .slat {
+      animation: none;
     }
   }
 
@@ -1090,5 +1127,14 @@
   }
   .on-drums .brand-mark > :nth-child(4) {
     fill: var(--color-daylight-raised);
+  }
+}
+
+@keyframes cover-wait {
+  40% {
+    opacity: 0.35;
+  }
+  80% {
+    opacity: 1;
   }
 }

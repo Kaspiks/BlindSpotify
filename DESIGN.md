@@ -133,7 +133,7 @@ Panels lean one way (−7deg). Do not lean forms, long text or lists.
 
 ## Cards and tokens
 
-- `<SongCard>`: a song as a card to collect. The year is always the largest thing on it, on a plain slat colour at the top. The frame colour is the decade (`decadeTone`), only as a help: the year is printed. `state="hidden"` shows the back and puts nothing about the song in the page; when it changes, the card turns over. "Won" and "Lost" are written on the card, and hang half below its edge, so leave room there.
+- `<SongCard>`: a song as a card to collect. The year is always the largest thing on it, on a plain slat colour at the top. The frame colour is the decade (`decadeTone`), only as a help: the year is printed. `state="hidden"` shows the back and puts nothing about the song in the page; when it changes, the card turns over. "Won" and "Lost" are written on the card, and hang half below its edge, so leave room there. Both have one ring, green or red (white on a ground of that colour), and their badges sit in the same place. The title always has room for two lines, so the picture and the artist never move.
 - `<Token>`: the coin players win and spend, gold with the blind on it. With `owner` it has the colour of that player's Jammer, who looks out of it.
 
 ## Sound
@@ -147,7 +147,7 @@ Only the TV makes game sounds, made in code by `live_room/fx/sfx.ts`. They stay 
 | `brand_mark(class:)`, `brand_lockup` | `<BrandMark/>` | Logo |
 | `icon(name, …)` (exists) | `<Icon name className/>` | Icon from the SVG sprite, `aria-hidden` |
 | `blind(open: false, class:) { content }` | `<Blind open className>{content}</Blind>` | Five equal slats over content; the class `is-open` reveals it. Shut content is hidden from screen readers in Slim and not rendered at all in React |
-| `cover(url, seed:, class:, alt:)` | `<Cover url seed className/>` | Cover picture, or a drawn blind when there is none or it fails |
+| `cover(url, seed:, class:, alt:)` | `<Cover url seed className/>` | Cover picture, or a drawn blind when there is none or it fails. In React the slats dim in turn until the picture is there |
 | `slat_loader(label:)` | `<SlatLoader label/>` | Loading |
 | `slat_meter(value:, max:, label:)` | `<SlatMeter value max label/>` | Segmented progress |
 | `code_tiles(code)` | `<CodeTiles code/>` | Room code, read out letter by letter |
