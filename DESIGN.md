@@ -133,7 +133,7 @@ Panels lean one way (−7deg). Do not lean forms, long text or lists.
 
 ## Cards and tokens
 
-- `<SongCard>`: a song as a card to collect. The year is always the largest thing on it, on a plain slat colour at the top. The frame colour is the decade (`decadeTone`), only as a help: the year is printed. `state="hidden"` shows the back and puts nothing about the song in the page; when it changes, the card turns over. "Won" and "Lost" are written on the card, and hang half below its edge, so leave room there. Both have one ring, green or red (white on a ground of that colour), and their badges sit in the same place. The title always has room for two lines, so the picture and the artist never move.
+- `<SongCard>`: a song as a card to collect. The year is always the largest thing on it, on a plain slat colour at the top. The frame colour is the decade (`decadeTone`), only as a help: the year is printed. `state="hidden"` shows the back and puts nothing about the song in the page; when it changes, the card turns over. "Won" and "Lost" are written on the card, and hang over its lower edge, so leave room there. Both have one ring, green or red (white on a ground of that colour), and their badges sit in the same place. The title always has room for two lines, so the picture and the artist never move.
 - `<Token>`: the coin players win and spend, gold with the blind on it. With `owner` it has the colour of that player's Jammer, who looks out of it.
 
 ## Sound

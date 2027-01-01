@@ -1303,7 +1303,7 @@
     align-items: stretch;
     gap: 0.5rem;
     margin-inline: clamp(-2.5rem, -4vw, -1rem);
-    padding: 0.625rem clamp(1rem, 4vw, 2.5rem) 1.625rem;
+    padding: 0.625rem clamp(1rem, 4vw, 2.5rem) 2.125rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;

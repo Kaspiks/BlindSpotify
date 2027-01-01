@@ -1018,7 +1018,7 @@
     align-items: center;
     gap: 0.25em;
     padding: 0.2em 0.6em 0.25em;
-    transform: translate(-50%, -45%) rotate(-4deg);
+    transform: translate(-50%, -30%) rotate(-4deg);
     border: max(2px, 1.6cqw) solid var(--color-ink);
     border-radius: 0.3em;
     background: var(--color-guitar);
@@ -1029,8 +1029,11 @@
     line-height: 1.1;
     white-space: nowrap;
   }
-  .song-card-s > .song-card-badge {
-    transform: translate(-50%, -22%) rotate(-4deg);
+  /* Its letters stop shrinking on a small card, so it hangs lower there and leaves the artist free. */
+  @container (width < 8.5rem) {
+    .song-card-badge {
+      transform: translate(-50%, -18%) rotate(-4deg);
+    }
   }
   .song-card-badge > .icon {
     width: 1em;
@@ -1053,8 +1056,8 @@
     background: var(--result);
   }
   /* The ring would be lost on a ground of its own colour. */
-  .on-guitar .song-card.is-won::before,
-  .on-drums .song-card.is-lost::before {
+  :is(.on-guitar, [data-light="guitar"] .phone-say) .song-card.is-won::before,
+  :is(.on-drums, [data-light="drums"] .phone-say) .song-card.is-lost::before {
     background: #fff;
   }
   /* The edge starts at the ring. */

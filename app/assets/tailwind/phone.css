@@ -1538,7 +1538,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     gap: 1.25rem;
-    padding-bottom: 1.75rem;
+    padding-bottom: 2.25rem;
   }
   .answer-card > .song-card {
     --card-w: 7.75rem;
